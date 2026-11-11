@@ -1,0 +1,54 @@
+{
+  "schema": "redesign/proposal@1",
+  "id": "c",
+  "name": "ひらけば読書",
+  "tagline": "タブをなくす。開くと、いまの 1 冊と「読みはじめる」だけがある。",
+  "strategy": "bold",
+  "concept": "アプリを「記録する道具」から「読みはじめるきっかけ」に振り切る。起動画面はいま読んでいる 1 冊の表紙と大きなボタンだけで、押せばそのまま読書タイマーに入る。読み終えると進んだページ・連続日数・年間目標をその場で見せ、記録が達成感に変わる瞬間をつくる。本棚とふりかえりは、起動画面の左右のボタンから行く 2 つの部屋にする。",
+  "addresses": ["p1", "p2", "p3", "p4", "p5", "p6"],
+  "tradeoffs": [
+    "タブがないので、本棚やふりかえりを見るだけの人には、どこからでも 1 タップ遠くなる",
+    "読書中の本が 2 冊以上あると、主役の 1 冊を横スワイプで切り替える必要がある",
+    "iOS の標準的なタブ構成から外れるため、最初に全体像をつかみにくい",
+    "手動入力を追加シートに畳み込んだぶん、シートが縦に長くなる",
+    "ダーク基調なので、明るい場所での読みやすさは外観の設定に頼ることになる"
+  ],
+  "theme": {
+    "scheme": "dark",
+    "colors": { "bg": "#14161c", "surface": "#20242d", "text": "#f3f0e8", "muted": "#a39e92", "accent": "#f0b24a", "onAccent": "#1b1405", "border": "#313744", "success": "#5fcf8f", "warning": "#f0b24a", "danger": "#ff7b6b" },
+    "font": "serif",
+    "radius": 20,
+    "density": "spacious"
+  },
+  "navigation": { "type": "none", "items": [] },
+  "entry": "desk",
+  "screens": [
+    { "id": "desk", "title": "読書デスク", "kind": "screen", "replaces": ["library"], "notes": "読書中の本が複数あるときは表紙を横スワイプ。読書中がないときは「次の 1 冊をえらぶ」が主ボタンになる。" },
+    { "id": "reading-timer", "title": "読書タイマー", "kind": "cover", "replaces": ["reading-timer"] },
+    { "id": "session-done", "title": "読書のあと", "kind": "screen", "replaces": [], "notes": "タイマー終了時だけ表示する。ログは自動で保存済み。「おわる」で読書デスクに戻る。" },
+    { "id": "add-log", "title": "読書ログを追加", "kind": "sheet", "replaces": ["add-log"] },
+    { "id": "next-pick", "title": "次の 1 冊", "kind": "dialog", "replaces": ["shuffle-result"] },
+    { "id": "shelf", "title": "本棚", "kind": "screen", "replaces": ["library", "backlog"], "notes": "積読・読書中・読了を 1 つの画面で切り替える。積読では行のボタンで読み始める。" },
+    { "id": "book-detail", "title": "本の詳細", "kind": "screen", "replaces": ["book-detail"] },
+    { "id": "book-menu", "title": "本のメニュー", "kind": "dialog", "replaces": [] },
+    { "id": "note-editor", "title": "メモ", "kind": "sheet", "replaces": ["note-editor"] },
+    { "id": "add-book", "title": "本を追加", "kind": "sheet", "replaces": ["add-book", "manual-entry"], "notes": "検索が主、バーコードは検索欄の横のボタン、手動入力はシートの下に常設。" },
+    { "id": "barcode-scanner", "title": "バーコード読み取り", "kind": "cover", "replaces": ["barcode-scanner"] },
+    { "id": "review", "title": "ふりかえり", "kind": "screen", "replaces": ["stats", "goal-editor"] },
+    { "id": "settings", "title": "設定", "kind": "screen", "replaces": ["settings", "notification-settings"] },
+    { "id": "onboarding", "title": "はじめての案内", "kind": "cover", "replaces": ["onboarding"] }
+  ],
+  "transitions": [
+    { "from": "desk", "to": "onboarding", "type": "auto", "trigger": "初回起動時" }
+  ],
+  "features": {
+    "dropped": [],
+    "added": [],
+    "notes": {
+      "add-manual": "追加シートの下部に統合",
+      "backlog-shuffle": "読書デスクの「次の 1 冊をえらぶ」から",
+      "yearly-goal": "読書のあと画面にも表示",
+      "reminder": "設定画面に統合"
+    }
+  }
+}

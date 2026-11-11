@@ -1,0 +1,37 @@
+<header class="rd-nav">
+  <button class="rd-nav-btn" data-goto="back"><i class="rd-i rd-i-chevron-left"></i></button>
+  <h1>本棚</h1>
+  <span class="rd-nav-group">
+    <button class="rd-nav-btn" data-feature="book-sort" aria-label="並び替え"><i class="rd-i rd-i-sort"></i></button>
+    <button class="rd-nav-btn" data-goto="add-book" aria-label="本を追加"><i class="rd-i rd-i-plus"></i></button>
+  </span>
+</header>
+<main class="rd-body">
+  <div class="rd-search is-pill" data-feature="book-search"><i class="rd-i rd-i-search"></i>タイトルで検索</div>
+  <div class="rd-segmented" data-feature="status-filter"><span>読書中 3</span><span class="is-active">積読 12</span><span>読了 41</span></div>
+  <section class="rd-section">
+    <h2 class="is-quiet">読む順 <a data-feature="backlog-reorder">並べ替え</a></h2>
+    <div class="rd-list" data-feature="book-list backlog-list">
+      <div class="rd-row">
+        <a class="rd-thumb is-cover is-tint-4" data-goto="book-detail" data-label="本をタップ"></a>
+        <span class="rd-row-main"><b>夜明けのアルゴリズム</b><small>伊吹 遼</small></span>
+        <button class="rd-btn is-sm is-secondary" data-feature="start-reading">読み始める</button>
+      </div>
+      <div class="rd-row">
+        <span class="rd-thumb is-cover is-tint-2"></span>
+        <span class="rd-row-main"><b>石と水の庭</b><small>藤代 環</small></span>
+        <button class="rd-btn is-sm is-secondary">読み始める</button>
+      </div>
+      <div class="rd-row">
+        <span class="rd-thumb is-cover"></span>
+        <span class="rd-row-main"><b>長い午後の物理学</b><small>A. リンド</small></span>
+        <button class="rd-btn is-sm is-secondary">読み始める</button>
+      </div>
+      <div class="rd-row">
+        <span class="rd-thumb is-cover is-tint-3"></span>
+        <span class="rd-row-main"><b>港町の言語学</b><small>三枝 みなと</small></span>
+        <button class="rd-btn is-sm is-secondary">読み始める</button>
+      </div>
+    </div>
+  </section>
+</main>

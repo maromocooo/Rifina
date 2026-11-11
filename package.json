@@ -1,0 +1,60 @@
+{
+  "name": "@maromocooo/redesign",
+  "version": "0.1.0",
+  "description": "Feature-first app redesign for coding agents: scan an existing web / iOS / Android codebase, inventory every feature, and review multiple redesign proposals as screen-flow diagrams on localhost.",
+  "license": "Apache-2.0",
+  "author": "maromocooo",
+  "homepage": "https://github.com/maromocooo/redesign#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maromocooo/redesign.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maromocooo/redesign/issues"
+  },
+  "keywords": [
+    "redesign",
+    "design",
+    "ui",
+    "ux",
+    "screen-flow",
+    "claude-code",
+    "codex",
+    "agent-skills",
+    "mcp",
+    "swiftui",
+    "jetpack-compose",
+    "flutter"
+  ],
+  "bin": {
+    "redesign": "bin/redesign"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "kit/",
+    "viewer/",
+    "playbook/",
+    "skills/",
+    "agent/",
+    "examples/",
+    ".claude-plugin/",
+    "THIRD_PARTY_NOTICES.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc -p jsconfig.json",
+    "build:icons": "node scripts/build-icons.mjs",
+    "demo": "node bin/redesign demo"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^22.20.5",
+    "lucide-static": "^1.72.0",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,71 @@
+// @ts-check
+import { pkg } from '../util.mjs';
+import { computeStatus } from './status.mjs';
+import { navOwner } from './compose.mjs';
+
+/** @typedef {import('./project.mjs').Project} Project */
+/** @typedef {import('./project.mjs').Design} Design */
+
+/**
+ * JSON snapshot the viewer renders from. Paths are relative to the project
+ * root; nothing absolute leaves the machine-local server.
+ * @param {Project} project
+ */
+export function buildState(project) {
+  const designs = [project.current, ...project.proposals].filter((d) => d != null);
+  return {
+    version: project.version,
+    tool: { name: 'redesign', version: pkg().version },
+    exists: project.exists,
+    hasInventory: project.hasInventory,
+    app: project.app,
+    brief: project.brief,
+    device: project.device,
+    features: project.features,
+    painPoints: project.painPoints,
+    designs: designs.map((d) => designState(/** @type {Design} */ (d))),
+    diagnostics: project.diagnostics,
+    status: computeStatus(project),
+    feedback: project.feedback,
+  };
+}
+
+/** @param {Design} d */
+function designState(d) {
+  return {
+    id: d.id,
+    kind: d.kind,
+    name: d.name,
+    tagline: d.tagline,
+    strategy: d.strategy,
+    concept: d.concept,
+    addresses: d.addresses,
+    tradeoffs: d.tradeoffs,
+    theme: { scheme: d.theme.scheme, colors: d.theme.colors, font: d.theme.font, radius: d.theme.radius },
+    navigation: d.navigation,
+    entry: d.entry,
+    loaded: d.loaded,
+    screens: d.screens.map((s) => ({
+      id: s.id,
+      title: s.title,
+      kind: s.kind,
+      nav: s.nav,
+      navOwner: navOwner(d, s.id),
+      hasVisual: s.hasVisual,
+      summary: s.summary,
+      notes: s.notes,
+      replaces: s.replaces,
+      source: s.source,
+      features: s.features,
+      hotspots: s.hotspots,
+      depth: s.depth,
+      rev: s.rev,
+    })),
+    edges: d.edges,
+    featureMap: d.featureMap,
+    dropped: d.dropped,
+    added: d.added,
+    featureNotes: d.featureNotes,
+    metrics: d.metrics,
+  };
+}

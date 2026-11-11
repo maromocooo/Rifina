@@ -1,0 +1,23 @@
+{
+  "name": "redesign",
+  "version": "0.1.0",
+  "description": "Feature-first app redesign. Inventories every feature and screen of the app in your repository, then writes several redesign proposals and shows each as a screen-flow diagram in a localhost viewer.",
+  "author": {
+    "name": "maromocooo",
+    "url": "https://github.com/maromocooo"
+  },
+  "homepage": "https://github.com/maromocooo/redesign",
+  "repository": "https://github.com/maromocooo/redesign",
+  "license": "Apache-2.0",
+  "keywords": [
+    "redesign",
+    "design",
+    "ui",
+    "ux",
+    "screen-flow",
+    "mockup",
+    "ios",
+    "android",
+    "web"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "redesign/inventory@1",
+  "app": {
+    "name": "Tsundoku",
+    "summary": "買った本を登録して、積読の消化と日々の読書を記録する iOS アプリ。",
+    "platform": "ios",
+    "stack": "swiftui",
+    "device": "ios",
+    "language": "ja",
+    "theme": {
+      "scheme": "light",
+      "colors": { "bg": "#f2f2f7", "surface": "#ffffff", "text": "#111114", "muted": "#6b6b76", "accent": "#b65f2a", "onAccent": "#ffffff", "border": "#d9d9e0" },
+      "font": "system",
+      "radius": 10
+    }
+  },
+  "brief": {
+    "request": "読書を記録するまでが遠くて、結局アプリを開かなくなる。もっと気軽に記録できて、積読を減らすモチベーションが上がる構成にしたい。",
+    "goals": ["アプリを開いてすぐ、いま読んでいる本の記録を始められる", "積読と目標の進み具合が、開くたびに自然と目に入る"],
+    "constraints": ["既存の機能は減らさない", "データモデル（Book / ReadingLog / BookNote）は変えない"],
+    "proposalCount": 3
+  },
+  "features": [
+    { "id": "book-list", "name": "本棚の一覧", "description": "登録した本をステータスごとに一覧し、読書中の本は進捗バーつきで表示する。", "group": "本棚", "importance": "core", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/LibraryView.swift", "line": 28, "symbol": "LibraryView" }] },
+    { "id": "status-filter", "name": "ステータスで絞り込み", "description": "積読・読書中・読了を切り替えて一覧を絞り込む。", "group": "本棚", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/LibraryView.swift", "line": 21 }] },
+    { "id": "book-search", "name": "タイトルで検索", "description": "本棚をタイトルで検索する。", "group": "本棚", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/LibraryView.swift", "line": 38 }] },
+    { "id": "book-sort", "name": "並び替え", "description": "追加順とタイトル順を切り替える。", "group": "本棚", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/LibraryView.swift", "line": 41 }] },
+    { "id": "book-progress", "name": "進捗の確認", "description": "本ごとに、読んだページ数と進捗率を確認する。", "group": "本棚", "importance": "core", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/BookDetailView.swift", "line": 15 }, { "file": "Tsundoku/Views/Stats/ProgressRing.swift", "line": 4 }] },
+    { "id": "status-change", "name": "ステータスの変更", "description": "本のステータスを積読・読書中・読了に変更する。", "group": "本棚", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/BookDetailView.swift", "line": 25 }] },
+    { "id": "rating", "name": "評価", "description": "本に 5 段階の星評価をつける。", "group": "本棚", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/BookDetailView.swift", "line": 92, "symbol": "RatingStars" }] },
+    { "id": "share-book", "name": "本を共有", "description": "読んでいる本をテキストで共有する。", "group": "本棚", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/BookDetailView.swift", "line": 68 }] },
+    { "id": "delete-book", "name": "本の削除", "description": "確認ダイアログを経て、本と読書ログを削除する。", "group": "本棚", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/BookDetailView.swift", "line": 83 }] },
+
+    { "id": "reading-timer", "name": "タイマーで読む", "description": "全画面のタイマーで読書時間を計り、終了時に読んだページと時間をログに残す。", "group": "記録", "importance": "core", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/ReadingTimerView.swift", "line": 4, "symbol": "ReadingTimerView" }] },
+    { "id": "add-log", "name": "読書ログを追加", "description": "日付・読んだページ・読書時間・ひとことメモを手入力で記録する。", "group": "記録", "importance": "core", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/AddLogSheet.swift", "line": 3, "symbol": "AddLogSheet" }] },
+    { "id": "log-history", "name": "読書ログの履歴", "description": "本ごとの読書ログを新しい順に見る。", "group": "記録", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/BookDetailView.swift", "line": 43 }] },
+    { "id": "log-delete", "name": "読書ログの削除", "description": "ログの行をスワイプして削除する。", "group": "記録", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/BookDetailView.swift", "line": 52 }] },
+    { "id": "notes", "name": "メモ", "description": "本ごとにメモ（任意でページ番号つき）を書いて読み返す。", "group": "記録", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Library/NoteEditorSheet.swift", "line": 3, "symbol": "NoteEditorSheet" }, { "file": "Tsundoku/Views/Library/BookDetailView.swift", "line": 57 }] },
+
+    { "id": "add-search", "name": "検索して本を追加", "description": "タイトル・著者で検索し、候補から本を追加する。", "group": "本の追加", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/AddBook/AddBookSheet.swift", "line": 50 }] },
+    { "id": "add-barcode", "name": "バーコードで追加", "description": "裏表紙の ISBN バーコードをカメラで読み取って追加する。", "group": "本の追加", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/AddBook/BarcodeScannerView.swift", "line": 5, "symbol": "BarcodeScannerView" }] },
+    { "id": "add-manual", "name": "手動で追加", "description": "タイトル・著者・ページ数を入力して追加する。すぐ読み始める指定もできる。", "group": "本の追加", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/AddBook/ManualEntryView.swift", "line": 3, "symbol": "ManualEntryView" }] },
+
+    { "id": "backlog-list", "name": "積読リスト", "description": "まだ読んでいない本を、読む順に並べて見る。", "group": "積読", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Backlog/BacklogView.swift", "line": 4, "symbol": "BacklogView" }] },
+    { "id": "backlog-reorder", "name": "積読の並べ替え", "description": "編集モードで積読の順番を入れ替える。", "group": "積読", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Backlog/BacklogView.swift", "line": 35 }] },
+    { "id": "backlog-shuffle", "name": "次に読む本をシャッフルで選ぶ", "description": "積読からランダムに 1 冊選んで提案する。もう一度引き直せる。", "group": "積読", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Backlog/BacklogView.swift", "line": 12 }] },
+    { "id": "start-reading", "name": "読み始める", "description": "積読の本を読書中に切り替える（行のスワイプ、またはシャッフル結果から）。", "group": "積読", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Backlog/BacklogView.swift", "line": 27 }] },
+
+    { "id": "yearly-goal", "name": "年間目標の進み具合", "description": "今年の読了数を年間目標に対するリングで見る。", "group": "統計", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Stats/StatsView.swift", "line": 16 }] },
+    { "id": "goal-edit", "name": "年間目標の設定", "description": "年間の目標冊数を変更する。", "group": "統計", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Stats/GoalEditorSheet.swift", "line": 3, "symbol": "GoalEditorSheet" }] },
+    { "id": "monthly-chart", "name": "月ごとの読了数", "description": "月別の読了冊数を棒グラフで見る。", "group": "統計", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Stats/StatsView.swift", "line": 28 }] },
+    { "id": "reading-habits", "name": "読書習慣", "description": "連続読書日数・今月の読書時間・積読の冊数を見る。", "group": "統計", "importance": "regular", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Stats/StatsView.swift", "line": 35 }] },
+
+    { "id": "reminder", "name": "読書リマインダーの設定", "description": "毎日のリマインド時刻と、連続記録が途切れそうなときの通知を設定する。", "group": "設定", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Settings/NotificationSettingsView.swift", "line": 3, "symbol": "NotificationSettingsView" }] },
+    { "id": "appearance", "name": "外観の切り替え", "description": "システム・ライト・ダークから外観を選ぶ。", "group": "設定", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Settings/SettingsView.swift", "line": 21 }] },
+    { "id": "icloud-sync", "name": "iCloud 同期", "description": "iCloud での同期をオン・オフする。", "group": "設定", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Settings/SettingsView.swift", "line": 30 }] },
+    { "id": "csv-export", "name": "CSV エクスポート", "description": "全ての本を CSV に書き出して共有する。", "group": "設定", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Settings/SettingsView.swift", "line": 31 }, { "file": "Tsundoku/Services/BookServices.swift", "line": 17, "symbol": "ExportService" }] },
+    { "id": "onboarding", "name": "はじめての案内", "description": "初回起動時に 3 ページでアプリの使い方を紹介する。", "group": "設定", "importance": "rare", "kind": "ui", "sources": [{ "file": "Tsundoku/Views/Onboarding/OnboardingView.swift", "line": 3, "symbol": "OnboardingView" }] },
+
+    { "id": "reminder-notification", "name": "毎日のリマインダー通知", "description": "設定した時刻にローカル通知で読書を促す。", "group": "システム", "importance": "regular", "kind": "system", "sources": [{ "file": "Tsundoku/Services/ReminderScheduler.swift", "line": 5, "symbol": "ReminderScheduler" }] },
+    { "id": "widget-now-reading", "name": "ホーム画面ウィジェット", "description": "いま読んでいる本と進捗をホーム画面に表示する。", "group": "システム", "importance": "regular", "kind": "system", "sources": [{ "file": "TsundokuWidget/NowReadingWidget.swift", "line": 25, "symbol": "NowReadingWidget" }] }
+  ],
+  "navigation": {
+    "type": "tabs",
+    "items": [
+      { "screen": "library", "label": "本棚", "icon": "library" },
+      { "screen": "backlog", "label": "積読", "icon": "inbox" },
+      { "screen": "stats", "label": "統計", "icon": "chart-bar" },
+      { "screen": "settings", "label": "設定", "icon": "settings" }
+    ]
+  },
+  "entry": "library",
+  "screens": [
+    { "id": "library", "title": "本棚", "kind": "screen", "source": { "file": "Tsundoku/Views/Library/LibraryView.swift", "symbol": "LibraryView", "line": 4 }, "summary": "ステータスで絞り込める本の一覧。検索・並び替え・本の追加の入口。" },
+    { "id": "book-detail", "title": "本の詳細", "kind": "screen", "source": { "file": "Tsundoku/Views/Library/BookDetailView.swift", "symbol": "BookDetailView", "line": 3 }, "summary": "進捗・ステータス・評価・タイマー・ログ・メモ・共有・削除が 1 画面に並ぶ。削除は確認ダイアログつき。" },
+    { "id": "reading-timer", "title": "読書タイマー", "kind": "cover", "source": { "file": "Tsundoku/Views/Library/ReadingTimerView.swift", "symbol": "ReadingTimerView", "line": 4 }, "summary": "全画面の読書タイマー。終了するとログが保存される。" },
+    { "id": "add-log", "title": "読書ログを追加", "kind": "sheet", "source": { "file": "Tsundoku/Views/Library/AddLogSheet.swift", "symbol": "AddLogSheet", "line": 3 }, "summary": "日付・ページ・時間・メモを手入力するフォーム。" },
+    { "id": "note-editor", "title": "メモ", "kind": "sheet", "source": { "file": "Tsundoku/Views/Library/NoteEditorSheet.swift", "symbol": "NoteEditorSheet", "line": 3 }, "summary": "ページ番号つきメモの入力。" },
+    { "id": "add-book", "title": "本を追加", "kind": "sheet", "source": { "file": "Tsundoku/Views/AddBook/AddBookSheet.swift", "symbol": "AddBookSheet", "line": 11 }, "summary": "検索・バーコード・手動入力の 3 つの追加方法の入口。" },
+    { "id": "barcode-scanner", "title": "バーコード読み取り", "kind": "cover", "source": { "file": "Tsundoku/Views/AddBook/BarcodeScannerView.swift", "symbol": "BarcodeScannerView", "line": 5 }, "summary": "カメラで ISBN を読み取る。" },
+    { "id": "manual-entry", "title": "手動で入力", "kind": "sheet", "source": { "file": "Tsundoku/Views/AddBook/ManualEntryView.swift", "symbol": "ManualEntryView", "line": 3 }, "summary": "追加シートの中でプッシュされる入力フォーム。" },
+    { "id": "backlog", "title": "積読", "kind": "screen", "source": { "file": "Tsundoku/Views/Backlog/BacklogView.swift", "symbol": "BacklogView", "line": 4 }, "summary": "積読リストとシャッフル。行のスワイプで読み始める、編集で並べ替え。" },
+    { "id": "shuffle-result", "title": "次はこれ！", "kind": "dialog", "source": { "file": "Tsundoku/Views/Backlog/BacklogView.swift", "line": 44 }, "summary": "シャッフル結果のアラート。読み始めるか、引き直すか。" },
+    { "id": "stats", "title": "統計", "kind": "screen", "source": { "file": "Tsundoku/Views/Stats/StatsView.swift", "symbol": "StatsView", "line": 5 }, "summary": "年間目標・月別グラフ・読書習慣。" },
+    { "id": "goal-editor", "title": "年間目標", "kind": "sheet", "size": "medium", "source": { "file": "Tsundoku/Views/Stats/GoalEditorSheet.swift", "symbol": "GoalEditorSheet", "line": 3 }, "summary": "目標冊数のステッパー。" },
+    { "id": "settings", "title": "設定", "kind": "screen", "source": { "file": "Tsundoku/Views/Settings/SettingsView.swift", "symbol": "SettingsView", "line": 4 }, "summary": "通知・外観・同期・エクスポート・バージョン。" },
+    { "id": "notification-settings", "title": "読書リマインダー", "kind": "screen", "source": { "file": "Tsundoku/Views/Settings/NotificationSettingsView.swift", "symbol": "NotificationSettingsView", "line": 3 }, "summary": "リマインダーのオン・オフと時刻。" },
+    { "id": "onboarding", "title": "はじめての案内", "kind": "cover", "source": { "file": "Tsundoku/Views/Onboarding/OnboardingView.swift", "symbol": "OnboardingView", "line": 3 }, "summary": "3 ページのページャー。初回起動時だけ表示。" }
+  ],
+  "transitions": [
+    { "from": "library", "to": "onboarding", "type": "auto", "trigger": "初回起動時" }
+  ],
+  "components": ["RootTabView", "BookRow", "RatingStars", "ProgressRing", "CameraPreview", "OnboardingPage"],
+  "ignored": [],
+  "painPoints": [
+    { "id": "p1", "title": "記録までが遠い", "detail": "タイマーもログ追加も 2 タップ先（本棚 → 本の詳細 → 画面中ほどのボタン）。アプリを開いて最初に見えるのは一覧と絞り込みだけで、記録の入口がない。", "severity": "high", "screens": ["library", "book-detail"], "features": ["reading-timer", "add-log"] },
+    { "id": "p2", "title": "いま読んでいる本が埋もれる", "detail": "読書中の 1〜3 冊が、積読や読了の何十冊と同じ行の形で並ぶ。続きを読むという一番多い用事に専用の場所がない。", "severity": "high", "screens": ["library"], "features": ["book-list", "book-progress"] },
+    { "id": "p3", "title": "積読と本棚がタブで分かれている", "detail": "同じ「本」のリストが 2 つのタブにあり、積読から読書中への切り替えは見つけにくいスワイプか、シャッフルのアラートからしかできない。", "severity": "medium", "screens": ["library", "backlog", "shuffle-result"], "features": ["backlog-list", "start-reading"] },
+    { "id": "p4", "title": "統計が行動につながらない", "detail": "年間目標や連続日数は統計タブを開かないと見えない。記録した直後にも、開いた直後にも目に入らない。", "severity": "medium", "screens": ["stats"], "features": ["yearly-goal", "reading-habits"] },
+    { "id": "p5", "title": "設定がタブ 1 枠を使っている", "detail": "日常的に使う項目がない設定が、4 つしかないタブの 1 つを占めている。", "severity": "low", "screens": ["settings"], "features": ["reminder", "appearance", "icloud-sync", "csv-export"] },
+    { "id": "p6", "title": "本の詳細が何でも屋", "detail": "進捗・ステータス・評価・タイマー・ログ・メモ・共有・削除の 8 つの役割が 1 画面に縦積みで、主な操作が目立たない。", "severity": "medium", "screens": ["book-detail"], "features": ["book-progress", "status-change", "rating", "notes"] }
+  ]
+}

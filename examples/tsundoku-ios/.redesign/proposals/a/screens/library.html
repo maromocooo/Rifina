@@ -1,0 +1,39 @@
+<header class="rd-nav is-large">
+  <button class="rd-nav-btn" data-feature="book-sort" aria-label="並び替え"><i class="rd-i rd-i-sort"></i></button>
+  <h1>本棚</h1>
+  <button class="rd-nav-btn" data-goto="add-book" aria-label="本を追加"><i class="rd-i rd-i-plus"></i></button>
+</header>
+<main class="rd-body">
+  <section class="rd-section">
+    <h2 class="is-quiet">続きから読む</h2>
+    <div class="rd-card" data-feature="book-progress">
+      <a class="rd-hstack is-top" data-goto="book-detail" data-label="本をタップ">
+        <span class="rd-thumb is-cover is-lg"></span>
+        <span class="rd-stack is-tight rd-grow">
+          <b class="rd-h">渡り鳥の地図</b>
+          <span class="rd-sub">鷺沢 透</span>
+          <span class="rd-progress is-thick" style="--value:.64;margin-top:10px"></span>
+          <span class="rd-caption">264 / 412 ページ（64%）</span>
+        </span>
+      </a>
+      <div class="rd-hstack">
+        <button class="rd-btn rd-grow" data-goto="reading-timer"><i class="rd-i rd-i-timer"></i>タイマーで読む</button>
+        <button class="rd-btn is-secondary rd-grow" data-goto="add-log">ログを追加</button>
+      </div>
+    </div>
+  </section>
+  <div class="rd-search" data-feature="book-search"><i class="rd-i rd-i-search"></i>タイトルで検索</div>
+  <div class="rd-segmented" data-feature="status-filter"><span>積読</span><span class="is-active">読書中</span><span>読了</span></div>
+  <div class="rd-list" data-feature="book-list">
+    <a class="rd-row has-chevron" data-goto="book-detail" data-label="本をタップ">
+      <span class="rd-thumb is-cover"></span>
+      <span class="rd-row-main"><b>渡り鳥の地図</b><small>鷺沢 透</small><span class="rd-progress" style="--value:.64"></span></span>
+      <span class="rd-row-end">64%</span>
+    </a>
+    <a class="rd-row has-chevron" data-goto="book-detail" data-label="本をタップ">
+      <span class="rd-thumb is-cover is-tint-2"></span>
+      <span class="rd-row-main"><b>静かな計算機</b><small>M. ハートレー</small><span class="rd-progress" style="--value:.23"></span></span>
+      <span class="rd-row-end">23%</span>
+    </a>
+  </div>
+</main>

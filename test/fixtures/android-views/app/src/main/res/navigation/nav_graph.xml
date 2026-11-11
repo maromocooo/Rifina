@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/productListFragment">
+    <fragment
+        android:id="@+id/productListFragment"
+        android:name="com.example.shop.ProductListFragment"
+        android:label="Products">
+        <action android:id="@+id/action_list_to_detail" app:destination="@id/productDetailFragment" />
+        <action android:id="@+id/action_list_to_filter" app:destination="@id/filterDialog" />
+    </fragment>
+    <fragment
+        android:id="@+id/productDetailFragment"
+        android:name="com.example.shop.ProductDetailFragment"
+        android:label="Product" />
+    <dialog
+        android:id="@+id/filterDialog"
+        android:name="com.example.shop.FilterDialogFragment"
+        android:label="Filter" />
+</navigation>

@@ -1,0 +1,42 @@
+<header class="rd-nav is-large">
+  <h1>今日</h1>
+  <button class="rd-nav-btn" data-goto="settings" aria-label="設定"><i class="rd-i rd-i-settings"></i></button>
+</header>
+<main class="rd-body">
+  <div class="rd-card is-accent" data-feature="book-progress">
+    <a class="rd-hstack is-top" data-goto="book-detail" data-label="本をタップ">
+      <span class="rd-thumb is-cover is-lg"></span>
+      <span class="rd-stack is-tight rd-grow">
+        <span class="rd-caption">いま読んでいる本</span>
+        <b class="rd-h">渡り鳥の地図</b>
+        <span class="rd-sub">鷺沢 透</span>
+        <span class="rd-progress is-thick" style="--value:.64;margin-top:8px"></span>
+        <span class="rd-caption">264 / 412 ページ・あと 148 ページ</span>
+      </span>
+    </a>
+    <div class="rd-hstack">
+      <button class="rd-btn rd-grow" data-goto="reading-timer"><i class="rd-i rd-i-play"></i>続きを読む</button>
+      <button class="rd-btn is-secondary" data-goto="add-log">ログを追加</button>
+    </div>
+  </div>
+  <div class="rd-grid">
+    <a class="rd-card" data-goto="review" data-feature="reading-habits" data-label="習慣・目標をタップ">
+      <span class="rd-caption">連続読書</span>
+      <b class="rd-num">9<small>日</small></b>
+      <span class="rd-caption">今月 11 時間</span>
+    </a>
+    <a class="rd-card is-row" data-goto="review" data-feature="yearly-goal">
+      <div class="rd-ring" style="--value:.58;--size:52px">58%</div>
+      <span class="rd-stack is-tight"><span class="rd-caption">年間目標</span><b style="white-space:nowrap">14 / 24 冊</b></span>
+    </a>
+  </div>
+  <section class="rd-section">
+    <h2>次に読む <a data-goto="books">積読 12 冊</a></h2>
+    <div class="rd-card is-row">
+      <span class="rd-thumb is-cover is-tint-4"></span>
+      <span class="rd-stack is-tight rd-grow"><b>夜明けのアルゴリズム</b><span class="rd-caption">伊吹 遼</span></span>
+      <button class="rd-btn is-sm is-secondary" data-feature="start-reading">読み始める</button>
+      <button class="rd-btn is-sm is-neutral is-icon" data-feature="backlog-shuffle" aria-label="ちがう本にする"><i class="rd-i rd-i-shuffle"></i></button>
+    </div>
+  </section>
+</main>

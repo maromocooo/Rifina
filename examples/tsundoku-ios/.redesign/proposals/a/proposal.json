@@ -1,0 +1,214 @@
+{
+  "schema": "redesign/proposal@1",
+  "id": "a",
+  "name": "続きから読む",
+  "tagline": "タブはそのまま。本棚の先頭に「いま読んでいる本」と記録ボタンを置く。",
+  "strategy": "conservative",
+  "concept": "いまの 4 タブと画面構成は変えずに、本棚のいちばん上へ読書中の本のカードを出し、そこからタイマーとログ追加を 1 タップで始められるようにする。本の詳細は記録ボタンを画面下に固定して、進捗・ログ・メモを読む場所に整理する。積読の「読み始める」は隠れたスワイプをやめてボタンにする。",
+  "addresses": [
+    "p1",
+    "p2",
+    "p6"
+  ],
+  "tradeoffs": [
+    "タブ構成を変えないので、積読と本棚の分断（p3）と、設定がタブを 1 枠使う問題（p5）は残る",
+    "本棚の先頭にカードが増えるぶん、一覧が 1 画面に入る冊数は減る",
+    "年間目標や連続日数は、引き続き統計タブを開かないと見えない（p4）"
+  ],
+  "theme": {
+    "scheme": "light",
+    "colors": {
+      "bg": "#f2f2f7",
+      "surface": "#ffffff",
+      "text": "#111114",
+      "muted": "#6b6b76",
+      "accent": "#b65f2a",
+      "onAccent": "#ffffff",
+      "border": "#d9d9e0"
+    },
+    "font": "system",
+    "radius": 12,
+    "density": "comfortable"
+  },
+  "navigation": {
+    "type": "tabs",
+    "items": [
+      {
+        "screen": "library",
+        "label": "本棚",
+        "icon": "library"
+      },
+      {
+        "screen": "backlog",
+        "label": "積読",
+        "icon": "inbox"
+      },
+      {
+        "screen": "stats",
+        "label": "統計",
+        "icon": "chart-bar"
+      },
+      {
+        "screen": "settings",
+        "label": "設定",
+        "icon": "settings"
+      }
+    ],
+    "persist": false
+  },
+  "entry": "library",
+  "screens": [
+    {
+      "id": "library",
+      "title": "本棚",
+      "kind": "screen",
+      "file": "screens/library.html",
+      "replaces": [
+        "library"
+      ],
+      "notes": "読書中が 2 冊以上あるときは、カードを横にスワイプして切り替える。読書中がないときはカードの代わりに「積読から 1 冊えらぶ」を出す。"
+    },
+    {
+      "id": "book-detail",
+      "title": "本の詳細",
+      "kind": "screen",
+      "file": "screens/book-detail.html",
+      "replaces": [
+        "book-detail"
+      ],
+      "notes": "記録の 2 ボタンは画面下に固定。読了の本ではボタンを出さない。"
+    },
+    {
+      "id": "reading-timer",
+      "title": "読書タイマー",
+      "kind": "cover",
+      "file": "screens/reading-timer.html",
+      "replaces": [
+        "reading-timer"
+      ]
+    },
+    {
+      "id": "add-log",
+      "title": "読書ログを追加",
+      "kind": "sheet",
+      "file": "screens/add-log.html",
+      "replaces": [
+        "add-log"
+      ]
+    },
+    {
+      "id": "note-editor",
+      "title": "メモ",
+      "kind": "sheet",
+      "file": "screens/note-editor.html",
+      "replaces": [
+        "note-editor"
+      ]
+    },
+    {
+      "id": "add-book",
+      "title": "本を追加",
+      "kind": "sheet",
+      "file": "screens/add-book.html",
+      "replaces": [
+        "add-book"
+      ]
+    },
+    {
+      "id": "barcode-scanner",
+      "title": "バーコード読み取り",
+      "kind": "cover",
+      "file": "screens/barcode-scanner.html",
+      "replaces": [
+        "barcode-scanner"
+      ]
+    },
+    {
+      "id": "manual-entry",
+      "title": "手動で入力",
+      "kind": "sheet",
+      "file": "screens/manual-entry.html",
+      "replaces": [
+        "manual-entry"
+      ]
+    },
+    {
+      "id": "backlog",
+      "title": "積読",
+      "kind": "screen",
+      "file": "screens/backlog.html",
+      "replaces": [
+        "backlog"
+      ],
+      "notes": "行のボタンで読書中に切り替え、本棚タブのカードに反映する。スワイプ操作は廃止。"
+    },
+    {
+      "id": "shuffle-result",
+      "title": "次はこれ！",
+      "kind": "dialog",
+      "file": "screens/shuffle-result.html",
+      "replaces": [
+        "shuffle-result"
+      ]
+    },
+    {
+      "id": "stats",
+      "title": "統計",
+      "kind": "screen",
+      "file": "screens/stats.html",
+      "replaces": [
+        "stats"
+      ]
+    },
+    {
+      "id": "goal-editor",
+      "title": "年間目標",
+      "kind": "sheet",
+      "size": "medium",
+      "file": "screens/goal-editor.html",
+      "replaces": [
+        "goal-editor"
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "設定",
+      "kind": "screen",
+      "file": "screens/settings.html",
+      "replaces": [
+        "settings"
+      ]
+    },
+    {
+      "id": "notification-settings",
+      "title": "読書リマインダー",
+      "kind": "screen",
+      "file": "screens/notification-settings.html",
+      "replaces": [
+        "notification-settings"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "title": "はじめての案内",
+      "kind": "cover",
+      "file": "screens/onboarding.html",
+      "replaces": [
+        "onboarding"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from": "library",
+      "to": "onboarding",
+      "type": "auto",
+      "trigger": "初回起動時"
+    }
+  ],
+  "features": {
+    "dropped": [],
+    "added": [],
+    "notes": {}
+  }
+}

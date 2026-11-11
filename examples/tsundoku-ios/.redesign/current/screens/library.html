@@ -1,0 +1,26 @@
+<header class="rd-nav is-large">
+  <button class="rd-nav-btn" data-feature="book-sort" aria-label="並び替え"><i class="rd-i rd-i-sort"></i></button>
+  <h1>本棚</h1>
+  <button class="rd-nav-btn" data-goto="add-book" aria-label="本を追加"><i class="rd-i rd-i-plus"></i></button>
+</header>
+<main class="rd-body">
+  <div class="rd-search" data-feature="book-search"><i class="rd-i rd-i-search"></i>タイトルで検索</div>
+  <div class="rd-segmented" data-feature="status-filter"><span>積読</span><span class="is-active">読書中</span><span>読了</span></div>
+  <div class="rd-list" data-feature="book-list">
+    <a class="rd-row has-chevron" data-goto="book-detail" data-label="本をタップ">
+      <span class="rd-thumb is-cover"></span>
+      <span class="rd-row-main"><b>渡り鳥の地図</b><small>鷺沢 透</small><span class="rd-progress" style="--value:.64"></span></span>
+      <span class="rd-row-end">64%</span>
+    </a>
+    <a class="rd-row has-chevron" data-goto="book-detail" data-label="本をタップ">
+      <span class="rd-thumb is-cover is-tint-2"></span>
+      <span class="rd-row-main"><b>静かな計算機</b><small>M. ハートレー</small><span class="rd-progress" style="--value:.23"></span></span>
+      <span class="rd-row-end">23%</span>
+    </a>
+    <a class="rd-row has-chevron" data-goto="book-detail" data-label="本をタップ">
+      <span class="rd-thumb is-cover is-tint-3"></span>
+      <span class="rd-row-main"><b>発酵する台所</b><small>小麦 はるか</small><span class="rd-progress" style="--value:.08"></span></span>
+      <span class="rd-row-end">8%</span>
+    </a>
+  </div>
+</main>

@@ -1,0 +1,4 @@
+name: pocket_budget
+dependencies:
+  flutter:
+    sdk: flutter

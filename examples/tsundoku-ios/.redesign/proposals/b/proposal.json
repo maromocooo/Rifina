@@ -1,0 +1,59 @@
+{
+  "schema": "redesign/proposal@1",
+  "id": "b",
+  "name": "今日・本・ふりかえり",
+  "tagline": "開いたら「今日」。いま読んでいる本と、目標までの距離が最初に見える。",
+  "strategy": "structural",
+  "concept": "データの種類（本棚・積読・統計・設定）で分かれていたタブを、やりたいことで組み直す。「今日」は続きを読む・記録する場所、「本」は積読も読了も含めた 1 つの本棚、「ふりかえり」は目標と積み重ねを眺める場所。設定は使う頻度に合わせて「今日」の歯車の奥へ移し、リマインダーの設定もそこへまとめる。",
+  "addresses": ["p1", "p2", "p3", "p4", "p5", "p6"],
+  "tradeoffs": [
+    "タブの名前と並びが変わるので、いまのユーザーは最初に少し迷う",
+    "本の一覧は「本」タブへ移るため、一覧を見るだけの人には 1 タップ増える",
+    "年間目標の変更がシートではなくその場のステッパーになり、誤操作しやすくなる",
+    "「今日」は読書中の本が 1 冊もないと主役が空く。空の状態の設計が別途いる"
+  ],
+  "theme": {
+    "scheme": "light",
+    "colors": { "bg": "#eef2ef", "surface": "#ffffff", "text": "#16211c", "muted": "#5f6f67", "accent": "#1f6f5c", "onAccent": "#ffffff", "border": "#d5ddd8", "success": "#1f8a4c", "warning": "#a86a12", "danger": "#c53030" },
+    "font": "system",
+    "radius": 16,
+    "density": "comfortable"
+  },
+  "navigation": {
+    "type": "tabs",
+    "items": [
+      { "screen": "home", "label": "今日", "icon": "book-open" },
+      { "screen": "books", "label": "本", "icon": "library" },
+      { "screen": "review", "label": "ふりかえり", "icon": "chart-bar" }
+    ]
+  },
+  "entry": "home",
+  "screens": [
+    { "id": "home", "title": "今日", "kind": "screen", "replaces": ["library", "shuffle-result"], "notes": "読書中が複数あるときはカードを横スワイプ。読書中がないときは「次に読む」がカードの位置に上がる。「ちがう本にする」はその場で候補が入れ替わるので、シャッフルのダイアログは不要になる。" },
+    { "id": "books", "title": "本", "kind": "screen", "replaces": ["library", "backlog"], "notes": "積読セグメントでは「編集」で並べ替え。読書中・読了セグメントでは行に進捗や評価を出し、「読み始める」ボタンは出さない。" },
+    { "id": "book-detail", "title": "本の詳細", "kind": "screen", "replaces": ["book-detail"], "notes": "共有と削除は「…」メニューへ。記録の 2 ボタンは画面下に固定。" },
+    { "id": "book-menu", "title": "本のメニュー", "kind": "dialog", "replaces": [], "notes": "アクションシート。削除は確認を挟んでから「本」へ戻る。" },
+    { "id": "reading-timer", "title": "読書タイマー", "kind": "cover", "replaces": ["reading-timer"], "notes": "終了すると「今日」に戻り、カードの進捗と連続日数が更新されるのが見える。" },
+    { "id": "add-log", "title": "読書ログを追加", "kind": "sheet", "replaces": ["add-log"] },
+    { "id": "note-editor", "title": "メモ", "kind": "sheet", "replaces": ["note-editor"] },
+    { "id": "add-book", "title": "本を追加", "kind": "sheet", "replaces": ["add-book"] },
+    { "id": "barcode-scanner", "title": "バーコード読み取り", "kind": "cover", "replaces": ["barcode-scanner"] },
+    { "id": "manual-entry", "title": "手動で入力", "kind": "sheet", "replaces": ["manual-entry"] },
+    { "id": "review", "title": "ふりかえり", "kind": "screen", "replaces": ["stats", "goal-editor"], "notes": "年間目標はカードの中のステッパーで直接変える。" },
+    { "id": "settings", "title": "設定", "kind": "screen", "replaces": ["settings", "notification-settings"], "notes": "リマインダーの 3 項目をこの画面に展開し、通知設定の画面を 1 つ減らす。" },
+    { "id": "onboarding", "title": "はじめての案内", "kind": "cover", "replaces": ["onboarding"] }
+  ],
+  "transitions": [
+    { "from": "home", "to": "onboarding", "type": "auto", "trigger": "初回起動時" }
+  ],
+  "features": {
+    "dropped": [],
+    "added": [],
+    "notes": {
+      "backlog-shuffle": "「今日」の「次に読む」でその場で引き直す",
+      "backlog-list": "「本」タブの積読セグメント",
+      "goal-edit": "ふりかえりのカード内で変更",
+      "reminder": "設定画面に統合"
+    }
+  }
+}

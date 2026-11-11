@@ -1,0 +1,4 @@
+# redesign runtime files
+.server.json
+.server.log
+scan.json

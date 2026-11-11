@@ -1,0 +1,27 @@
+<header class="rd-nav">
+  <button class="rd-nav-btn" data-goto="close">閉じる</button>
+  <h1>本を追加</h1>
+</header>
+<main class="rd-body">
+  <div class="rd-hstack">
+    <div class="rd-search is-pill rd-grow" data-feature="add-search"><i class="rd-i rd-i-search"></i>タイトル・著者で検索</div>
+    <button class="rd-btn is-icon is-pill" data-goto="barcode-scanner" aria-label="バーコードで追加"><i class="rd-i rd-i-barcode"></i></button>
+  </div>
+  <section class="rd-section">
+    <h2 class="is-quiet">検索結果</h2>
+    <div class="rd-list" data-feature="add-search">
+      <div class="rd-row"><span class="rd-row-main"><b>夜明けのアルゴリズム</b><small>伊吹 遼</small></span><i class="rd-i rd-i-plus-circle rd-accent"></i></div>
+      <div class="rd-row"><span class="rd-row-main"><b>夜明け前の植物図鑑</b><small>草野 ひかり</small></span><i class="rd-i rd-i-plus-circle rd-accent"></i></div>
+    </div>
+  </section>
+  <section class="rd-section" data-feature="add-manual">
+    <h2 class="is-quiet">見つからないときは手動で</h2>
+    <div class="rd-list">
+      <div class="rd-row"><span class="rd-muted">タイトル</span></div>
+      <div class="rd-row"><span class="rd-muted">著者</span></div>
+      <div class="rd-row"><b>ページ数: 200</b><span class="rd-stepper"><span>−</span><span>+</span></span></div>
+      <div class="rd-row"><b>すぐに読み始める</b><span class="rd-toggle"></span></div>
+    </div>
+    <button class="rd-btn is-secondary is-block" data-goto="close">この内容で追加</button>
+  </section>
+</main>

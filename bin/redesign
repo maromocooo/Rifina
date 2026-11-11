@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+/* Entry point. Kept as CommonJS-compatible (no extension) so it works as an npm
+   bin, as a Claude Code plugin `bin/` executable, and on every Node >= 20. */
+const major = Number(process.versions.node.split('.')[0]);
+if (major < 20) {
+  process.stderr.write(
+    `redesign needs Node.js 20 or newer (found ${process.versions.node}).\n`,
+  );
+  process.exit(1);
+}
+import('../src/cli.mjs')
+  .then((m) => m.main(process.argv.slice(2)))
+  .then(
+    (code) => {
+      if (typeof code === 'number') process.exitCode = code;
+    },
+    (err) => {
+      process.stderr.write(`redesign: ${err && err.stack ? err.stack : err}\n`);
+      process.exit(1);
+    },
+  );

@@ -1,0 +1,6 @@
+name: habit_tracker
+description: Track daily habits.
+dependencies:
+  flutter:
+    sdk: flutter
+  go_router: ^14.0.0

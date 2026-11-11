@@ -1,0 +1,10 @@
+{
+  "name": "plant-care",
+  "private": true,
+  "dependencies": {
+    "expo": "51.0.0",
+    "expo-router": "3.5.0",
+    "react-native": "0.74.0",
+    "expo-notifications": "0.28.0"
+  }
+}

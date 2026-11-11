@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" initialViewController="nav-00-001">
+    <scenes>
+        <scene sceneID="s-1">
+            <objects>
+                <navigationController id="nav-00-001" sceneMemberID="viewController">
+                    <connections>
+                        <segue destination="lst-00-002" kind="relationship" relationship="rootViewController" id="sg-1"/>
+                    </connections>
+                </navigationController>
+            </objects>
+        </scene>
+        <scene sceneID="s-2">
+            <objects>
+                <tableViewController id="lst-00-002" customClass="EntryListViewController" customModule="Journal" sceneMemberID="viewController">
+                    <navigationItem key="navigationItem" title="Journal" id="ni-1"/>
+                    <connections>
+                        <segue destination="det-00-003" kind="show" identifier="showEntry" id="sg-2"/>
+                        <segue destination="set-00-004" kind="presentation" identifier="showSettings" id="sg-3"/>
+                    </connections>
+                </tableViewController>
+            </objects>
+        </scene>
+        <scene sceneID="s-3">
+            <objects>
+                <viewController id="det-00-003" customClass="EntryViewController" customModule="Journal" sceneMemberID="viewController">
+                    <navigationItem key="navigationItem" title="Entry" id="ni-2"/>
+                </viewController>
+            </objects>
+        </scene>
+        <scene sceneID="s-4">
+            <objects>
+                <viewController storyboardIdentifier="Settings" title="Settings" id="set-00-004" sceneMemberID="viewController"/>
+            </objects>
+        </scene>
+    </scenes>
+</document>

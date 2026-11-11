@@ -1,0 +1,9 @@
+{
+  "name": "notes",
+  "private": true,
+  "dependencies": {
+    "@remix-run/react": "2.8.0",
+    "@remix-run/node": "2.8.0",
+    "react": "18.0.0"
+  }
+}
