@@ -5,10 +5,10 @@ import path from 'node:path';
 import { loadProject } from '../src/core/project.mjs';
 import { computeStatus } from '../src/core/status.mjs';
 import { buildState } from '../src/core/state.mjs';
-import { compileRule, entryId, loadTaste, projectPlatforms } from '../src/core/taste.mjs';
+import { compileRule, entryId, loadTaste, projectPlatforms, sniffImage, updateEntry } from '../src/core/taste.mjs';
 import { cmdShot, cmdTaste } from '../src/commands.mjs';
 import { findBrowser } from '../src/shot.mjs';
-import { ROOT, cli, copyExample, editJson, minimalProject, personalTaste, readJsonFile, tmp, write } from './helpers.mjs';
+import { ROOT, cli, copyExample, editJson, minimalProject, personalHome, personalTaste, readJsonFile, tmp, write } from './helpers.mjs';
 
 // 1×1 transparent PNG
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
@@ -158,6 +158,81 @@ test('add validates before it writes', (t) => {
   assert.match(add('--like', '色は 1 色だけ', '--id', 'one-accent').out, /`one-accent`/);
   write(dir, { '.redesign/taste/avoid/avoid-3.json': { title: 'Taken in the project dictionary' } });
   assert.match(add('--avoid', '宣伝文句').out, /`avoid-4`/, 'a numbered id never shadows an entry of the other dictionary');
+});
+
+test('edit changes an entry in place: words, weight, pictures, and the list it is on', (t) => {
+  const { dir, personal } = setup(t);
+  write(dir, { 'one.png': '', 'two.png': '' });
+  fs.writeFileSync(path.join(dir, 'one.png'), PNG);
+  fs.writeFileSync(path.join(dir, 'two.png'), PNG);
+  const edit = (...args) => cli(['taste', 'edit', ...args, '--root', dir]);
+  assert.equal(cli(['taste', 'add', '--avoid', 'Glass cards', '--image', 'one.png', '--detect', '{"type":"css","pattern":"backdrop-filter"}', '--root', dir]).code, 0);
+  const file = path.join(personal, 'avoid/glass-cards.json');
+
+  let res = edit('glass-cards', '--title', 'Frosted glass cards', '--note', 'Blurred translucent panels.', '--weight', '4', '--platform', 'web', '--tag', 'surface', '--image', 'two.png');
+  assert.equal(res.code, 0, res.err);
+  assert.match(res.out, /Updated `glass-cards` — Frosted glass cards\n.*\n {2}avoid \(blacklist\), weight 4 · platforms: web · tags: surface · 2 images/);
+  let saved = readJsonFile(file);
+  assert.deepEqual([saved.title, saved.note, saved.weight, saved.platforms, saved.tags, saved.images], ['Frosted glass cards', 'Blurred translucent panels.', 4, ['web'], ['surface'], ['glass-cards.png', 'glass-cards-2.png']]);
+  assert.equal(saved.detect.length, 1, 'what was not mentioned stays');
+  assert.match(saved.added, /^\d{4}-/);
+
+  // an entry that only has a picture: the brief says so, and the note can be written later
+  assert.equal(edit('glass-cards', '--note', '').code, 0);
+  assert.match(cli(['taste', '--all', '--root', dir]).out, /\(no description yet: go by the picture, and offer the user to write one\)/);
+  assert.equal(readJsonFile(file).note, undefined);
+
+  // moving to the whitelist takes the pictures along and drops what only a blacklist entry has
+  res = edit('glass-cards', '--like', '--remove-image', 'glass-cards.png');
+  assert.equal(res.code, 0, res.err);
+  assert.deepEqual(fs.readdirSync(path.join(personal, 'avoid')), []);
+  assert.deepEqual(fs.readdirSync(path.join(personal, 'like')).sort(), ['glass-cards-2.png', 'glass-cards.json']);
+  saved = readJsonFile(path.join(personal, 'like/glass-cards.json'));
+  assert.deepEqual([saved.weight, saved.detect, saved.images], [undefined, undefined, ['glass-cards-2.png']]);
+  // …and back: the next free picture name is used, never one that exists
+  assert.equal(edit('glass-cards', '--avoid', '--image', 'one.png').code, 0);
+  assert.deepEqual(readJsonFile(file).images, ['glass-cards-2.png', 'glass-cards.png']);
+  assert.equal(readJsonFile(file).weight, 2);
+
+  // nothing is written when the change is not valid
+  const before = fs.readFileSync(file, 'utf8');
+  assert.match(edit('glass-cards', '--weight', '9').err, /"weight" must be 1–5/);
+  assert.match(edit('glass-cards', '--platform', 'watch').err, /unknown platform "watch"/);
+  assert.match(edit('glass-cards', '--title', ' ').err, /needs a title/);
+  assert.match(edit('glass-cards', '--image', 'missing.png').err, /file not found/);
+  assert.match(edit('nope', '--note', 'x').err, /no entry "nope"/);
+  assert.match(edit().err, /which entry\?/);
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+
+  // pictures that arrive as bytes are checked by what they are, not by their name
+  assert.deepEqual([sniffImage(PNG), sniffImage(Buffer.from('GIF89a…')), sniffImage(Buffer.from([0xff, 0xd8, 0xff, 0xe0])), sniffImage(Buffer.from('RIFF0000WEBPVP8 ')), sniffImage(Buffer.from('<svg/>'))], ['.png', '.gif', '.jpg', '.webp', null]);
+  assert.match(updateEntry(dir, 'glass-cards', { addImages: [{ name: 'evil.png', data: Buffer.from('<script>') }] }).error, /evil\.png: not a png, jpg, webp or gif picture/);
+  assert.equal(updateEntry(dir, 'glass-cards', { addImages: [{ data: PNG }] }).entry.images.length, 3);
+});
+
+test('taste open runs the dictionary manager in the background; taste stop ends it', async (t) => {
+  const home = personalHome(t);
+  const personal = path.join(home, 'taste');
+  const env = { REDESIGN_HOME: home, REDESIGN_TASTE_DIR: '' };
+  t.after(() => cli(['taste', 'stop'], { env }));
+  entry(personal, 'avoid', 'mine', { title: 'Mine' });
+
+  const first = cli(['taste', 'open', '--no-browser', '--port', '0'], { env });
+  assert.equal(first.code, 0, first.err);
+  const url = /Taste dictionary opened: (http:\/\/127\.0\.0\.1:\d+\/)#\/taste/.exec(first.out)?.[1];
+  assert.ok(url, first.out);
+  assert.match(first.out, /Chrome extension: load .*extension as an unpacked extension/);
+  const state = await (await fetch(`${url}api/state`)).json();
+  assert.deepEqual([state.studio, state.hasInventory, state.designs.length, state.taste.entries.map((e) => [e.id, e.scope])], [true, false, 0, [['mine', 'personal']]]);
+  assert.equal((await (await fetch(`${url}api/ping`)).json()).studio, true);
+
+  assert.match(cli(['taste', 'open', '--no-browser'], { env }).out, /Taste dictionary already open/);
+  assert.match(cli(['taste', 'stop'], { env }).out, /manager stopped/);
+  await assert.rejects(fetch(`${url}api/ping`));
+  assert.match(cli(['taste', 'stop'], { env }).out, /was not running/);
+  // it keeps its runtime files to itself: no project directory, and nothing in the dictionary
+  assert.deepEqual(fs.readdirSync(home).sort(), ['studio', 'taste']);
+  assert.deepEqual(fs.readdirSync(path.join(personal)).sort(), ['avoid']);
 });
 
 test('personal and project dictionaries are read together; the project one wins', (t) => {
@@ -354,7 +429,7 @@ test('platform tags decide which entries apply', (t) => {
   assert.ok(image.includes('`for-image`') && image.includes('`for-any`') && !image.includes('`for-web`'));
   assert.equal((cli(['taste', '--all', '--root', dir]).out.match(/^- \[/gm) ?? []).length, 7);
   assert.equal(JSON.parse(cli(['taste', 'list', '--json', '--root', dir]).out).entries.length, 7);
-  assert.match(cli(['taste', 'list', '--root', dir]).out, /for-ios +ios {2}\(ios · automatic · personal · not for this project\)/);
+  assert.match(cli(['taste', 'list', '--root', dir]).out, /for-ios +ios {2}\(ios · automatic · no description · personal · not for this project\)/);
 });
 
 test('the score decides: below the limit a warning, at the limit the proposal is sent back', (t) => {
@@ -531,7 +606,7 @@ test('status, guides and the viewer state all know about the dictionary', (t) =>
 
   const state = buildState(loadProject(dir));
   assert.deepEqual(state.taste.entries.map((e) => [e.id, e.list, e.auto, e.applies, e.images]), [
-    ['emoji', 'avoid', true, true, ['/taste/personal/avoid/emoji.png']],
+    ['emoji', 'avoid', true, true, [{ name: 'emoji.png', url: '/taste/personal/avoid/emoji.png' }]],
     ['calm', 'like', false, false, []],
   ]);
   assert.ok(!JSON.stringify(state.taste).includes(personal), 'no absolute paths in the viewer state');

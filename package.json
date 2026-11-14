@@ -1,6 +1,6 @@
 {
   "name": "@maromocooo/redesign",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Feature-first app redesign for coding agents: scan an existing web / iOS / Android codebase, inventory every feature, and review multiple redesign proposals as screen-flow diagrams on localhost.",
   "license": "Apache-2.0",
   "author": "maromocooo",
@@ -36,6 +36,7 @@
     "viewer/",
     "playbook/",
     "taste/",
+    "extension/",
     "skills/",
     "agent/",
     "examples/",

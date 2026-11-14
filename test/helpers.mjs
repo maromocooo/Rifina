@@ -12,6 +12,8 @@ export const EXAMPLE = path.join(ROOT, 'examples', 'tsundoku-ios');
 // Tests must not read the taste dictionary of whoever runs them. Point the personal
 // dictionary at a path that does not exist; tests of the dictionary use `personalTaste`.
 process.env.REDESIGN_TASTE_DIR = path.join(os.tmpdir(), `redesign-no-taste-${process.pid}`);
+// …nor anything else under ~/.redesign (the extension's pairing code, the dictionary manager's files).
+process.env.REDESIGN_HOME = path.join(os.tmpdir(), `redesign-no-home-${process.pid}`);
 
 /** A temp directory that is removed when the test (or suite) finishes. */
 export function tmp(t) {
@@ -27,6 +29,17 @@ export function personalTaste(t) {
   process.env.REDESIGN_TASTE_DIR = dir;
   t.after(() => {
     process.env.REDESIGN_TASTE_DIR = before;
+  });
+  return dir;
+}
+
+/** A `~/.redesign` of its own for one test (pairing code, dictionary manager). */
+export function personalHome(t) {
+  const dir = path.join(tmp(t), 'home');
+  const before = process.env.REDESIGN_HOME;
+  process.env.REDESIGN_HOME = dir;
+  t.after(() => {
+    process.env.REDESIGN_HOME = before;
   });
   return dir;
 }

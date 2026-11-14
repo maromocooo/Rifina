@@ -411,13 +411,56 @@ button.cmp-where:hover { background: var(--panel-2); color: var(--ink); }
 .taste-inspired { font-size: 13px; }
 .taste-open { align-self: flex-start; }
 
+.main.is-compare.has-detail { grid-template-columns: 0 minmax(0, 1fr) var(--detail-w); }
+.field { width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; }
+textarea.field { min-height: 104px; resize: vertical; line-height: 1.5; }
+select.field { width: auto; }
+.field:focus { outline: 2px solid var(--push); outline-offset: -1px; border-color: transparent; }
+.seg { align-self: flex-start; display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--panel-2); }
+.seg button { min-width: 34px; padding: 5px 12px; border-radius: 6px; color: var(--ink-2); font-weight: 500; text-align: center; }
+.seg button.is-active { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.tf { display: flex; flex-direction: column; gap: 5px; }
+.tf-label { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.taste-form .chip.is-active, .taste-tools .chip.is-active { background: var(--ink); color: var(--panel); }
+.taste-drop { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1.5px dashed var(--line); border-radius: 8px; color: var(--ink-2); font-size: 13px; }
+.taste-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.taste-thumbs:empty { display: none; }
+.taste-thumb { position: relative; width: 72px; height: 104px; border-radius: 6px; overflow: hidden; background: var(--panel-2); box-shadow: 0 0 0 1px var(--line); }
+.taste-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.taste-thumb button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / 0.66); color: #fff; font-size: 14px; line-height: 1; }
+.taste-error { color: var(--bad); font-size: 13px; }
+.taste-editor:focus { outline: none; }
+.taste-form-actions { display: flex; gap: 8px; }
+.taste-form-actions .btn { height: 38px; }
+.taste-form-actions .btn.is-primary { flex: 1; width: auto; }
+
 .taste-view { position: absolute; inset: 0; overflow: auto; background: var(--panel); }
+.taste-view.is-dropping { outline: 3px dashed var(--push); outline-offset: -10px; }
+.taste-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.taste-stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.taste-stepper button { width: 28px; height: 26px; display: grid; place-items: center; color: var(--ink-2); font-size: 16px; }
+.taste-stepper button:hover { background: var(--panel-2); color: var(--ink); }
+.taste-limit-value { min-width: 30px; text-align: center; font: 600 15px/1 var(--font-sign); font-variant-numeric: tabular-nums; }
+.taste-actions { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.taste-add { height: 36px; background: var(--ink); color: var(--panel); font-weight: 600; }
+.taste-add:hover:not(:disabled) { background: var(--ink-2); }
+.taste-connect { max-width: 64ch; margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--panel-2); font-size: 13px; }
+.taste-connect ol { display: flex; flex-direction: column; gap: 9px; padding-left: 18px; list-style: decimal; line-height: 1.55; }
+.taste-connect code { display: block; margin-top: 4px; padding: 5px 8px; background: var(--panel); word-break: break-all; user-select: all; }
+.taste-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; }
+.taste-search { flex: 1; min-width: 180px; max-width: 320px; }
+.te-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.link.is-danger { color: var(--bad); }
+.te.is-editing { margin: 0 -12px; padding-left: 12px; padding-right: 12px; background: var(--panel-2); box-shadow: inset 3px 0 0 var(--push); }
+.te-note.is-missing { margin-top: 5px; }
+.te-source { word-break: break-all; }
 .taste-inner { max-width: 900px; margin: 0 auto; padding: 30px 24px 64px; }
 .taste-intro h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
 .taste-intro p { max-width: 64ch; margin-top: 6px; color: var(--ink-2); line-height: 1.6; }
 .taste-intro .taste-limit { color: var(--ink); }
 .taste-intro .prompt { max-width: 64ch; margin-top: 16px; }
 .taste-section h2 { display: flex; align-items: baseline; gap: 8px; padding-top: 30px; font-size: 15px; font-weight: 600; }
+.taste-section:first-child h2 { padding-top: 16px; }
 .taste-hint { padding: 2px 0 9px; border-bottom: 2px solid var(--ink); color: var(--ink-3); font-size: 13px; }
 .taste-none { padding: 14px 0; }
 .te { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--line); }
@@ -454,7 +497,7 @@ button.cmp-where:hover { background: var(--panel-2); color: var(--ink); }
   :root { --side-w: min(344px, 88vw); --detail-w: 100vw; }
   .app-name, .live { display: none; }
   .top { gap: 8px; }
-  .main, .main.has-detail, .main.side-closed, .main.side-closed.has-detail { grid-template-columns: minmax(0, 1fr); }
+  .main, .main.has-detail, .main.side-closed, .main.side-closed.has-detail, .main.is-compare, .main.is-empty, .main.is-compare.has-detail { grid-template-columns: minmax(0, 1fr); }
   .side-slot { position: absolute; top: var(--top-h); bottom: 0; left: 0; width: var(--side-w); box-shadow: 8px 0 30px rgb(0 0 0 / 0.2); z-index: 15; }
   .main.side-closed .side-slot, .main.is-compare .side-slot, .main.is-empty .side-slot { display: none; }
   .detail-slot { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 16; border-left: 0; border-top: 1px solid var(--line); box-shadow: 0 -8px 30px rgb(0 0 0 / 0.2); }

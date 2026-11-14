@@ -21,8 +21,11 @@ Workflow
 Taste
   taste                  Your taste dictionary as agents read it: looks to avoid, looks you like
   taste init             Start one with a blacklist of common signs of generated design (--empty)
+  taste open             Manage the dictionary in the browser: add, edit, delete, drop screenshots
+                         (the Chrome extension in extension/ saves pages into it)
   taste add --avoid|--like "Title" --note "…" [--image FILE] [--platform ios] [--weight 1-5]
-  taste list | show <id> | remove <id> | path
+  taste edit <id> [--title … --note … --weight N --avoid|--like --image FILE]
+  taste list | show <id> | remove <id> | path | stop
   taste review <id>      Judge a proposal against the blacklist
   shot <design>          Write a PNG of every screen for review by eye (--screen ID, --scale 2;
                          needs Chrome, Edge, Brave or Chromium)
@@ -53,9 +56,9 @@ Files are written to ${DIR_NAME}/ in your project. Docs: ${pkg().homepage ?? ''}
  */
 export async function main(argv) {
   const { flags, positionals, lists } = parseArgs(argv, {
-    booleans: ['json', 'help', 'version', 'quiet', 'force', 'project', 'personal', 'no-browser', 'no-write', 'all', 'daemon', 'avoid', 'like', 'blacklist', 'whitelist', 'empty'],
+    booleans: ['json', 'help', 'version', 'quiet', 'force', 'project', 'personal', 'no-browser', 'no-write', 'all', 'daemon', 'studio', 'avoid', 'like', 'blacklist', 'whitelist', 'empty'],
     aliases: { h: 'help', v: 'version', q: 'quiet', f: 'force' },
-    multi: ['image', 'tag', 'platform', 'screen'],
+    multi: ['image', 'tag', 'platform', 'screen', 'remove-image'],
   });
   const text = (/** @type {string} */ key) => (typeof flags[key] === 'string' ? /** @type {string} */ (flags[key]) : undefined);
   const [command, ...rest] = positionals;
@@ -95,15 +98,19 @@ export async function main(argv) {
       const like = flags.like === true || flags.whitelist === true;
       if (avoid && like) return print({ text: `${TOOL} taste: --avoid and --like are two different lists; pick one`, code: 1 });
       if (flags.project === true && flags.personal === true) return print({ text: `${TOOL} taste: --project and --personal are two different dictionaries; pick one`, code: 1 });
+      if (rest[0] === 'open') return print(await cmd.cmdTasteOpen({ port, browser: flags['no-browser'] !== true }));
+      if (rest[0] === 'stop') return print(await cmd.cmdTasteStop());
       return print(
         cmd.cmdTaste(root, rest[0], {
           args: rest.slice(1),
           list: avoid ? 'avoid' : like ? 'like' : undefined,
+          title: text('title'),
           note: text('note'),
           platforms: lists.platform,
           tags: lists.tag,
           weight: flags.weight != null ? Number(flags.weight) : undefined,
           images: lists.image,
+          removeImages: lists['remove-image'],
           source: text('source'),
           id: text('id'),
           detect: text('detect'),
@@ -123,9 +130,9 @@ export async function main(argv) {
     case 'uninstall':
       return print(cmd.cmdInstall(root, rest[0], { project: flags.project === true, uninstall: true }));
     case 'serve':
-      return serve(root, { port, daemon: flags.daemon === true, browser: false });
+      return serve(root, { port, daemon: flags.daemon === true, browser: false, studio: flags.studio === true });
     case 'demo':
-      return serve(cmd.prepareDemo(), { port, daemon: false, browser: flags['no-browser'] !== true });
+      return serve(cmd.prepareDemo(), { port, daemon: false, browser: flags['no-browser'] !== true, studio: false });
     case 'mcp': {
       const { runMcpServer } = await import('./mcp/server.mjs');
       return runMcpServer({ root });
@@ -147,7 +154,7 @@ function print(result) {
  * Foreground viewer. With --daemon it records itself for `open`/`stop` and
  * exits after eight idle hours.
  * @param {string} root
- * @param {{port?: number, daemon: boolean, browser: boolean}} opts
+ * @param {{port?: number, daemon: boolean, browser: boolean, studio: boolean}} opts
  * @returns {Promise<void>}
  */
 async function serve(root, opts) {
@@ -163,7 +170,7 @@ async function serve(root, opts) {
     await handle.close();
     process.exit(0);
   };
-  const handle = await startServer({ root, port: opts.port, idleMs: opts.daemon ? 8 * 60 * 60 * 1000 : undefined, onIdle: () => void shutdown() });
+  const handle = await startServer({ root, port: opts.port, studio: opts.studio, idleMs: opts.daemon ? 8 * 60 * 60 * 1000 : undefined, onIdle: () => void shutdown() });
   if (opts.daemon) daemon.recordServer(root, handle.port);
   process.on('SIGINT', () => void shutdown());
   process.on('SIGTERM', () => void shutdown());

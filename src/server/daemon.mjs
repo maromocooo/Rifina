@@ -60,12 +60,13 @@ export function forgetServer(/** @type {string} */ root) {
 /**
  * Start the viewer in the background and wait until it answers.
  * @param {string} root
- * @param {{port?: number}} [opts]
+ * @param {{port?: number, studio?: boolean}} [opts]   studio: run as the taste-dictionary manager
  */
 export async function startDetached(root, opts = {}) {
   fs.mkdirSync(path.join(root, DIR_NAME), { recursive: true });
   const log = fs.openSync(logPath(root), 'a');
   const args = [path.join(PKG_ROOT, 'bin', 'redesign'), 'serve', '--root', root, '--daemon'];
+  if (opts.studio) args.push('--studio');
   if (opts.port != null) args.push('--port', String(opts.port));
   const child = spawn(process.execPath, args, { detached: true, stdio: ['ignore', log, log], windowsHide: true });
   child.unref();

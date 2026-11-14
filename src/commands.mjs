@@ -16,7 +16,9 @@ import { readFeedback, resolveFeedback } from './core/feedback.mjs';
 import { kitIcons } from './core/kit.mjs';
 import { findRunning, startDetached, stopServer, openBrowser } from './server/daemon.mjs';
 import { findBrowser, capture } from './shot.mjs';
-import { PLATFORMS, addEntry, applies, describeRule, displayPath, formatBrief, initDictionary, projectPlatforms, removeEntry, startReview } from './core/taste.mjs';
+import { PLATFORMS, addEntry, applies, describeRule, displayPath, formatBrief, initDictionary, personalDir, projectPlatforms, removeEntry, startReview, updateEntry } from './core/taste.mjs';
+import { studioRoot } from './core/home.mjs';
+import { STUDIO_PORT } from './server/server.mjs';
 
 /** @typedef {{text: string, code: number}} Result */
 
@@ -381,6 +383,7 @@ export async function cmdShot(root, target, opts = {}) {
  * @property {string[]} [tags]
  * @property {number} [weight]
  * @property {string[]} [images]
+ * @property {string[]} [removeImages]     edit: pictures to take off the entry, by file name
  * @property {string} [source]
  * @property {string} [id]
  * @property {unknown} [detect]            rules, as parsed JSON or as a JSON string
@@ -397,6 +400,8 @@ const TASTE_USAGE = [
   `  ${TOOL} taste init                 start with a blacklist of common signs of generated design (--empty for none, --lang ja)`,
   `  ${TOOL} taste add --avoid "Title" --note "What exactly to avoid" [--image FILE] [--platform ios] [--weight 1-5]`,
   `  ${TOOL} taste add --like "Title" --note "What you like about it" [--image FILE] [--source "where it is from"]`,
+  `  ${TOOL} taste open                 manage it in the browser (add, edit, delete, drop screenshots)`,
+  `  ${TOOL} taste edit <id> --note "…"  change an entry (--title, --weight, --platform, --tag, --image, --avoid|--like)`,
   `  ${TOOL} taste list · show <id> · remove <id> · path`,
   `  ${TOOL} taste review <proposal>    judge a proposal against the blacklist`,
 ].join('\n');
@@ -537,6 +542,50 @@ export function cmdTaste(root, sub, opts = {}) {
       for (const w of res.warnings) lines.push(`  note: ${w}`);
       return ok(lines.join('\n'));
     }
+    case 'edit':
+    case 'update': {
+      const id = args[0] ?? opts.id;
+      if (!id) return fail(`${TOOL} taste edit: which entry? (\`${TOOL} taste list\` shows the ids)`);
+      let detect = opts.detect;
+      if (typeof detect === 'string') {
+        try {
+          detect = JSON.parse(detect);
+        } catch (e) {
+          return fail(`${TOOL} taste edit: --detect is not valid JSON (${/** @type {Error} */ (e).message})`);
+        }
+      }
+      if (detect != null && !Array.isArray(detect)) detect = [detect];
+      /** @type {string[] | undefined} */
+      let platforms;
+      if (opts.platforms?.length) {
+        const ps = platformSet(opts.platforms);
+        if (ps.error) return fail(`${TOOL} taste edit: ${ps.error}`);
+        platforms = ps.list;
+      }
+      if (opts.weight != null && !Number.isFinite(opts.weight)) return fail(`${TOOL} taste edit: --weight must be a number from 1 to 5`);
+      const res = writing('edit', () =>
+        updateEntry(root, id, {
+          scope: opts.scope,
+          title: opts.title,
+          note: opts.note,
+          platforms,
+          tags: opts.tags?.flatMap((t) => t.split(',')).map((t) => t.trim()).filter(Boolean),
+          weight: opts.weight,
+          source: opts.source,
+          list: opts.list,
+          ...(detect !== undefined ? { detect } : {}),
+          addImages: opts.images,
+          removeImages: opts.removeImages,
+        }),
+      );
+      if ('code' in res) return res;
+      if (!res.ok) return fail(`${TOOL} taste edit: ${res.error}`);
+      const e = res.entry;
+      const facts = [e.list === 'avoid' ? `avoid (blacklist), weight ${e.weight}` : 'like (whitelist)', `platforms: ${e.platforms.join(', ')}`];
+      if (e.tags.length) facts.push(`tags: ${e.tags.join(', ')}`);
+      if (e.images.length) facts.push(plural(e.images.length, 'image'));
+      return ok([`Updated \`${e.id}\` — ${e.title}`, `  ${displayPath(res.file, root)}`, `  ${facts.join(' · ')}`].join('\n'));
+    }
     case 'remove':
     case 'rm':
     case 'delete': {
@@ -552,6 +601,38 @@ export function cmdTaste(root, sub, opts = {}) {
     default:
       return fail(`${TOOL} taste: unknown subcommand "${sub}".\n${TASTE_USAGE}`);
   }
+}
+
+/**
+ * The dictionary manager: a viewer of its own for the personal dictionary, not tied to a project.
+ * @param {{port?: number, browser?: boolean}} [opts]
+ * @returns {Promise<Result>}
+ */
+export async function cmdTasteOpen(opts = {}) {
+  const root = studioRoot();
+  let running;
+  let reused = false;
+  try {
+    fs.mkdirSync(root, { recursive: true });
+    running = await findRunning(root);
+    reused = Boolean(running);
+    if (!running) running = await startDetached(root, { port: opts.port, studio: true });
+  } catch (e) {
+    return fail(`${TOOL} taste open: ${/** @type {Error} */ (e).message}\nIf this environment does not allow local servers (a sandbox), ask the user to run \`${TOOL} taste open\` in their own terminal.`);
+  }
+  const url = `${running.url}#/taste`;
+  const opened = opts.browser === false ? false : openBrowser(url);
+  const lines = [`Taste dictionary ${reused ? 'already open' : 'opened'}: ${url}`];
+  lines.push(opened ? 'Opened it in the default browser.' : 'Open that URL in a browser.');
+  lines.push(`It manages the personal dictionary (${displayPath(personalDir(), root)}): add, edit and delete entries, drop or paste screenshots.`);
+  lines.push(`Chrome extension: load ${path.join(PKG_ROOT, 'extension')} as an unpacked extension, then pair it under "Connect the Chrome extension" on that page.${running.port !== STUDIO_PORT ? ` This runs on port ${running.port}, not ${STUDIO_PORT}: set the port in the extension's options.` : ''}`);
+  lines.push(`Stop it with \`${TOOL} taste stop\`. It also exits on its own after 8 hours without a viewer.`);
+  return ok(lines.join('\n'));
+}
+
+/** @returns {Promise<Result>} */
+export async function cmdTasteStop() {
+  return ok((await stopServer(studioRoot())) ? 'Taste dictionary manager stopped.' : 'The taste dictionary manager was not running.');
 }
 
 /** @param {string} root @param {TasteOpts} opts @returns {Result} */
@@ -618,6 +699,7 @@ function tasteList(root, opts) {
     const facts = [e.platforms.join('+')];
     if (e.list === 'avoid') facts.push(e.detect.length ? 'automatic' : 'judged');
     if (e.images.length) facts.push(plural(e.images.length, 'image'));
+    if (!e.note) facts.push('no description');
     facts.push(e.scope);
     if (platforms && !applies(e, platforms)) facts.push('not for this project');
     return `  ${e.list === 'avoid' ? `[${e.weight}] ` : ''}${e.id.padEnd(width + (e.list === 'avoid' ? 0 : 4))}  ${e.title}  (${facts.join(' · ')})`;

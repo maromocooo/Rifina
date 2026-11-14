@@ -1,0 +1,133 @@
+{
+  "extName": {
+    "message": "redesign 好みの辞書"
+  },
+  "extDescription": {
+    "message": "いま見ているページの見た目を、redesign の好みの辞書に保存します。避けたい見た目にも、好きな見た目にも。"
+  },
+  "actionTitle": {
+    "message": "この見た目を redesign に保存"
+  },
+  "listAvoid": {
+    "message": "避けたい"
+  },
+  "listLike": {
+    "message": "好き"
+  },
+  "pickRegion": {
+    "message": "範囲を選ぶ"
+  },
+  "regionHint": {
+    "message": "ドラッグして範囲を選びます。Esc でやめます。"
+  },
+  "fieldTitle": {
+    "message": "タイトル"
+  },
+  "fieldNote": {
+    "message": "メモ"
+  },
+  "noteHint": {
+    "message": "何がそうなのか。空のまま保存して、あとでエージェントに書かせることもできます。"
+  },
+  "fieldPlatforms": {
+    "message": "対象"
+  },
+  "fieldWeight": {
+    "message": "重み"
+  },
+  "fieldTags": {
+    "message": "タグ"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "saving": {
+    "message": "保存中…"
+  },
+  "saved": {
+    "message": "辞書に保存しました。"
+  },
+  "queuedOffline": {
+    "message": "redesign が起動していないので、拡張機能で預かりました。`redesign taste open` を起動すると送られます。"
+  },
+  "queuedUnpaired": {
+    "message": "まだ接続していないので、拡張機能で預かりました。オプションを開いて接続コードを貼り付けてください。"
+  },
+  "needTitle": {
+    "message": "タイトルを入れてください。"
+  },
+  "captureFailed": {
+    "message": "このページは撮影できません。"
+  },
+  "statusReady": {
+    "message": "接続済み"
+  },
+  "statusOffline": {
+    "message": "redesign は起動していません"
+  },
+  "statusUnpaired": {
+    "message": "未接続"
+  },
+  "waiting": {
+    "message": "送信待ち $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendNow": {
+    "message": "いま送る"
+  },
+  "discard": {
+    "message": "破棄する"
+  },
+  "openDictionary": {
+    "message": "辞書を開く"
+  },
+  "options": {
+    "message": "オプション"
+  },
+  "optionsTitle": {
+    "message": "redesign 好みの辞書: 接続"
+  },
+  "optionsIntro": {
+    "message": "`redesign taste open` を実行し、開いた画面の「Chrome 拡張を接続」に表示されるコードを貼り付けます。データはこのコンピュータの外に出ません。"
+  },
+  "fieldCode": {
+    "message": "接続コード"
+  },
+  "fieldPort": {
+    "message": "ポート"
+  },
+  "check": {
+    "message": "保存して確認"
+  },
+  "helpOffline": {
+    "message": "そのポートから応答がありません。`redesign taste open` で起動し、表示されたポートを確認してください。"
+  },
+  "helpUnpaired": {
+    "message": "redesign は応答しましたが、コードが合いません。「Chrome 拡張を接続」からコピーし直してください。"
+  },
+  "platform_any": {
+    "message": "すべて"
+  },
+  "platform_ios": {
+    "message": "iOS"
+  },
+  "platform_android": {
+    "message": "Android"
+  },
+  "platform_mobile": {
+    "message": "モバイル"
+  },
+  "platform_web": {
+    "message": "Web"
+  },
+  "platform_desktop": {
+    "message": "デスクトップ"
+  },
+  "platform_image": {
+    "message": "画像"
+  }
+}

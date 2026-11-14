@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 — 2026-11-14
+
+### Added
+
+- **Dictionary manager.** `redesign taste open` opens a page in the browser for the personal taste dictionary: add, edit and delete entries, change weights, platforms, tags and the limit, drop or paste screenshots, search and filter. It runs without a project; `redesign taste stop` ends it. The "Taste" page of a project's viewer has the same controls and can also write to the project's dictionary.
+- **Chrome extension** (`extension/`, loaded unpacked). Saves the visible part of the current tab, or an area you drag, as a dictionary entry. It talks only to the redesign server on this computer, needs a pairing code from the dictionary manager, and may only add entries. What it cannot deliver waits in the extension.
+- `redesign taste edit <id>` changes an entry: words, weight, platforms, tags, pictures, or the list it is on.
+- Entries without a description are marked in `redesign taste list` and in the manager, so an agent can write the description from the picture.
+- MCP: `redesign_taste` gained the actions `edit` and `open`.
+
+### Changed
+
+- `REDESIGN_HOME` moves everything redesign keeps for the user (`~/.redesign/`); `REDESIGN_TASTE_DIR` still moves the dictionary alone.
+
 ## 0.2.0 — 2026-11-14
 
 ### Added

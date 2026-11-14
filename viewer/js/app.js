@@ -3,7 +3,7 @@ import { t, toggleLang } from './i18n.js';
 import { FlowView } from './flow.js';
 import { renderSide, detailParts, bullet, designLabel, markFeature } from './panels.js';
 import { renderCompare } from './compare.js';
-import { renderTaste } from './taste.js';
+import { renderTaste, tasteEditor, resetTaste } from './taste.js';
 
 const SPECIAL_BACK = new Set(['back', 'close', 'dismiss']);
 
@@ -136,6 +136,30 @@ const actions = {
     renderSideSlot();
     applyHighlight();
   },
+  /** Change the taste dictionary; resolves to {ok, error?}. */
+  async taste(body) {
+    try {
+      const res = await fetch('/api/taste', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1' }, body: JSON.stringify(body) });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok) await load();
+      return { ok: res.ok, error: out.error };
+    } catch {
+      return { ok: false };
+    }
+  },
+  /** What the browser extension needs to connect: its folder and the pairing code. */
+  async tastePairing() {
+    try {
+      const res = await fetch('/api/taste/pairing', { headers: { 'X-Redesign': '1' } });
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    }
+  },
+  refreshTaste() {
+    renderStage();
+    renderDetailSlot();
+  },
   addComment: (designId, screen, text) => post({ action: 'add', design: designId, screen, text }),
   updateComment: (id, action) => post({ action, id }),
   selectProposal: (id) => post({ action: 'select', design: id }),
@@ -178,6 +202,8 @@ function readHash() {
 function render() {
   const data = app.data;
   if (data) {
+    // the dictionary manager (`redesign taste open`) has no project to show
+    if (data.studio) app.view = 'taste';
     const ids = new Set(data.designs.map((d) => d.id));
     if (app.view !== 'compare' && app.view !== 'taste' && !ids.has(app.view)) app.view = ids.has('current') ? 'current' : (data.designs[0]?.id ?? 'current');
     if (app.view === 'compare' && data.designs.length < 2) app.view = 'current';
@@ -208,7 +234,7 @@ function renderHeader() {
     h(
       'div',
       { class: 'brand' },
-      h('button', { class: ['ctl', 'side-toggle', app.sideOpen && 'is-on'], title: t('showPanel'), attrs: { 'aria-label': t('showPanel'), 'aria-pressed': String(app.sideOpen) }, onClick: toggleSide }, h('i', { class: 'icon-panel' })),
+      data?.studio ? null : h('button', { class: ['ctl', 'side-toggle', app.sideOpen && 'is-on'], title: t('showPanel'), attrs: { 'aria-label': t('showPanel'), 'aria-pressed': String(app.sideOpen) }, onClick: toggleSide }, h('i', { class: 'icon-panel' })),
       h('span', { class: 'wordmark' }, 'redesign'),
       data?.app?.name ? h('span', { class: 'app-name' }, data.app.name) : null,
     ),
@@ -227,7 +253,7 @@ function renderHeader() {
       { class: 'top-right' },
       errors ? h('span', { class: 'pill is-bad' }, t('errors', errors)) : null,
       h('span', { class: ['live', !app.connected && 'is-off'], title: app.connected ? t('live') : t('offline') }, h('i'), app.connected ? t('live') : t('offline')),
-      h('button', { class: 'ctl ctl-text', onClick: () => { toggleLang(); for (const f of app.flows.values()) f.destroy(); app.flows.clear(); render(); } }, t('language')),
+      h('button', { class: 'ctl ctl-text', onClick: () => { toggleLang(); for (const f of app.flows.values()) f.destroy(); app.flows.clear(); els.stage.querySelector('.taste-view')?.remove(); resetTaste(); render(); } }, t('language')),
     ),
   );
   document.title = data?.app?.name ? `${data.app.name} — redesign` : 'redesign';
@@ -246,12 +272,12 @@ function renderStage() {
   // the taste dictionary belongs to the user, not to this project: it shows even before there is an inventory
   if (data && app.view === 'taste') {
     for (const f of app.flows.values()) f.el.hidden = true;
-    const scroll = els.stage.querySelector('.taste-view')?.scrollTop ?? 0;
-    els.stage.querySelector('.compare, .empty, .taste-view')?.remove();
+    els.stage.querySelector('.compare, .empty')?.remove();
     main.classList.remove('is-empty');
     main.classList.add('is-compare');
-    els.stage.append(renderTaste(app, actions));
-    els.stage.querySelector('.taste-view').scrollTop = scroll;
+    // the page is one element that updates in place, so typing and scrolling survive a refresh
+    const page = renderTaste(app, actions);
+    if (page.parentNode !== els.stage) els.stage.append(page);
     return;
   }
   if (!data || !data.hasInventory || data.designs.length === 0) {
@@ -326,6 +352,15 @@ function renderSideSlot() {
  */
 let detailKey = '';
 function renderDetailSlot() {
+  if (app.data && app.view === 'taste') {
+    // the add / edit panel of the dictionary; the same element stays mounted while it is open
+    const editor = tasteEditor();
+    main.classList.toggle('has-detail', Boolean(editor));
+    detailKey = '';
+    if (!editor) return mount(els.detail);
+    if (els.detail.firstChild !== editor) mount(els.detail, editor);
+    return;
+  }
   const d = design();
   const id = d ? app.selected[d.id] : null;
   const screen = d?.screens.find((s) => s.id === id);

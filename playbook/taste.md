@@ -69,12 +69,18 @@ redesign taste add --like "Short title" --note "What they like about it" --platf
 - A trait that can be recognized mechanically may carry a `--detect` rule, so `check` finds it without a reviewer (format below). When unsure, leave it out: a judged entry is better than a wrong rule.
 - Afterwards, show the user what you recorded (title, note, tags) so they can correct it.
 
-Also: `redesign taste list`, `redesign taste show <id>`, `redesign taste remove <id>`, and `redesign taste init` for a starter blacklist of common signs of generated design (`--empty` for an empty dictionary).
+Also: `redesign taste list`, `redesign taste show <id>`, `redesign taste edit <id>` (the same options as `add`, plus `--title` and `--remove-image`), `redesign taste remove <id>`, and `redesign taste init` for a starter blacklist of common signs of generated design (`--empty` for an empty dictionary).
+
+### Entries that only have a picture
+
+The user can also add entries without you: in the dictionary manager (`redesign taste open`, a page in their browser) and with the Chrome extension, which saves the page they are looking at. Such an entry often has a screenshot and a title but no description. `redesign taste list` marks it "no description", and the brief tells you to go by the picture.
+
+When the user asks you to describe them, or when you meet one during a review: open the image (`redesign taste show <id>` prints its path), write what is visible in it as the note, in the user's language, and save it with `redesign taste edit <id> --note "…"`. Then tell the user what you wrote. The title may be a web page's title rather than a name for the look; offer a better one (`--title`).
 
 ## Files
 
 ```
-~/.redesign/taste/              the personal dictionary (REDESIGN_TASTE_DIR moves it)
+~/.redesign/taste/              the personal dictionary (REDESIGN_TASTE_DIR moves it; REDESIGN_HOME moves all of ~/.redesign)
 <project>/.redesign/taste/      the project dictionary; an entry here replaces the personal entry with the same id
   taste.json                    { "schema": "redesign/taste@1", "limit": 5 }
   avoid/<id>.json  avoid/<id>.png

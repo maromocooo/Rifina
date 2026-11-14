@@ -21,6 +21,9 @@ Then do what the user asked:
 | to record a look they like | the same with `--like`; add `--source "<where it is from>"` |
 | to start a dictionary | `redesign taste init` adds a starter blacklist of common signs of generated design. Pass `--lang ja` when the user writes Japanese, `--empty` when they want only their own entries |
 | to see or prune it | `redesign taste list`, `redesign taste show <id>`, `redesign taste remove <id>` |
+| to change an entry | `redesign taste edit <id>` with `--title`, `--note`, `--weight`, `--platform`, `--tag`, `--image`, or `--avoid` / `--like` to move it |
+| to manage it by hand, or to connect the Chrome extension | `redesign taste open` opens the dictionary manager in their browser |
+| descriptions for entries that only have a screenshot (saved from the browser) | `redesign taste list` marks them "no description". Look at each picture, then `redesign taste edit <id> --note "<what is visible>"` |
 | a proposal judged against it | `redesign taste review <id>`, record your verdicts as the guide describes, then `redesign check <id>` |
 
 Rules:

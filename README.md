@@ -99,6 +99,13 @@ redesign taste list
 
 Or say it to your agent in your own words ("put this screenshot on my redesign blacklist") and it writes the entry for you. With the plugin that is `/redesign:taste`.
 
+There are two more ways in, for when you are not in a terminal:
+
+- **The dictionary manager.** `redesign taste open` opens a page in your browser where you add, edit and delete entries, change weights and the limit, and drop or paste screenshots. It needs no project.
+- **The Chrome extension** in [`extension/`](extension/README.md). Press its button on any page to save what you see, or drag a rectangle first, with the list, a title and tags. It sends the capture to the dictionary manager on this computer. When that is not running, the extension keeps what you saved and delivers it later.
+
+![The dictionary manager: the list of entries on the left, the panel for a new entry with its screenshot on the right](docs/taste-manager.png)
+
 - **Two lists.** `avoid` is your blacklist and `like` is your whitelist. An entry has a title, a note in your words, platform tags (`ios`, `android`, `mobile`, `web`, `desktop`, `image` or `any`) and optional screenshots.
 - **Two places.** Your personal dictionary in `~/.redesign/taste/` follows you across projects. `--project` keeps an entry in the repository's `.redesign/taste/` instead. Entries are small JSON files next to their screenshots, so any tool that can write a file can add one.
 - **Read before designing.** `redesign taste` prints the entries that apply to the project's platform, and the guides tell the agent to read it first. Liked looks are a direction, not a template: the agent is told not to copy another app's screens.
@@ -158,6 +165,8 @@ Errors come with the file, the line and a fix, written for the agent to act on.
 | `redesign taste` | Your taste dictionary as the agent reads it (`--all`, `--platform web`) |
 | `redesign taste init` | Create the dictionary with a starter blacklist (`--empty`, `--lang ja`, `--project`) |
 | `redesign taste add` | Record a look: `--avoid` or `--like`, a title, `--note`, `--platform`, `--tag`, `--weight`, `--image`, `--source`, `--id`, `--detect`, `--project` |
+| `redesign taste open` / `taste stop` | Start or stop the dictionary manager in the browser; the Chrome extension saves into it |
+| `redesign taste edit <id>` | Change an entry: `--title`, `--note`, `--weight`, `--platform`, `--tag`, `--image`, `--remove-image`, `--avoid` or `--like` to move it |
 | `redesign taste list` / `show <id>` / `remove <id>` | Inspect and prune the dictionary |
 | `redesign taste review <id>` | Start the review of a proposal against the blacklist |
 | `redesign shot <design>` | Write a PNG of every screen, for review by eye (`--screen ID`, `--scale 2`). Needs Chrome, Edge, Brave or Chromium |
@@ -187,7 +196,8 @@ It also reports what tends to get lost in a redesign: declared permissions and c
 
 ## Safety
 
-- The viewer binds to `127.0.0.1`, answers only requests addressed to that origin, and accepts writes only from its own pages.
+- The viewer binds to `127.0.0.1`, answers only requests addressed to that origin, and accepts writes only from its own pages. The one exception is the Chrome extension, which may add dictionary entries after you paste a pairing code into it.
+- The extension sees a page only when you press its button, and talks only to the redesign server on this computer.
 - Mockups are served with a Content Security Policy that allows no scripts and no network access. The agent writes them; they cannot run code in your browser or load anything remote.
 - Nothing is sent anywhere. The tool makes no network requests.
 - Source code is changed only by the `apply` step, and only when you ask for it.
@@ -195,14 +205,14 @@ It also reports what tends to get lost in a redesign: declared permissions and c
 
 ## Status and limits
 
-This is version 0.2.
+This is version 0.3.
 
 - The scan is tested against small fixtures for each stack listed above, not against large real projects. Expect gaps; `redesign scan` output is a starting point.
 - The workflow was developed on the bundled SwiftUI example. The Claude Code plugin is validated with `claude plugin validate` and loads with `--plugin-dir`. The Codex skill and MCP setup follow the Codex documentation but have not been run in Codex yet.
 - Mockups are low-fidelity HTML at the device's real size. They show structure, content and flow. They are not a pixel-accurate rendering of native controls.
 - Quality depends on the agent and the model. The checks guarantee completeness and consistency. Taste is checked only as far as you wrote it down in the dictionary.
 - The taste dictionary is new in 0.2 and has not been through a full agent session yet. Its automatic rules are pattern checks on the HTML and CSS of the mockups; they do not look at a rendered picture. Everything else rests on the agent's verdicts.
-- Entries are added through the CLI or the agent. There is no browser extension or phone shortcut for capturing them yet.
+- The dictionary manager and the Chrome extension are new in 0.3. Both were exercised in Chrome on Linux by script. Pressing the extension's toolbar button, which is what lets it picture the page, cannot be scripted and has not been tried by hand. There is no phone shortcut for capturing yet.
 - `redesign shot` is tested with Chrome on Linux. On macOS and Windows it looks for Chrome, Edge, Brave and Chromium in the usual places, but has not been run there.
 - Tested on Linux with Node.js 20 and 22. macOS is expected to behave the same; Windows is untested.
 - The example under `examples/tsundoku-ios` is a trimmed sample for the scan and the demo. It is not a buildable Xcode project.
@@ -211,7 +221,7 @@ This is version 0.2.
 
 ```sh
 npm install        # dev tools only; the package has no runtime dependencies
-npm test           # node:test, about 120 tests (REDESIGN_TEST_SHOT=1 adds one that needs a browser)
+npm test           # node:test, about 130 tests (REDESIGN_TEST_SHOT=1 adds one that needs a browser)
 npm run typecheck  # tsc --checkJs over src/
 npm run build:icons
 ```
@@ -226,6 +236,7 @@ npm run build:icons
 | `kit/` | the mockup stylesheet and icons |
 | `playbook/` | the instructions `redesign guide` prints |
 | `taste/starter/` | the starter blacklist that `redesign taste init` installs |
+| `extension/` | the Chrome extension that saves pages to the dictionary |
 | `skills/`, `agent/skill/` | the Claude Code plugin skills and the installable skill |
 
 ## License

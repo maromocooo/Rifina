@@ -2,7 +2,7 @@
 import { pkg } from '../util.mjs';
 import { computeStatus } from './status.mjs';
 import { navOwner } from './compose.mjs';
-import { applies, projectPlatforms } from './taste.mjs';
+import { applies, describeRule, projectPlatforms } from './taste.mjs';
 
 /** @typedef {import('./project.mjs').Project} Project */
 /** @typedef {import('./project.mjs').Design} Design */
@@ -39,6 +39,7 @@ function tasteState(/** @type {Project} */ project) {
   return {
     active: t.active,
     limit: t.limit,
+    limitFrom: t.limitFrom,
     usesPersonal: t.usesPersonal,
     platforms: [...platforms],
     entries: t.entries.map((e) => ({
@@ -51,9 +52,11 @@ function tasteState(/** @type {Project} */ project) {
       tags: e.tags,
       weight: e.weight,
       auto: e.detect.length > 0,
+      detect: e.detect.map(describeRule),
       applies: applies(e, platforms),
       source: e.source,
-      images: e.images.map((i) => `/taste/${e.scope}/${e.list}/${encodeURIComponent(i.name)}`),
+      added: e.added,
+      images: e.images.map((i) => ({ name: i.name, url: `/taste/${e.scope}/${e.list}/${encodeURIComponent(i.name)}` })),
     })),
   };
 }

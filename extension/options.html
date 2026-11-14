@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>redesign taste</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="options">
+<main>
+  <h1 data-i18n="optionsTitle"></h1>
+  <p data-i18n="optionsIntro"></p>
+  <label class="tf"><span data-i18n="fieldCode"></span><input id="code" type="text" autocomplete="off" spellcheck="false"></label>
+  <label class="tf"><span data-i18n="fieldPort"></span><input id="port" type="number" min="1" max="65535"></label>
+  <div class="buttons"><button id="check" class="primary" data-i18n="check"></button><span id="status"></span></div>
+  <p id="message" role="status" hidden></p>
+  <div class="buttons" id="queue" hidden><span id="count"></span><button id="send" class="link" data-i18n="sendNow"></button><button id="discard" class="link" data-i18n="discard"></button></div>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

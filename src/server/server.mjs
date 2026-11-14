@@ -9,7 +9,8 @@ import { buildState } from '../core/state.mjs';
 import { composeScreen, SCREEN_CSP } from '../core/compose.mjs';
 import { addFeedback, selectProposal, updateFeedback } from '../core/feedback.mjs';
 import { KIT_DIR } from '../core/kit.mjs';
-import { personalDir } from '../core/taste.mjs';
+import { addEntry, personalDir, removeEntry, setLimit, updateEntry } from '../core/taste.mjs';
+import { codeMatches, pairingCode } from '../core/home.mjs';
 
 const VIEWER_DIR = path.join(PKG_ROOT, 'viewer');
 
@@ -32,6 +33,12 @@ const MIME = /** @type {Record<string, string>} */ ({
 
 /** What a design directory may serve to its mockups. */
 const DESIGN_FILE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg', '.css', '.woff2']);
+
+/** Where the dictionary manager listens unless told otherwise; the browser extension looks here. */
+export const STUDIO_PORT = 4777;
+
+/** A request that adds pictures to the dictionary: a few screenshots as base64. */
+const TASTE_BODY_BYTES = 64 * 1024 * 1024;
 
 /** Screenshots attached to taste-dictionary entries. */
 const TASTE_IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);
@@ -90,7 +97,8 @@ export function fingerprint(dir) {
 
 /**
  * Start the local viewer server.
- * @param {{root: string, port?: number, host?: string, idleMs?: number, onIdle?: () => void, quiet?: boolean}} opts
+ * `studio` runs it as the taste-dictionary manager: no project, only the personal dictionary.
+ * @param {{root: string, port?: number, host?: string, idleMs?: number, onIdle?: () => void, quiet?: boolean, studio?: boolean}} opts
  * @returns {Promise<{port: number, url: string, close: () => Promise<void>, server: http.Server}>}
  */
 export async function startServer(opts) {
@@ -119,7 +127,7 @@ export async function startServer(opts) {
   /** State for the viewer. Its version is the directory fingerprint, so any file change is visible. */
   const state = () => {
     const pr = project();
-    return { ...buildState(pr), version: crypto.createHash('sha1').update(lastPrint).digest('hex').slice(0, 12) };
+    return { ...buildState(pr), studio: opts.studio === true, version: crypto.createHash('sha1').update(lastPrint).digest('hex').slice(0, 12) };
   };
 
   /** @param {http.ServerResponse} res @param {number} status @param {string | Buffer} body @param {Record<string, string>} [headers] */
@@ -133,8 +141,8 @@ export async function startServer(opts) {
     });
     res.end(body);
   };
-  /** @param {http.ServerResponse} res @param {number} status @param {unknown} value */
-  const json = (res, status, value) => send(res, status, JSON.stringify(value), { 'Content-Type': MIME['.json'] });
+  /** @param {http.ServerResponse} res @param {number} status @param {unknown} value @param {Record<string, string>} [headers] */
+  const json = (res, status, value, headers = {}) => send(res, status, JSON.stringify(value), { 'Content-Type': MIME['.json'], ...headers });
 
   /** @param {http.ServerResponse} res @param {string} base @param {string} relPath @param {Record<string, string>} [headers] */
   const sendFile = (res, base, relPath, headers = {}) => {
@@ -172,12 +180,32 @@ export async function startServer(opts) {
         return send(res, 400, 'Bad request');
       }
 
+      // CSRF guard for everything that writes: a custom header (which forces a preflight
+      // we never grant to web pages) and, when the browser sends one, a same-origin Origin.
+      const origin = req.headers.origin;
+      const ownPage = req.headers['x-redesign'] === '1' && (!origin || allowedHosts.has(origin.replace(/^https?:\/\//, '').toLowerCase()));
+      // The browser extension is a different origin. It may add to the dictionary, and only
+      // with the pairing code the user copied from this viewer.
+      const extensionOrigin = typeof origin === 'string' && /^chrome-extension:\/\/[a-p]{32}$/.test(origin) ? origin : null;
+      const cors = extensionOrigin ? { 'Access-Control-Allow-Origin': extensionOrigin, Vary: 'Origin' } : undefined;
+
+      if (req.method === 'OPTIONS') {
+        if (p !== '/api/taste' || !extensionOrigin) return send(res, 403, 'Forbidden');
+        return send(res, 204, '', {
+          ...cors,
+          'Access-Control-Allow-Methods': 'POST',
+          'Access-Control-Allow-Headers': 'content-type, x-redesign-token',
+          'Access-Control-Max-Age': '600',
+          ...(req.headers['access-control-request-private-network'] ? { 'Access-Control-Allow-Private-Network': 'true' } : {}),
+        });
+      }
       if (req.method === 'POST') {
-        // CSRF guard: custom header (forces a preflight we never grant) and same-origin Origin.
-        const origin = req.headers.origin;
-        if (req.headers['x-redesign'] !== '1' || (origin && !allowedHosts.has(origin.replace(/^https?:\/\//, '').toLowerCase()))) {
-          return send(res, 403, 'Forbidden');
+        if (p === '/api/taste') {
+          const paired = !ownPage && (!origin || extensionOrigin) && codeMatches(req.headers['x-redesign-token']);
+          if (!ownPage && !paired) return json(res, 403, { error: 'pairing' }, cors);
+          return readBody(req, res, (body) => handleTaste(res, body, paired ? 'extension' : 'page', cors), TASTE_BODY_BYTES);
         }
+        if (!ownPage) return send(res, 403, 'Forbidden');
         if (p === '/api/feedback') return readBody(req, res, (body) => handleFeedback(res, body));
         return send(res, 404, 'Not found');
       }
@@ -189,7 +217,12 @@ export async function startServer(opts) {
       if (p.startsWith('/assets/')) return sendFile(res, VIEWER_DIR, p.slice('/assets/'.length));
       if (p.startsWith('/_kit/')) return sendFile(res, KIT_DIR, p.slice('/_kit/'.length));
 
-      if (p === '/api/ping') return json(res, 200, { ok: true, tool: 'redesign', version: pkg().version, root: rootHash(root), pid: process.pid });
+      if (p === '/api/ping') return json(res, 200, { ok: true, tool: 'redesign', version: pkg().version, root: rootHash(root), pid: process.pid, studio: opts.studio === true });
+      if (p === '/api/taste/pairing') {
+        // what the "connect the extension" panel shows; this viewer's own pages only
+        if (!ownPage) return send(res, 403, 'Forbidden');
+        return json(res, 200, { code: pairingCode({ create: true }), address: `http://127.0.0.1:${port}`, extension: path.join(PKG_ROOT, 'extension') });
+      }
       if (p === '/api/state') return json(res, 200, state());
       if (p === '/api/events') return openEvents(res);
 
@@ -232,14 +265,14 @@ export async function startServer(opts) {
     res.on('close', () => clients.delete(res));
   }
 
-  /** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {(body: any) => void} done */
-  function readBody(req, res, done) {
+  /** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {(body: any) => void} done @param {number} [limit] */
+  function readBody(req, res, done, limit = 64 * 1024) {
     /** @type {Buffer[]} */
     const chunks = [];
     let size = 0;
     req.on('data', (ch) => {
       size += ch.length;
-      if (size > 64 * 1024) {
+      if (size > limit) {
         send(res, 413, 'Body too large');
         req.destroy();
       } else chunks.push(ch);
@@ -279,6 +312,56 @@ export async function startServer(opts) {
     json(res, 200, { ok: true, feedback: next.feedback, version: next.version });
   }
 
+  /**
+   * Changes to the taste dictionary, from this viewer's pages or from the paired extension.
+   * @param {http.ServerResponse} res
+   * @param {any} body
+   * @param {'page' | 'extension'} from
+   * @param {Record<string, string>} [headers]
+   */
+  function handleTaste(res, body, from, headers) {
+    const reply = (/** @type {number} */ status, /** @type {unknown} */ value) => json(res, status, value, headers);
+    const action = typeof body?.action === 'string' ? body.action : '';
+    if (action === 'hello') return reply(200, { ok: true, tool: 'redesign', version: pkg().version, entries: project().taste.entries.length });
+    if (from === 'extension' && action !== 'add') return reply(403, { error: 'the extension may only add entries' });
+
+    const text = (/** @type {unknown} */ v) => (typeof v === 'string' ? v : undefined);
+    const texts = (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : undefined);
+    const number = (/** @type {unknown} */ v) => (typeof v === 'number' ? v : undefined);
+    const pictures = (/** @type {unknown} */ v) => {
+      if (!Array.isArray(v)) return [];
+      if (v.length > 8) throw new Error('at most 8 pictures at a time');
+      return v.map((x) => ({ name: text(x?.name), data: Buffer.from(String(x?.data ?? '').replace(/^data:[^,]*,/, ''), 'base64') }));
+    };
+    // the extension and the dictionary manager only ever touch the personal dictionary
+    const personalOnly = from === 'extension' || opts.studio === true;
+    /** @type {'personal' | 'project' | undefined} */
+    const scope = personalOnly ? 'personal' : body.scope === 'project' ? 'project' : body.scope === 'personal' ? 'personal' : undefined;
+    if (scope === 'project' && !isDir(dir)) return reply(400, { error: `this directory has no ${DIR_NAME}/ yet, so there is no project dictionary` });
+
+    /** @type {{ok: boolean, error?: string, entry?: {id: string}}} */
+    let result;
+    try {
+      if (action === 'add') {
+        result = addEntry(root, { scope: scope ?? 'personal', list: body.list, id: text(body.id), title: text(body.title) ?? '', note: text(body.note), platforms: texts(body.platforms), tags: texts(body.tags), weight: number(body.weight), source: text(body.source), images: pictures(body.images) });
+      } else if (action === 'update') {
+        result = updateEntry(root, String(body.id ?? ''), { scope, title: text(body.title), note: text(body.note), platforms: texts(body.platforms), tags: texts(body.tags), weight: number(body.weight), source: text(body.source), list: body.list === 'avoid' || body.list === 'like' ? body.list : undefined, addImages: pictures(body.addImages), removeImages: texts(body.removeImages) });
+      } else if (action === 'remove') {
+        result = removeEntry(root, String(body.id ?? ''), { scope });
+      } else if (action === 'limit') {
+        result = setLimit(root, Number(body.limit), scope ?? 'personal');
+      } else return reply(400, { error: 'unknown action' });
+    } catch (e) {
+      return reply(400, { error: /** @type {Error} */ (e).message });
+    }
+    if (!result.ok) return reply(400, { error: result.error });
+    lastPrint = ''; // force a reload
+    const next = state();
+    knownVersion = next.version;
+    broadcast(next.version);
+    reply(200, { ok: true, id: result.entry?.id ?? null, version: next.version });
+  }
+
   function broadcast(/** @type {string} */ version) {
     for (const c of clients) c.write(`event: change\ndata: ${JSON.stringify({ version })}\n\n`);
   }
@@ -316,7 +399,7 @@ export async function startServer(opts) {
       server.listen(candidate, host);
     });
 
-  const wanted = opts.port ?? 4747;
+  const wanted = opts.port ?? (opts.studio ? STUDIO_PORT : 4747);
   const candidates = wanted === 0 ? [0] : [...Array.from({ length: 20 }, (_, i) => wanted + i), 0];
   for (const candidate of candidates) {
     try {

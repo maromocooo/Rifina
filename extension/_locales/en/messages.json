@@ -1,0 +1,133 @@
+{
+  "extName": {
+    "message": "redesign taste"
+  },
+  "extDescription": {
+    "message": "Save the look of the page you are on to your redesign taste dictionary: a look to avoid, or one you like."
+  },
+  "actionTitle": {
+    "message": "Save this look to redesign"
+  },
+  "listAvoid": {
+    "message": "Avoid"
+  },
+  "listLike": {
+    "message": "Like"
+  },
+  "pickRegion": {
+    "message": "Select an area"
+  },
+  "regionHint": {
+    "message": "Drag to select an area. Esc cancels."
+  },
+  "fieldTitle": {
+    "message": "Title"
+  },
+  "fieldNote": {
+    "message": "Description"
+  },
+  "noteHint": {
+    "message": "What exactly? You can leave it empty and have your agent write it later."
+  },
+  "fieldPlatforms": {
+    "message": "Applies to"
+  },
+  "fieldWeight": {
+    "message": "Weight"
+  },
+  "fieldTags": {
+    "message": "Tags"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "saved": {
+    "message": "Saved to your dictionary."
+  },
+  "queuedOffline": {
+    "message": "redesign is not running, so this is kept in the extension. It is sent once `redesign taste open` is running."
+  },
+  "queuedUnpaired": {
+    "message": "This extension is not connected yet, so this is kept here. Open the options and paste the code."
+  },
+  "needTitle": {
+    "message": "Give it a title."
+  },
+  "captureFailed": {
+    "message": "This page cannot be captured."
+  },
+  "statusReady": {
+    "message": "Connected"
+  },
+  "statusOffline": {
+    "message": "redesign is not running"
+  },
+  "statusUnpaired": {
+    "message": "Not connected"
+  },
+  "waiting": {
+    "message": "$COUNT$ waiting to be sent",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendNow": {
+    "message": "Send now"
+  },
+  "discard": {
+    "message": "Discard them"
+  },
+  "openDictionary": {
+    "message": "Open the dictionary"
+  },
+  "options": {
+    "message": "Options"
+  },
+  "optionsTitle": {
+    "message": "redesign taste: connection"
+  },
+  "optionsIntro": {
+    "message": "Run `redesign taste open`, choose \"Connect the Chrome extension\" on the page it opens, and paste the code shown there. Everything stays on this computer."
+  },
+  "fieldCode": {
+    "message": "Code"
+  },
+  "fieldPort": {
+    "message": "Port"
+  },
+  "check": {
+    "message": "Save and check"
+  },
+  "helpOffline": {
+    "message": "Nothing answers on that port. Start it with `redesign taste open`, and check the port it reports."
+  },
+  "helpUnpaired": {
+    "message": "redesign answered, but did not accept the code. Copy it again from \"Connect the Chrome extension\"."
+  },
+  "platform_any": {
+    "message": "Any"
+  },
+  "platform_ios": {
+    "message": "iOS"
+  },
+  "platform_android": {
+    "message": "Android"
+  },
+  "platform_mobile": {
+    "message": "Mobile"
+  },
+  "platform_web": {
+    "message": "Web"
+  },
+  "platform_desktop": {
+    "message": "Desktop"
+  },
+  "platform_image": {
+    "message": "Images"
+  }
+}

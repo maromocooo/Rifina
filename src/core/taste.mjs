@@ -19,6 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DIR_NAME, ID_RE, PKG_ROOT, readJson, readText, isDir, exists, writeJson, truncate } from '../util.mjs';
 import { walkHtml } from './html.mjs';
+import { homeDir } from './home.mjs';
 import { toHsl } from './theme.mjs';
 
 /** @typedef {import('./project.mjs').Project} Project */
@@ -76,6 +77,7 @@ const TEXT_SCOPES = ['any', 'headings', 'buttons', 'nav'];
  * @property {{personal: string, project: string}} dirs
  * @property {boolean} usesPersonal
  * @property {number} limit
+ * @property {'project'|'personal'|'default'} limitFrom   which dictionary sets the limit
  * @property {TasteEntry[]} entries
  * @property {{message: string, file: string}[]} problems
  */
@@ -111,7 +113,7 @@ const TEXT_SCOPES = ['any', 'headings', 'buttons', 'nav'];
 /** The personal dictionary. `REDESIGN_TASTE_DIR` moves it (dotfiles, a synced folder, tests). */
 export function personalDir() {
   const env = process.env.REDESIGN_TASTE_DIR;
-  return env && env.trim() ? path.resolve(env.trim()) : path.join(os.homedir(), DIR_NAME, 'taste');
+  return env && env.trim() ? path.resolve(env.trim()) : path.join(homeDir(), 'taste');
 }
 
 export function projectDir(/** @type {string} */ root) {
@@ -139,12 +141,13 @@ const strs = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : typeof v === 
 export function loadTaste(root) {
   const dirs = { personal: personalDir(), project: projectDir(root) };
   /** @type {Taste} */
-  const taste = { active: false, dirs, usesPersonal: true, limit: DEFAULT_LIMIT, entries: [], problems: [] };
+  const taste = { active: false, dirs, usesPersonal: true, limit: DEFAULT_LIMIT, limitFrom: 'default', entries: [], problems: [] };
 
   const projectSettings = readSettings(dirs.project, taste);
   if (projectSettings.personal === false) taste.usesPersonal = false;
   const personalSettings = taste.usesPersonal && dirs.personal !== dirs.project ? readSettings(dirs.personal, taste) : {};
   taste.limit = projectSettings.limit ?? personalSettings.limit ?? DEFAULT_LIMIT;
+  taste.limitFrom = projectSettings.limit != null ? 'project' : personalSettings.limit != null ? 'personal' : 'default';
 
   const project = readEntries(dirs.project, 'project', taste);
   const personal = taste.usesPersonal && dirs.personal !== dirs.project ? readEntries(dirs.personal, 'personal', taste) : [];
@@ -700,7 +703,7 @@ function numberedId(/** @type {string} */ root, /** @type {'avoid'|'like'} */ li
 /**
  * Add an entry (and copy its screenshots) to the personal or the project dictionary.
  * @param {string} root
- * @param {{scope?: 'personal'|'project', list: 'avoid'|'like', id?: string, title: string, note?: string, platforms?: string[], tags?: string[], weight?: number, detect?: unknown, images?: string[], source?: string, force?: boolean}} input
+ * @param {{scope?: 'personal'|'project', list: 'avoid'|'like', id?: string, title: string, note?: string, platforms?: string[], tags?: string[], weight?: number, detect?: unknown, images?: ImageInput[], source?: string, force?: boolean}} input
  * @returns {{ok: true, entry: TasteEntry, file: string, warnings: string[]} | {ok: false, error: string}}
  */
 export function addEntry(root, input) {
@@ -708,7 +711,7 @@ export function addEntry(root, input) {
   const base = scope === 'project' ? projectDir(root) : personalDir();
   const title = str(input.title);
   if (!title) return { ok: false, error: 'an entry needs a title' };
-  if (!LISTS.includes(input.list)) return { ok: false, error: 'say which list: --avoid (blacklist) or --like (whitelist)' };
+  if (!LISTS.includes(input.list)) return { ok: false, error: 'say which list: avoid (the blacklist) or like (the whitelist)' };
   const id = input.id ? str(input.id) : entryId(title) || numberedId(root, input.list);
   if (!ID_RE.test(id)) return { ok: false, error: `id "${id}" must be lower-case letters, digits and hyphens` };
   const dir = path.join(base, input.list);
@@ -718,22 +721,9 @@ export function addEntry(root, input) {
   if (exists(file) && !input.force) return { ok: false, error: `"${id}" already exists (${displayPath(file, root)}); pass --force to replace it or choose another --id` };
 
   // validate before touching the disk
-  /** @type {{name: string, from: string}[]} */
-  const copies = [];
-  for (const [i, src] of (input.images ?? []).entries()) {
-    const abs = path.resolve(root, src.replace(/^~(?=$|\/)/, os.homedir()));
-    const ext = path.extname(abs).toLowerCase();
-    if (!IMAGE_EXT.has(ext)) return { ok: false, error: `${src}: screenshots must be png, jpg, webp or gif` };
-    let st;
-    try {
-      st = fs.statSync(abs);
-    } catch {
-      return { ok: false, error: `${src}: file not found` };
-    }
-    if (!st.isFile()) return { ok: false, error: `${src}: not a file` };
-    if (st.size > MAX_IMAGE_BYTES) return { ok: false, error: `${src}: larger than ${MAX_IMAGE_BYTES / 1024 / 1024} MB` };
-    copies.push({ name: `${id}${i === 0 ? '' : `-${i + 1}`}${ext === '.jpeg' ? '.jpg' : ext}`, from: abs });
-  }
+  const prepared = prepareImages(root, input.images ?? []);
+  if (!prepared.ok) return prepared;
+  const copies = prepared.images.map((img, i) => ({ ...img, name: `${id}${i === 0 ? '' : `-${i + 1}`}${img.ext}` }));
   /** @type {Record<string, unknown>} */
   const json = { schema: 'redesign/taste-entry@1', title };
   if (str(input.note)) json.note = str(input.note);
@@ -754,7 +744,7 @@ export function addEntry(root, input) {
 
   fs.mkdirSync(dir, { recursive: true });
   if (input.force) for (const old of ownImages(dir, id)) fs.rmSync(path.join(dir, old), { force: true });
-  for (const c of copies) fs.copyFileSync(c.from, path.join(dir, c.name));
+  for (const c of copies) writeImage(path.join(dir, c.name), c);
   writeJson(file, json);
   /** @type {string[]} */
   const warnings = [];
@@ -762,6 +752,210 @@ export function addEntry(root, input) {
     warnings.push(entry.images.length ? 'no note: say in words what in the picture to avoid, so the review does not have to guess. Add --note.' : 'no note and no detect rule: an agent has only the title to judge by. Add --note.');
   }
   return { ok: true, entry, file, warnings };
+}
+
+/** @typedef {string | {name?: string, data: Buffer}} ImageInput   a path, or bytes that arrived over the local API */
+
+/** What kind of picture these bytes are, by their first bytes rather than by a name. */
+export function sniffImage(/** @type {Buffer} */ b) {
+  if (b.length >= 8 && b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(4) === 0x0d0a1a0a) return '.png';
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return '.jpg';
+  if (b.length >= 6 && (b.subarray(0, 6).toString('latin1') === 'GIF87a' || b.subarray(0, 6).toString('latin1') === 'GIF89a')) return '.gif';
+  if (b.length >= 12 && b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP') return '.webp';
+  return null;
+}
+
+/**
+ * Check pictures before anything is written.
+ * @param {string} root
+ * @param {ImageInput[]} items
+ * @returns {{ok: true, images: {ext: string, from?: string, data?: Buffer}[]} | {ok: false, error: string}}
+ */
+function prepareImages(root, items) {
+  /** @type {{ext: string, from?: string, data?: Buffer}[]} */
+  const images = [];
+  const tooBig = `larger than ${MAX_IMAGE_BYTES / 1024 / 1024} MB`;
+  for (const item of items) {
+    if (typeof item === 'string') {
+      const abs = path.resolve(root, item.replace(/^~(?=$|\/)/, os.homedir()));
+      const ext = path.extname(abs).toLowerCase();
+      if (!IMAGE_EXT.has(ext)) return { ok: false, error: `${item}: screenshots must be png, jpg, webp or gif` };
+      let st;
+      try {
+        st = fs.statSync(abs);
+      } catch {
+        return { ok: false, error: `${item}: file not found` };
+      }
+      if (!st.isFile()) return { ok: false, error: `${item}: not a file` };
+      if (st.size > MAX_IMAGE_BYTES) return { ok: false, error: `${item}: ${tooBig}` };
+      images.push({ ext: ext === '.jpeg' ? '.jpg' : ext, from: abs });
+    } else {
+      const label = item?.name || 'the picture';
+      if (!item || !Buffer.isBuffer(item.data) || item.data.length === 0) return { ok: false, error: `${label}: no data` };
+      if (item.data.length > MAX_IMAGE_BYTES) return { ok: false, error: `${label}: ${tooBig}` };
+      const ext = sniffImage(item.data);
+      if (!ext) return { ok: false, error: `${label}: not a png, jpg, webp or gif picture` };
+      images.push({ ext, data: item.data });
+    }
+  }
+  return { ok: true, images };
+}
+
+function writeImage(/** @type {string} */ file, /** @type {{from?: string, data?: Buffer}} */ img) {
+  if (img.data) fs.writeFileSync(file, img.data);
+  else if (img.from) fs.copyFileSync(img.from, file);
+}
+
+/** Pictures in a directory that entries other than `exceptFile` list by name. */
+function sharedImages(/** @type {string} */ dir, /** @type {string} */ exceptFile) {
+  /** @type {Set<string>} */
+  const names = new Set();
+  let files = [];
+  try {
+    files = fs.readdirSync(dir);
+  } catch {
+    return names;
+  }
+  for (const other of files) {
+    if (!other.endsWith('.json') || path.join(dir, other) === exceptFile) continue;
+    const res = readJson(path.join(dir, other));
+    if (res.ok) for (const n of strs(res.value?.images)) names.add(n);
+  }
+  return names;
+}
+
+/**
+ * Find an entry's file in the dictionaries, as they are on disk.
+ * @param {string} root
+ * @param {string} id
+ * @param {'personal'|'project'} [scope]
+ * @returns {{ok: true, found: {scope: 'personal'|'project', list: 'avoid'|'like', file: string}[]} | {ok: false, error: string}}
+ */
+function locate(root, id, scope) {
+  if (!ID_RE.test(id)) return { ok: false, error: `"${id}" is not an entry id` };
+  /** @type {{scope: 'personal'|'project', list: 'avoid'|'like', file: string}[]} */
+  const found = [];
+  for (const sc of /** @type {const} */ (['project', 'personal'])) {
+    if (scope && scope !== sc) continue;
+    const base = sc === 'project' ? projectDir(root) : personalDir();
+    for (const list of LISTS) {
+      const file = path.join(base, list, `${id}.json`);
+      if (exists(file) && !found.some((f) => f.file === file)) found.push({ scope: sc, list, file });
+    }
+  }
+  if (!found.length) return { ok: false, error: `no entry "${id}"${scope ? ` in the ${scope} dictionary` : ''}` };
+  if (new Set(found.map((f) => f.scope)).size > 1) return { ok: false, error: `"${id}" exists in both dictionaries; say which with --project or --personal` };
+  return { ok: true, found };
+}
+
+/**
+ * Change an entry in place: its words, tags, weight, pictures, or the list it is on.
+ * Fields that are not given stay as they are.
+ * @param {string} root
+ * @param {string} id
+ * @param {{scope?: 'personal'|'project', title?: string, note?: string, platforms?: string[], tags?: string[], weight?: number, source?: string, list?: 'avoid'|'like', detect?: unknown, addImages?: ImageInput[], removeImages?: string[]}} patch
+ * @returns {{ok: true, entry: TasteEntry, file: string} | {ok: false, error: string}}
+ */
+export function updateEntry(root, id, patch) {
+  const where = locate(root, id, patch.scope);
+  if (!where.ok) return where;
+  const from = where.found[0];
+  const res = readJson(from.file);
+  if (!res.ok || !res.value || typeof res.value !== 'object') return { ok: false, error: `${displayPath(from.file, root)} is not valid JSON; fix the file first` };
+  /** @type {Record<string, any>} */
+  const json = { ...res.value };
+
+  if (patch.title != null) {
+    if (!str(patch.title)) return { ok: false, error: 'an entry needs a title' };
+    json.title = str(patch.title);
+  }
+  if (patch.note != null) json.note = str(patch.note);
+  if (patch.source != null) json.source = str(patch.source);
+  if (patch.platforms) json.platforms = patch.platforms.length ? patch.platforms.map((p) => p.toLowerCase()) : ['any'];
+  if (patch.tags) json.tags = patch.tags;
+  for (const key of ['note', 'source', 'tags']) if (json[key] == null || json[key].length === 0) delete json[key];
+
+  const list = patch.list ?? from.list;
+  if (!LISTS.includes(list)) return { ok: false, error: 'the list is "avoid" or "like"' };
+  const fromDir = path.dirname(from.file);
+  const toDir = path.join(path.dirname(fromDir), list);
+  const file = path.join(toDir, `${id}.json`);
+  if (list !== from.list && exists(file)) return { ok: false, error: `"${id}" already exists in the ${list} list` };
+  if (list === 'avoid') {
+    if (patch.weight != null) json.weight = patch.weight;
+    else if (json.weight == null) json.weight = DEFAULT_WEIGHT;
+    if (patch.detect !== undefined) json.detect = patch.detect;
+    if (json.detect == null || (Array.isArray(json.detect) && !json.detect.length)) delete json.detect;
+  } else {
+    // weights and detect rules only mean something on the blacklist
+    delete json.weight;
+    delete json.detect;
+  }
+
+  // pictures: what the entry has now, minus what goes, plus what is new
+  /** @type {{problems: {message: string, file: string}[]}} */
+  const scratch = { problems: [] };
+  const now = normalizeEntry(res.value, { id, list: from.list, scope: from.scope, file: from.file, images: safeList(fromDir) }, scratch)?.images.map((i) => i.name) ?? [];
+  const going = new Set((patch.removeImages ?? []).filter((n) => now.includes(n)));
+  const keep = now.filter((n) => !going.has(n));
+  const prepared = prepareImages(root, patch.addImages ?? []);
+  if (!prepared.ok) return prepared;
+  // new pictures are named after the entry: <id>.png, <id>-2.jpg, … (the next free one, whatever the type)
+  const stem = (/** @type {string} */ n) => n.replace(/\.[^.]+$/, '');
+  const taken = new Set([...now, ...safeList(toDir)].map(stem));
+  const added = prepared.images.map((img) => {
+    let base = id;
+    for (let n = 2; taken.has(base); n++) base = `${id}-${n}`;
+    taken.add(base);
+    return { ...img, name: `${base}${img.ext}` };
+  });
+  const names = [...keep, ...added.map((a) => a.name)];
+  if (names.length) json.images = names;
+  else delete json.images;
+
+  /** @type {{problems: {message: string, file: string}[]}} */
+  const sink = { problems: [] };
+  const entry = normalizeEntry(json, { id, list, scope: from.scope, file, images: names }, sink);
+  if (!entry || sink.problems.length) return { ok: false, error: (sink.problems[0]?.message ?? 'invalid entry').replace(/; (using \d+|ignored)$/, '') };
+
+  fs.mkdirSync(toDir, { recursive: true });
+  const shared = sharedImages(fromDir, from.file);
+  for (const a of added) writeImage(path.join(toDir, a.name), a);
+  if (toDir !== fromDir) {
+    for (const n of keep) {
+      if (shared.has(n)) fs.copyFileSync(path.join(fromDir, n), path.join(toDir, n));
+      else fs.renameSync(path.join(fromDir, n), path.join(toDir, n));
+    }
+  }
+  writeJson(file, json);
+  if (file !== from.file) fs.rmSync(from.file, { force: true });
+  for (const n of going) if (!shared.has(n)) fs.rmSync(path.join(fromDir, n), { force: true });
+  return { ok: true, entry, file };
+}
+
+const safeList = (/** @type {string} */ dir) => {
+  try {
+    return fs.readdirSync(dir);
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * Set the score at which a proposal is sent back.
+ * @param {string} root
+ * @param {number} limit
+ * @param {'personal'|'project'} [scope]
+ * @returns {{ok: true, file: string} | {ok: false, error: string}}
+ */
+export function setLimit(root, limit, scope = 'personal') {
+  if (!(Number.isFinite(limit) && limit >= 1 && limit <= 100)) return { ok: false, error: 'the limit is a number from 1 to 100' };
+  const file = path.join(scope === 'project' ? projectDir(root) : personalDir(), 'taste.json');
+  const res = readJson(file);
+  const value = res.ok && res.value && typeof res.value === 'object' && !Array.isArray(res.value) ? res.value : { schema: 'redesign/taste@1' };
+  value.limit = Math.round(limit);
+  writeJson(file, value);
+  return { ok: true, file };
 }
 
 /** Files named after an entry in its directory: `<id>.png`, `<id>-2.jpg`, … */
@@ -782,33 +976,18 @@ function ownImages(/** @type {string} */ dir, /** @type {string} */ id) {
  * @returns {{ok: true, removed: string[]} | {ok: false, error: string}}
  */
 export function removeEntry(root, id, opts = {}) {
-  if (!ID_RE.test(id)) return { ok: false, error: `"${id}" is not an entry id` };
   // read the directories directly: a project entry hides the personal one with the same id
-  /** @type {{scope: 'personal'|'project', file: string}[]} */
-  const found = [];
-  for (const scope of /** @type {const} */ (['project', 'personal'])) {
-    if (opts.scope && opts.scope !== scope) continue;
-    const base = scope === 'project' ? projectDir(root) : personalDir();
-    for (const list of LISTS) {
-      const file = path.join(base, list, `${id}.json`);
-      if (exists(file) && !found.some((f) => f.file === file)) found.push({ scope, file });
-    }
-  }
-  if (!found.length) return { ok: false, error: `no entry "${id}"${opts.scope ? ` in the ${opts.scope} dictionary` : ''}` };
-  if (new Set(found.map((f) => f.scope)).size > 1) return { ok: false, error: `"${id}" exists in both dictionaries; say which with --project or --personal` };
+  const where = locate(root, id, opts.scope);
+  if (!where.ok) return where;
   /** @type {string[]} */
   const removed = [];
-  for (const { file } of found) {
+  for (const { file } of where.found) {
     const dir = path.dirname(file);
     const listed = readJson(file);
     const names = new Set(ownImages(dir, id));
     if (listed.ok) for (const n of strs(listed.value?.images)) if (n === path.basename(n) && IMAGE_EXT.has(path.extname(n).toLowerCase())) names.add(n);
     // a picture another entry also lists stays
-    for (const other of fs.readdirSync(dir)) {
-      if (!other.endsWith('.json') || path.join(dir, other) === file) continue;
-      const res = readJson(path.join(dir, other));
-      if (res.ok) for (const n of strs(res.value?.images)) names.delete(n);
-    }
+    for (const n of sharedImages(dir, file)) names.delete(n);
     for (const target of [file, ...[...names].map((n) => path.join(dir, n))]) {
       try {
         fs.rmSync(target);
@@ -901,6 +1080,7 @@ function entryLines(e, root) {
   const how = e.list === 'like' ? '' : e.detect.length ? '  — checked automatically' : '  — you judge this one';
   const lines = [`- ${e.list === 'avoid' ? `[${e.weight}] ` : ''}\`${e.id}\` ${e.title}  (${tags})${how}`];
   if (e.note) for (const l of e.note.split('\n')) lines.push(`    ${l}`);
+  else if (e.images.length) lines.push('    (no description yet: go by the picture, and offer the user to write one)');
   if (e.detect.length) lines.push(`    detected by: ${e.detect.map(describeRule).join(' · ')}`);
   if (e.source) lines.push(`    source: ${e.source}`);
   for (const img of e.images) lines.push(`    image: ${img.file}`);

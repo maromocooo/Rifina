@@ -23,7 +23,7 @@ function skill(rel) {
 }
 
 const SKILLS = ['agent/skill/SKILL.md', 'skills/start/SKILL.md', 'skills/iterate/SKILL.md', 'skills/apply/SKILL.md', 'skills/taste/SKILL.md'];
-const DOCS = [...SKILLS, ...Object.keys(GUIDE_TOPICS).map((t) => `playbook/${t}.md`), 'playbook/kit.md', 'README.md', 'README.ja.md'];
+const DOCS = [...SKILLS, ...Object.keys(GUIDE_TOPICS).map((t) => `playbook/${t}.md`), 'playbook/kit.md', 'README.md', 'README.ja.md', 'extension/README.md'];
 const COMMANDS = ['status', 'scan', 'guide', 'kit', 'scaffold', 'check', 'validate', 'open', 'stop', 'feedback', 'handoff', 'taste', 'shot', 'install', 'uninstall', 'mcp', 'demo', 'serve'];
 
 test('package metadata is consistent', () => {
@@ -156,7 +156,8 @@ test('the published tarball contains what the tool needs and nothing else', { sk
     'package.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'bin/redesign', 'src/cli.mjs', 'src/mcp/server.mjs', 'src/scan/swift.mjs',
     'kit/kit.css', 'kit/icons.css', 'viewer/index.html', 'viewer/app.css', 'viewer/js/app.js', 'viewer/fonts/OFL.txt',
     'playbook/start.md', 'playbook/kit.md', 'playbook/taste.md', 'agent/skill/SKILL.md', 'skills/start/SKILL.md', 'skills/taste/SKILL.md', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json',
-    'src/core/taste.mjs', 'src/shot.mjs', 'viewer/js/taste.js', 'taste/starter/purple-gradient.json', 'taste/starter/web-in-native.json',
+    'src/core/taste.mjs', 'src/core/home.mjs', 'src/shot.mjs', 'viewer/js/taste.js', 'taste/starter/purple-gradient.json', 'taste/starter/web-in-native.json',
+    'extension/manifest.json', 'extension/popup.html', 'extension/background.js', 'extension/_locales/ja/messages.json', 'extension/icons/icon128.png', 'extension/README.md',
     'examples/tsundoku-ios/.redesign/taste/taste.json', 'examples/tsundoku-ios/.redesign/taste/avoid/home-stat-tiles.json', 'examples/tsundoku-ios/.redesign/taste/avoid/generated-home.png', 'examples/tsundoku-ios/.redesign/proposals/b/taste-review.json',
     'examples/tsundoku-ios/.redesign/inventory.json', 'examples/tsundoku-ios/.redesign/proposals/b/proposal.json', 'examples/tsundoku-ios/Tsundoku/TsundokuApp.swift',
   ]) assert.ok(has(need), `${need} is packed`);

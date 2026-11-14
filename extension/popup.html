@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>redesign taste</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main>
+  <div class="shot"><img id="preview" alt=""><p id="shot-error" hidden></p></div>
+  <div class="row">
+    <div class="seg" id="list"></div>
+    <button id="region" class="link" data-i18n="pickRegion"></button>
+  </div>
+  <label class="tf"><span data-i18n="fieldTitle"></span><input id="title" type="text" maxlength="120"></label>
+  <label class="tf"><span data-i18n="fieldNote"></span><textarea id="note" rows="3" data-i18n-placeholder="noteHint"></textarea></label>
+  <div class="tf"><span data-i18n="fieldPlatforms"></span><div class="chips" id="platforms"></div></div>
+  <div class="tf" id="weight-field"><span data-i18n="fieldWeight"></span><div class="seg" id="weight"></div></div>
+  <label class="tf"><span data-i18n="fieldTags"></span><input id="tags" type="text" placeholder="layout, color"></label>
+  <p id="message" role="status" hidden></p>
+  <button id="save" class="primary" data-i18n="save"></button>
+  <footer>
+    <span id="status"></span>
+    <button id="send" class="link" data-i18n="sendNow" hidden></button>
+    <span class="spacer"></span>
+    <button id="open" class="link" data-i18n="openDictionary"></button>
+    <button id="options" class="link" data-i18n="options"></button>
+  </footer>
+</main>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

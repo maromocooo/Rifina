@@ -34,7 +34,7 @@ If `redesign open` cannot start the viewer because the environment does not allo
 | one more proposal | `redesign guide proposal` (ids continue with the next free letter) |
 | to build a proposal in the real code | only on an explicit request: `redesign guide apply`, then `redesign handoff <id>` |
 | to record a look they never want to see, or one they like, often with a screenshot | `redesign guide taste`, then `redesign taste add` as it describes |
-| to see or prune what they recorded | `redesign taste list`, `redesign taste show <id>`, `redesign taste remove <id>` |
+| to see, change or prune what they recorded | `redesign taste list`, `redesign taste show <id>`, `redesign taste edit <id>`, `redesign taste remove <id>`; `redesign taste open` shows it in their browser |
 
 Whatever the user wrote when invoking this skill is their request. Record it in the inventory's brief; the inventory guide says how, and when a question to the user is worth asking.
 

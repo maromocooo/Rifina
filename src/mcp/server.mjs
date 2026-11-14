@@ -114,19 +114,20 @@ const TOOLS = [
     name: 'redesign_taste',
     title: 'Taste dictionary',
     description:
-      'The user\'s taste dictionary: looks their designs should avoid (a blacklist, e.g. "this looks AI-generated") and looks they like (a whitelist), with descriptions, platform tags and screenshots. Actions: "brief" (default) prints the entries that apply to this project — read it before designing; "list" and "show" inspect entries; "add" records one; "remove" deletes one; "init" creates a dictionary with a starter blacklist; "review" starts the review of one proposal against the blacklist. Details: redesign_guide with topic "taste".',
+      'The user\'s taste dictionary: looks their designs should avoid (a blacklist, e.g. "this looks AI-generated") and looks they like (a whitelist), with descriptions, platform tags and screenshots. Actions: "brief" (default) prints the entries that apply to this project — read it before designing; "list" and "show" inspect entries; "add" records one; "edit" changes one (for example to write the note of an entry that has only a screenshot); "remove" deletes one; "init" creates a dictionary with a starter blacklist; "review" starts the review of one proposal against the blacklist; "open" starts the dictionary manager in the user\'s browser. Details: redesign_guide with topic "taste".',
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['brief', 'list', 'show', 'add', 'remove', 'init', 'review', 'path'], description: 'Default: brief.' },
-        id: { type: 'string', description: 'show / remove: the entry id. review: the proposal id. add: optional id for the new entry (default: derived from the title).' },
+        action: { type: 'string', enum: ['brief', 'list', 'show', 'add', 'edit', 'remove', 'init', 'review', 'path', 'open'], description: 'Default: brief.' },
+        id: { type: 'string', description: 'show / edit / remove: the entry id. review: the proposal id. add: optional id for the new entry (default: derived from the title).' },
         list: { type: 'string', enum: ['avoid', 'like'], description: 'add: "avoid" for the blacklist, "like" for the whitelist.' },
         title: { type: 'string', description: 'add: a short name for the look.' },
         note: { type: 'string', description: 'add: what exactly to avoid (or what is liked), in observable terms.' },
         platforms: { type: 'array', items: { type: 'string' }, description: 'add: where the look applies — any (default), ios, android, mobile, web, desktop, image. brief: show the entries for these platforms instead of this project\'s.' },
         tags: { type: 'array', items: { type: 'string' } },
         weight: { type: 'integer', minimum: 1, maximum: 5, description: 'add, blacklist only: 1 mild … 5 never (default 2).' },
-        images: { type: 'array', items: { type: 'string' }, description: 'add: paths of screenshots to copy into the dictionary.' },
+        images: { type: 'array', items: { type: 'string' }, description: 'add / edit: paths of screenshots to copy into the dictionary.' },
+        removeImages: { type: 'array', items: { type: 'string' }, description: 'edit: file names of pictures to take off the entry.' },
         source: { type: 'string', description: 'add: where the look comes from.' },
         detect: { type: 'array', items: { type: 'object' }, description: 'add, blacklist only: rules that let the check recognize the look by itself (see the taste guide).' },
         project: { type: 'boolean', description: 'add / init / remove: use this repository\'s dictionary (.redesign/taste/) instead of the personal one.' },
@@ -142,8 +143,9 @@ const TOOLS = [
       const strings = (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : undefined);
       const text = (/** @type {unknown} */ v) => (typeof v === 'string' ? v : undefined);
       const action = text(a.action) ?? 'brief';
+      if (action === 'open') return cmd.cmdTasteOpen({});
       return cmd.cmdTaste(root, action, {
-        args: text(a.id) && ['show', 'remove', 'review'].includes(action) ? [a.id] : [],
+        args: text(a.id) && ['show', 'edit', 'remove', 'review'].includes(action) ? [a.id] : [],
         id: text(a.id),
         list: a.list === 'avoid' || a.list === 'like' ? a.list : undefined,
         title: text(a.title),
@@ -152,6 +154,7 @@ const TOOLS = [
         tags: strings(a.tags),
         weight: typeof a.weight === 'number' ? a.weight : undefined,
         images: strings(a.images),
+        removeImages: strings(a.removeImages),
         source: text(a.source),
         detect: Array.isArray(a.detect) ? a.detect : undefined,
         scope: a.project === true ? 'project' : undefined,
