@@ -99,6 +99,64 @@ function viewerScripts() {
   return out;
 }
 
+test('comparison: one row per feature, the ones proposals add included, and taps for each design', async (t) => {
+  // the module has no DOM in it, so it loads like the layout does
+  const file = path.join(tmp(t), 'features.mjs');
+  fs.copyFileSync(path.join(VIEWER, 'js/features.js'), file);
+  const { featureRows, loaded, tapsTo } = await import(pathToFileURL(file).href);
+
+  const state = buildState(loadProject(EXAMPLE));
+  // the app's own features, group by group in the order the groups first appear
+  const rows = featureRows(state);
+  assert.deepEqual(rows.map((r) => r.id).sort(), state.features.map((f) => f.id).sort());
+  const groups = rows.map((r) => r.group || '');
+  assert.deepEqual([...new Set(groups)], groups.filter((g, i) => g !== groups[i - 1]), 'a group is one run of rows');
+  assert.ok(rows.every((r) => !r.added));
+  const [current, , b] = loaded(state);
+  assert.equal(tapsTo(current, 'book-list'), 0);
+  assert.equal(tapsTo(b, 'book-list'), 1);
+
+  // two proposals add the same feature, a third one another: one row each, after the app's own, naming who adds them
+  const design = (id, kind, extra = {}) => ({ id, kind, loaded: true, added: [], dropped: [], featureMap: {}, metrics: { taps: {} }, screens: [], ...extra });
+  const widget = { id: 'widget', name: 'Widget', description: 'On the home screen.' };
+  const data = {
+    features: [
+      { id: 'list', name: 'List', group: 'Books' },
+      { id: 'sync', name: 'Sync', group: 'Settings' },
+      { id: 'sort', name: 'Sort', group: 'Books' },
+    ],
+    designs: [
+      design('current', 'current', { featureMap: { list: ['home'] }, metrics: { taps: { list: 0, sync: null, sort: null } } }),
+      design('a', 'proposal', { added: [widget], featureMap: { widget: ['deep', 'near'] }, screens: [{ id: 'deep', depth: 3 }, { id: 'near', depth: 1 }, { id: 'lost', depth: null }] }),
+      design('b', 'proposal', { added: [{ ...widget, name: 'Home widget' }, { id: 'share', name: 'Share', description: '' }], featureMap: { share: ['lost'] }, screens: [{ id: 'lost', depth: null }] }),
+      { ...design('c', 'proposal', { added: [{ id: 'ghost', name: 'Ghost', description: '' }] }), loaded: false },
+    ],
+  };
+  assert.deepEqual(featureRows(data).map((r) => [r.id, r.added ?? null]), [['list', null], ['sort', null], ['sync', null], ['widget', ['a', 'b']], ['share', ['b']]], 'a proposal that could not be read adds nothing');
+  assert.equal(featureRows(data).find((r) => r.id === 'widget').name, 'Widget', 'the first proposal that adds it names it');
+  const [cur, a, bb] = loaded(data);
+  assert.equal(tapsTo(a, 'widget'), 1, 'the nearest screen that has it');
+  assert.equal(tapsTo(bb, 'widget'), null, 'declared but on no screen');
+  assert.equal(tapsTo(bb, 'share'), null, 'on a screen with no way in');
+  assert.equal(tapsTo(cur, 'widget'), null, 'the current app does not have it');
+  assert.equal(tapsTo(cur, 'list'), 0);
+  assert.equal(tapsTo(cur, 'sync'), null);
+});
+
+test('the screen flow is not pinned to one layer', () => {
+  // `will-change: transform` on the canvas made browsers keep the whole diagram in memory at the largest
+  // size it had been zoomed to: over 500 MB of tiles for 75 screens, thrown away and repainted while it
+  // scrolled (flicker, panels losing their background). The canvas scrolls instead; this keeps it that way.
+  const css = fs.readFileSync(path.join(VIEWER, 'app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/will-change/.test(css), 'no will-change in the viewer stylesheet');
+  assert.match(css, /\.flow-scroll\s*\{[^}]*overflow:\s*scroll/);
+  const flow = fs.readFileSync(path.join(VIEWER, 'js/flow.js'), 'utf8');
+  assert.ok(!/world\.style\.transform\s*=\s*`translate/.test(flow), 'the diagram is moved by scrolling, not by a transform');
+  assert.match(flow, /this\.scroller\.scrollLeft = /);
+  // a click on the diagram lands on the scrolled box: the keys (+, -, f, arrows) are the canvas's, so it hands them over
+  assert.match(flow, /this\.scroller\.addEventListener\('focus', \(\) => el\.focus\(/);
+});
+
 test('the viewer never builds markup from strings', () => {
   // everything it shows comes from files an agent wrote; text must stay text
   const scripts = viewerScripts();

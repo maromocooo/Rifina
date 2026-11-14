@@ -168,7 +168,7 @@ test('the published tarball contains what the tool needs and nothing else', { sk
     'examples/tsundoku-ios/.redesign/taste/taste.json', 'examples/tsundoku-ios/.redesign/taste/avoid/home-stat-tiles.json', 'examples/tsundoku-ios/.redesign/taste/avoid/generated-home.png', 'examples/tsundoku-ios/.redesign/proposals/b/taste-review.json',
     'examples/tsundoku-ios/.redesign/inventory.json', 'examples/tsundoku-ios/.redesign/proposals/b/proposal.json', 'examples/tsundoku-ios/Tsundoku/TsundokuApp.swift',
     'src/core/i18n.mjs', 'playbook/translate.md', 'skills/translate/SKILL.md', 'viewer/js/i18n.js', 'viewer/js/locales/en.js', 'viewer/js/locales/ja.js', 'viewer/js/locales/zh-Hans.js', 'viewer/js/locales/pt-BR.js',
-    'examples/tsundoku-ios/.redesign/i18n/en.json',
+    'examples/tsundoku-ios/.redesign/i18n/en.json', 'viewer/js/compare.js', 'viewer/js/board.js', 'viewer/js/features.js', 'viewer/js/flow.js',
   ]) assert.ok(has(need), `${need} is packed`);
   for (const f of files) {
     assert.ok(!/^(test|scripts|node_modules|\.github)\//.test(f), `${f} should not be packed`);

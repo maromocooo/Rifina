@@ -73,7 +73,7 @@ The agent then works through four steps. It is a long run: it reads the source o
 3. **Proposals.** Three by default: a conservative one, a structural one and a bold one. Each has its own navigation, screens and look.
 4. **Review.** `redesign open` starts the viewer and the agent summarizes the proposals.
 
-In the viewer you can click through each proposal like a prototype, see where every feature went, compare proposals with the current app in one table, leave comments on screens and pick a proposal. In the comparison table, a click on a cell opens that screen, feature or problem in a pane on the right, so the table stays where it is. Then:
+In the viewer you can click through each proposal like a prototype, see where every feature went, compare proposals with the current app in one table, leave comments on screens and pick a proposal. In the comparison table, a click on a cell opens that screen or problem in a pane on the right, so the table stays where it is. A click on a feature's name puts the screens that have it side by side, for the current app and for every proposal, with the feature outlined. A design that does not have the feature says "Not here", with the reason when one is known. Then:
 
 ```
 /redesign iterate        # the agent reads your comments and revises
@@ -83,6 +83,8 @@ In the viewer you can click through each proposal like a prototype, see where ev
 With the plugin these are `/redesign:iterate` and `/redesign:apply b`. Until you ask for `apply`, nothing outside `.redesign/` is changed, apart from your personal taste dictionary when you add to it.
 
 ![Comparison table: screens, average taps to core features, problems solved and where each feature lives, for the current app and three proposals. The cell that was clicked is open in a pane on the right, with the feature marked on the mockup](docs/compare.png)
+
+![One feature across the designs: the screen that has it in the current app and in each of the three proposals, side by side, with the feature outlined and the number of taps it takes to reach. The features are listed on the left](docs/board.png)
 
 ![A selected screen opened as a clickable prototype beside the flow diagram](docs/detail.png)
 
@@ -243,6 +245,7 @@ This is version 0.4.
 - Text is translated piece by piece. A sentence that is interrupted by markup, such as a link in its middle, is translated in parts, which does not suit every language. Right-to-left languages are not laid out.
 - The labels of the ten languages added in 0.4, in the viewer and in the extension, were written with an AI model and have not been reviewed by native speakers. Corrections are welcome: each language is one file in `viewer/js/locales/` and one in `extension/_locales/`.
 - The starter blacklist exists in English and Japanese. What the tool says to the agent (`redesign status`, `redesign check`, the guides) is in English.
+- The viewer is checked in Chrome on Linux, by script. It has not been tried in Safari or Firefox. The flicker of the screen flow that 0.4.1 fixes was reproduced there, on a generated project of 75 screens, and is gone there; it has not been checked on macOS yet.
 - `redesign shot` is tested with Chrome on Linux. On macOS and Windows it looks for Chrome, Edge, Brave and Chromium in the usual places, but has not been run there.
 - Tested on Linux with Node.js 20 and 22. macOS is expected to behave the same; Windows is untested.
 - The example under `examples/tsundoku-ios` is a trimmed sample for the scan and the demo. It is not a buildable Xcode project.

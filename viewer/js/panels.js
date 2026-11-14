@@ -339,7 +339,10 @@ export function detailParts(app, actions, ctx) {
       true,
     );
     const marked = ctx.highlight();
-    if (marked) markFeature(doc, marked);
+    if (marked) {
+      markFeature(doc, marked);
+      revealMarked(doc);
+    }
   });
   iframe.src = `${ctx.src(design, screen)}&p=1`;
 
@@ -424,5 +427,23 @@ export function markFeature(doc, feature) {
   if (!feature) return;
   for (const el of doc.querySelectorAll('[data-feature]')) {
     if ((el.getAttribute('data-feature') ?? '').split(/[\s,]+/).includes(feature)) el.setAttribute('data-rd-hl', '');
+  }
+}
+
+/**
+ * Bring the first outlined element into view when it is below the fold of
+ * its mockup. Only the mockup's own scrolling box moves: `scrollIntoView`
+ * would also scroll the page around the frame.
+ */
+export function revealMarked(doc) {
+  const el = doc.querySelector('[data-rd-hl]');
+  const view = doc.defaultView;
+  if (!el || !view) return;
+  for (let box = el.parentElement; box && box !== doc.documentElement; box = box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(view.getComputedStyle(box).overflowY)) continue;
+    const r = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - Math.max(12, (b.height - r.height) / 2);
+    return;
   }
 }

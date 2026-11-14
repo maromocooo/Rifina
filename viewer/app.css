@@ -178,6 +178,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 500; background: var(--panel-2); color: var(--ink-2); white-space: nowrap; }
 .tag.is-bad { background: var(--bad-bg); color: var(--bad); }
 .tag.is-core { background: var(--ink); color: var(--panel); }
+.tag.is-new { background: var(--good-bg); color: var(--good); }
 .link { color: var(--push); font-weight: 500; font-size: 13px; }
 .link:hover { text-decoration: underline; }
 .btn { height: 32px; padding: 0 14px; border-radius: 6px; background: var(--panel-2); font-weight: 500; white-space: nowrap; }
@@ -197,16 +198,26 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .side-slot { border-right: 1px solid var(--line); }
 .detail-slot { border-left: 1px solid var(--line); }
 .main.side-closed .side-slot, .main.is-compare .side-slot, .main.is-empty .side-slot { border: 0; }
+/* without a pane the slot is a column of no width, and its border would stick out of the window by a pixel */
+.main:not(.has-detail) .detail-slot { border-left: 0; }
 .stage { position: relative; min-width: 0; min-height: 0; }
 
 /* ---- flow canvas ----------------------------------------------------------------- */
-.flow { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; outline-offset: -2px;
-  background-color: var(--table);
+.flow { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; background-color: var(--table); }
+.flow.is-panning { cursor: grabbing; }
+/* the focus ring sits inside the canvas, above what scrolls in it */
+.flow:focus-visible { outline: 0; }
+.flow:focus-visible::after { content: ""; position: absolute; inset: 0; z-index: 4; outline: 2px solid var(--push); outline-offset: -2px; pointer-events: none; }
+/* The canvas pans by scrolling: the browser keeps only what is near the window, at the size it has on screen.
+   No `will-change` here. A layer with it is held at the largest size it was zoomed to, which for a large
+   diagram is more memory than a browser gives a page, and it shows as flicker. */
+.flow-scroll { position: absolute; inset: 0; overflow: scroll; overscroll-behavior: none; overflow-anchor: none; touch-action: none; scrollbar-width: none; outline: 0;
   background-image: radial-gradient(circle, var(--table-dot) 1.2px, transparent 1.6px);
   background-size: var(--grid, 28px) var(--grid, 28px);
-  background-position: var(--grid-x, 0) var(--grid-y, 0); }
-.flow.is-panning { cursor: grabbing; }
-.flow-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  background-attachment: local; }
+.flow-scroll::-webkit-scrollbar { display: none; }
+.flow-space { position: relative; }
+.flow-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .flow-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .flow-nodes, .flow-labels { position: absolute; left: 0; top: 0; }
 .flow-labels { pointer-events: none; }
@@ -445,17 +456,65 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .cmp-label { color: var(--ink); }
 button.cmp-label:hover { background: var(--panel-2); }
 .cmp-cell.is-active, .cmp-cell.is-active:hover { background: var(--panel-2); box-shadow: inset 0 0 0 2px var(--push); }
+/* a cell that is opened is kept clear of the sticky header when it is scrolled into view */
+.cmp-cell { scroll-margin: 82px 0 10px; }
 /* what the pane beside the table shows */
 .pane-flow { align-self: flex-start; }
-.brief .where { gap: 10px; }
-.brief .where > li { padding: 0; }
-.brief .where > li::before { display: none; }
-.where-row { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 8px; margin: 0 -8px; border-radius: 6px; }
-.where-row.is-focus { background: var(--panel-2); }
-.where-row .bullet { width: 20px; height: 20px; font-size: 11px; }
-.where-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.where-note { padding-left: 28px; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
-.brief .where .where-screens { padding-left: 20px; gap: 0; }
+
+/* ---- compare: one feature across the designs (the board) --------------------------------- */
+/* The board needs the room of the table, so the table becomes what is left of it: the list of features. */
+.main.is-compare.has-detail.is-board { grid-template-columns: 0 clamp(220px, 21vw, 300px) minmax(0, 1fr); }
+.is-board .cmp-head, .is-board .cmp-section:not(.cmp-features), .is-board .cmp-row > :not(:first-child), .is-board .cmp-features .section-note { display: none; }
+.is-board .cmp-row { grid-template-columns: minmax(0, 1fr) !important; }
+.is-board .compare-inner { min-width: 0; padding: 0 6px 40px; }
+.is-board .cmp-section h2 { padding-top: 16px; }
+.is-board .cmp-cell { scroll-margin: 10px 0; }
+.board { width: 100%; }
+.board-head { align-items: center; }
+.board-step { flex: none; display: flex; gap: 2px; }
+.board-step .ctl:disabled { opacity: 0.3; }
+.board-body { position: relative; padding: 16px 20px 28px; gap: 16px; }
+.board-top { max-width: 84ch; display: flex; flex-direction: column; gap: 6px; }
+.board-remark { color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+/* One column per design. `--s` is the scale of the mockups, set by the board to fit the columns
+   (and the height, when all of them are in one row); the columns wrap when the pane is narrow. */
+.board-cols { --s: 0.6; --r: calc(46px * var(--s)); display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--col-min, 164px), 1fr)); gap: 0 14px; align-items: start; }
+/* `--r` is the corner of a mockup: a phone's or a tablet's shrinks with it, a window's is small at any size */
+.board-cols.is-browser, .board-cols.is-window { --r: 8px; }
+.board-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 6px 14px; border-radius: 10px; }
+/* name, screen, mockup and note line up across the designs */
+@supports (grid-template-rows: subgrid) {
+  .board-col { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 8px; }
+}
+.board-col > * { min-width: 0; }
+.board-col.is-focus { background: var(--panel-2); }
+.board-col-head { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.board-design { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.board-design .bullet { width: 22px; height: 22px; font-size: 12px; }
+.board-design-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-col-head .taps { flex: none; white-space: nowrap; padding: 0 8px; font-family: var(--font); font-size: 12px; }
+.board-tabs { display: flex; align-items: baseline; gap: 6px; min-height: 24px; font-size: 13px; color: var(--ink-2); }
+/* padded like a chip, so that the names and the links of all columns sit on one line */
+.board-screen { flex: 1; min-width: 0; padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The screens a design has the feature on. Past three rows they scroll, and the half row that shows says so. */
+.board-chips { position: relative; flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; max-height: 94px; overflow-y: auto; overscroll-behavior: contain; }
+.board-tabs .chip { padding: 2px 9px; font-size: 12.5px; }
+.board-tabs .chip.is-active { background: var(--ink); color: var(--panel); }
+.board-link { flex: none; margin-left: auto; }
+.board-stage { display: flex; justify-content: center; align-items: flex-start; }
+.board-shot { position: relative; flex: none; }
+.board-shot .preview { margin: 7px; width: calc(var(--dw) * var(--s) * 1px); height: calc(var(--dh) * var(--s) * 1px); border-radius: var(--r); box-shadow: 0 0 0 6px var(--bezel), 0 14px 28px -14px rgb(0 0 0 / 0.35); }
+.board-shot .preview.frame-browser, .board-shot .preview.frame-window { box-shadow: 0 0 0 1px var(--ink-3), 0 14px 28px -14px rgb(0 0 0 / 0.35); }
+.board-shot .preview-frame { width: calc(var(--dw) * 1px); height: calc(var(--dh) * 1px); transform: scale(var(--s)); pointer-events: none; }
+/* the whole mockup is the button that opens it in the pane */
+.board-open { position: absolute; inset: 0; border-radius: calc(var(--r) + 7px); cursor: zoom-in; }
+.board-open:hover { box-shadow: 0 0 0 2px var(--push); }
+.board-open:focus-visible { outline-offset: 0; }
+.board-none { box-sizing: border-box; margin: 7px; width: calc(var(--dw) * var(--s) * 1px); height: calc(var(--dh) * var(--s) * 1px); padding: 12px; border: 1.5px dashed color-mix(in srgb, var(--ink-3) 60%, transparent); border-radius: var(--r);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.board-none strong { font-weight: 600; color: var(--ink-3); }
+.board-none p { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+.board-note { font-size: 13px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
 .cmp-row.is-core .cmp-label { font-weight: 600; }
 .cmp-metric { font: 600 20px/1 var(--font-sign); font-variant-numeric: tabular-nums; }
 .cmp-metric.is-better { color: var(--good); }
@@ -582,7 +641,10 @@ select.field { width: auto; }
   :root { --side-w: min(344px, 88vw); --detail-w: 100vw; }
   .app-name, .live { display: none; }
   .top { gap: 8px; }
-  .main, .main.has-detail, .main.side-closed, .main.side-closed.has-detail, .main.is-compare, .main.is-empty, .main.is-compare.has-detail { grid-template-columns: minmax(0, 1fr); }
+  .main, .main.has-detail, .main.side-closed, .main.side-closed.has-detail, .main.is-compare, .main.is-empty, .main.is-compare.has-detail, .main.is-compare.has-detail.is-board { grid-template-columns: minmax(0, 1fr); }
+  /* the list of features stays above the sheet that holds the board */
+  .is-board .compare { bottom: min(68vh, 640px); }
+  .board-body { padding: 12px 12px 24px; }
   .side-slot { position: absolute; top: 0; bottom: 0; left: 0; width: var(--side-w); box-shadow: 8px 0 30px rgb(0 0 0 / 0.2); z-index: 15; }
   .lang-btn .lang-name { display: none; }
   .lang-btn .icon-caret { display: none; }

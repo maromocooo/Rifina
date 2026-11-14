@@ -389,3 +389,5 @@ body.rd-nav-sidebar { flex-direction: row; }
 
 /* feature highlight, switched on by the viewer when a feature is selected */
 .rd-doc [data-rd-hl] { outline: 3px solid #e6007a; outline-offset: 2px; border-radius: 6px; box-shadow: 0 0 0 7px rgb(230 0 122 / 0.2); position: relative; z-index: 8; }
+/* inside a box that clips what sticks out (a list, a flush card, a row that scrolls sideways) the outline goes on the inside, or all but one edge of it would be cut off */
+.rd-doc :where(.rd-list, .rd-card.is-flush, .rd-scroll-x) > [data-rd-hl] { outline-offset: -3px; border-radius: 0; box-shadow: inset 0 0 0 7px rgb(230 0 122 / 0.14); }

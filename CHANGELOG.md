@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.1 — 2026-11-14
+
+### Added
+
+- **One feature across the designs.** In the comparison, a click on a feature's name lays that feature out side by side: for the current app and for every proposal, the screen that has it, with the feature outlined and the number of taps it takes to reach. A design that does not have the feature says "Not here", with what is known about why: the proposal dropped it and gave a reason, only another proposal adds it, or it is a system feature that has no screen. Meanwhile the table becomes the list of features on the left, and the arrows in the header step through it. A design that has the feature on several screens offers them as a choice, and a click on a mockup opens it in the pane, where it can be used.
+- **Rows for what proposals add.** The comparison lists the features that proposals add (`features.added`) in a group of their own, with their screen and taps in the proposals that have them.
+- A feature that is marked when a mockup opens is scrolled into view when it sits outside the visible part of the screen.
+
+### Fixed
+
+- **Flicker in the screen flow of large projects.** The whole diagram was one layer, and the browser kept it at the largest size it had been zoomed to. With 75 screens, zooming in to 160% and back took about 560 MB of tile memory, where Chrome stopped, and most of the page stayed undrawn: the diagram, and the panels and the bar around it. Scrolling drew them again and lost them again, which is the flicker. The diagram is now moved by scrolling and drawn at the size it has on screen. The same steps take about 100 MB and leave nothing undrawn, also with Chrome held to 256 MB (reproduced and measured in Chrome on Linux). Panning, zooming, dragging, the keys and touch work as before, except that the diagram can no longer be moved completely out of sight.
+- The outline around a marked feature was cut off inside lists and cards that clip their content.
+- The page was one pixel wider than the window while no pane was open.
+- `redesign status` no longer says that the user wants another language when a translation has only fallen behind the content.
+
 ## 0.4.0 — 2026-11-14
 
 ### Added

@@ -2,13 +2,20 @@ import { h } from './dom.js';
 import { t, tv, num } from './i18n.js';
 import { bullet, designLabel, designFacts, chooser, detailParts } from './panels.js';
 import { tasteCell } from './taste.js';
+import { featureBoard } from './board.js';
+import { featureRows, loaded, tapsTo } from './features.js';
 
-const loaded = (data) => data.designs.filter((d) => d.loaded !== false);
+/**
+ * Whether a cell of the table is the one that is open: the cell the pane was
+ * opened from, and the name of the feature that is laid out across the designs.
+ */
+export const cellIsOpen = (app, key) => app.cmpRoot === key || (app.cmp?.kind === 'feature' && key === `f:${app.cmp.feature}`);
 
 /**
  * Side-by-side comparison: headline numbers, which problems each proposal
  * solves, and — per feature — where it lives and how many taps away it is.
  * Clicking a cell opens it in the pane on the right (`comparePane`); the table stays where it is.
+ * Clicking the name of a feature lays its screens out across the designs, and the table becomes the list beside them.
  */
 export function renderCompare(app, actions) {
   const { data } = app;
@@ -20,7 +27,7 @@ export function renderCompare(app, actions) {
   const cmp = (value, base, smallerIsBetter = true) => (value == null || base == null || value === base ? '' : value < base === smallerIsBetter ? 'is-better' : 'is-worse');
   /** A cell that opens something in the pane. `key` marks it as the open one. */
   const opener = (key, cls, target, ...children) =>
-    h('button', { class: [...cls, app.cmpRoot === key && 'is-active'], dataset: { key }, attrs: { 'aria-pressed': String(app.cmpRoot === key) }, onClick: () => actions.cmpOpen(target, { root: key }) }, ...children);
+    h('button', { class: [...cls, cellIsOpen(app, key) && 'is-active'], dataset: { key }, attrs: { 'aria-pressed': String(cellIsOpen(app, key)) }, onClick: () => actions.cmpOpen(target, { root: key }) }, ...children);
 
   const head = h(
     'div',
@@ -82,9 +89,10 @@ export function renderCompare(app, actions) {
       )
     : null;
 
+  // rows in the order of `featureRows`: the app's features under their groups, then what the proposals add
   const groups = new Map();
-  for (const f of data.features) {
-    const g = f.group || '';
+  for (const f of featureRows(data)) {
+    const g = f.added ? t('added') : f.group || '';
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g).push(f);
   }
@@ -92,11 +100,13 @@ export function renderCompare(app, actions) {
     const key = `c:${d.id}:${f.id}`;
     const ids = d.featureMap[f.id] ?? [];
     const dropped = d.dropped.find((x) => x.id === f.id);
-    // a feature that is not on a screen of this design opens the feature itself: why it is gone, and where the others put it
-    if (dropped) return opener(key, ['cmp-cell', 'cmp-where', 'is-dropped'], { kind: 'feature', feature: f.id, design: d.id }, h('span', { class: 'tag is-bad' }, t('dropped')), h('small', {}, dropped.reason));
-    if (!ids.length) return opener(key, ['cmp-cell', 'cmp-where'], { kind: 'feature', feature: f.id, design: d.id }, f.kind === 'system' ? h('span', { class: 'tag' }, t('system')) : h('span', { class: 'tag is-bad' }, t('notPlaced')));
-    const taps = d.metrics.taps[f.id];
-    const base = current && d !== current ? current.metrics.taps[f.id] : null;
+    // a feature that is not on a screen of this design opens the feature itself: why it is not there, and where the others put it
+    const gone = { kind: 'feature', feature: f.id, design: d.id };
+    if (dropped) return opener(key, ['cmp-cell', 'cmp-where', 'is-dropped'], gone, h('span', { class: 'tag is-bad' }, t('dropped')), h('small', {}, dropped.reason));
+    if (!ids.length && f.added) return opener(key, ['cmp-cell', 'cmp-where'], gone, h('span', { class: 'dash', attrs: { role: 'img', 'aria-label': t('boardNone') } }));
+    if (!ids.length) return opener(key, ['cmp-cell', 'cmp-where'], gone, f.kind === 'system' ? h('span', { class: 'tag' }, t('system')) : h('span', { class: 'tag is-bad' }, t('notPlaced')));
+    const taps = tapsTo(d, f.id);
+    const base = current && d !== current ? tapsTo(current, f.id) : null;
     const names = ids.slice(0, 2).map((id) => d.screens.find((s) => s.id === id)?.title ?? id);
     return opener(
       key,
@@ -108,7 +118,7 @@ export function renderCompare(app, actions) {
   };
   const features = h(
     'section',
-    { class: 'cmp-section' },
+    { class: 'cmp-section cmp-features' },
     h('h2', {}, t('features'), h('span', { class: 'section-note' }, t('tapsColumn'))),
     [...groups.entries()].map(([g, list]) => [
       g ? h('h3', { class: 'cmp-group' }, g) : null,
@@ -143,7 +153,8 @@ const flowButton = (actions, designId, screenId, featureId) => h('button', { cla
 /**
  * What the pane beside the comparison shows for `app.cmp`: one screen of one
  * design, one design, one feature across the designs, or one problem.
- * @returns {{key: string, parts?: {head: HTMLElement, preview: HTMLElement, info: HTMLElement}, el?: HTMLElement} | null}
+ * `wide` marks the pane that needs the room of the table: the feature laid out across the designs.
+ * @returns {{key: string, parts?: {head: HTMLElement, preview: HTMLElement, info: HTMLElement}, el?: HTMLElement, wide?: boolean} | null}
  */
 export function comparePane(app, actions) {
   const c = app.cmp;
@@ -190,44 +201,8 @@ export function comparePane(app, actions) {
     return { key: `design/${design.id}`, el: h('aside', { class: 'detail' }, paneHead(app, actions, title, sub, h('p', { class: 'detail-lead' }, bullet(design), h('span', {}, isProposal ? `${t('proposal')} ${design.id.toUpperCase()}` : t('current')))), body) };
   }
 
-  if (c.kind === 'feature') {
-    const f = data.features.find((x) => x.id === c.feature);
-    if (!f) return null;
-    const current = designs.find((d) => d.kind === 'current');
-    const tags = [f.importance === 'core' ? h('span', { class: 'tag is-core' }, t('core')) : f.importance === 'rare' ? h('span', { class: 'tag' }, t('rare')) : null, f.kind === 'system' ? h('span', { class: 'tag' }, t('system')) : null, f.group ? h('span', {}, f.group) : null];
-    const where = designs.map((d) => {
-      const ids = d.featureMap[f.id] ?? [];
-      const dropped = d.dropped.find((x) => x.id === f.id);
-      const note = d.featureNotes?.[f.id];
-      const taps = d.metrics.taps[f.id];
-      const base = current && d !== current ? current.metrics.taps[f.id] : null;
-      const better = taps == null || base == null || taps === base ? '' : taps < base ? 'is-better' : 'is-worse';
-      const name = [bullet(d), h('span', { class: 'where-name' }, designLabel(d))];
-      const cls = ['where-row', c.design === d.id && 'is-focus'];
-      if (dropped) return h('li', {}, h('div', { class: cls }, name, h('span', { class: 'tag is-bad' }, t('dropped'))), dropped.reason ? h('p', { class: 'where-note' }, dropped.reason) : null);
-      if (!ids.length) return h('li', {}, h('div', { class: cls }, name, f.kind === 'system' ? h('span', { class: 'tag' }, t('system')) : h('span', { class: 'tag is-bad' }, t('notPlaced'))), note ? h('p', { class: 'where-note' }, note) : null);
-      return h(
-        'li',
-        {},
-        h('div', { class: cls }, name, h('span', { class: `taps ${better}`, title: taps == null ? t('unreachable') : t('taps', taps) }, taps == null ? '?' : t('tapsShort', taps))),
-        note ? h('p', { class: 'where-note' }, note) : null,
-        h(
-          'ul',
-          { class: 'links where-screens' },
-          ids.map((id) => h('li', {}, h('button', { class: 'link-row', onClick: () => actions.cmpOpen({ kind: 'screen', design: d.id, screen: id, feature: f.id }) }, h('span', {}, d.screens.find((s) => s.id === id)?.title ?? id)))),
-        ),
-      );
-    });
-    const body = h(
-      'div',
-      { class: 'detail-scroll' },
-      f.description ? h('p', { class: 'detail-text' }, f.description) : null,
-      f.notes ? h('div', { class: 'brief' }, h('h3', {}, t('notes')), h('p', {}, f.notes)) : null,
-      h('div', { class: 'brief' }, h('h3', {}, t('whereItIs')), h('ul', { class: 'where' }, where)),
-      f.sources?.length ? h('div', { class: 'brief' }, h('h3', {}, t('source')), f.sources.map((s) => h('p', { class: 'path' }, [`${s.file}${s.line ? `:${s.line}` : ''}`, s.symbol].filter(Boolean).join('  ')))) : null,
-    );
-    return { key: `feature/${f.id}`, el: h('aside', { class: 'detail' }, paneHead(app, actions, f.name, tags), body) };
-  }
+  // one feature: its screens side by side, for the current app and every proposal
+  if (c.kind === 'feature') return featureBoard(app, actions, c);
 
   if (c.kind === 'pain') {
     const p = data.painPoints.find((x) => x.id === c.pain);

@@ -41,10 +41,16 @@ export function computeStatus(project) {
   if (!project.hasInventory) return st;
   st.translations = project.translations.catalogs.map((cat) => ({ lang: cat.lang, ...progress(project, cat) })).filter((x) => x.missing > 0);
   if (st.translations.length) {
-    const list = st.translations.map((x) => `${languageName(x.lang)} — \`${TOOL} translate ${x.lang}\` (${x.missing} of ${plural(x.total, 'string')} to go)`).join('; ');
+    const say = (/** @type {typeof st.translations} */ some) => some.map((x) => `${languageName(x.lang)} — \`${TOOL} translate ${x.lang}\` (${x.missing} of ${plural(x.total, 'string')} to go)`).join('; ');
+    const list = say(st.translations);
     // translating text that is about to change is wasted work: it waits for the design, and for open comments
-    if (st.phase === 'review' || st.phase === 'selected') st.next.unshift(`The user wants the content in another language: ${list}. \`${TOOL} guide translate\` says how.`);
-    else if (st.phase === 'feedback') st.next.push(`Afterwards, bring the translations up to date: ${list}.`);
+    if (st.phase === 'review' || st.phase === 'selected') {
+      // a language nobody has started on was asked for; one that is partly there has fallen behind the content
+      const asked = st.translations.filter((x) => x.done === 0);
+      const behind = st.translations.filter((x) => x.done > 0);
+      if (behind.length) st.next.unshift(`The content changed after it was translated. Bring the translation up to date: ${say(behind)}.`);
+      if (asked.length) st.next.unshift(`The user wants the content in another language: ${say(asked)}. \`${TOOL} guide translate\` says how.`);
+    } else if (st.phase === 'feedback') st.next.push(`Afterwards, bring the translations up to date: ${list}.`);
     else st.next.push(`Once the proposals are complete, translate the content: ${list}.`);
   }
   return st;

@@ -374,6 +374,14 @@ test('status names the languages that are behind, after the design and the comme
   const text = cli(['status', '--root', root]).out;
   assert.match(text, /languages {2}en \(as written\) · ko 0\/\d+ \(asked for in the viewer\)/);
 
+  // partly translated: the content moved on after the translation, which is said in other words
+  const asked = readJsonFile(path.join(root, '.redesign/i18n/ko.json'));
+  write(root, { '.redesign/i18n/ko.json': { schema: 'redesign/translation@1', lang: 'ko', from: 'en', strings: { [[...sourceStrings(project())][0]]: '가' } } });
+  st = computeStatus(project());
+  assert.match(st.next[0], /The content changed after it was translated\. Bring the translation up to date: Korean — `redesign translate ko` \(\d+ of \d+ strings to go\)\./);
+  assert.ok(!st.next.some((line) => /wants the content/.test(line)));
+  write(root, { '.redesign/i18n/ko.json': asked });
+
   // open comments come first: they change the text
   write(root, { '.redesign/feedback.json': { selected: null, items: [{ id: 'c1', at: '2026-11-14T10:00:00.000Z', design: 'a', screen: null, text: 'Bigger button', status: 'open' }] } });
   st = computeStatus(project());

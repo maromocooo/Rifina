@@ -7,6 +7,8 @@ const LABEL_H = 64;
 const GAPS = { down: { x: 150, y: 280 }, right: { x: 320, y: 110 } };
 const EDGE_TYPES = ['push', 'sheet', 'cover', 'dialog', 'replace', 'auto', 'tab'];
 const SPECIAL = new Set(['back', 'close', 'dismiss', 'external', 'none']);
+/** How much of the diagram stays in the canvas when it is scrolled as far as it goes, in px. */
+const KEEP_IN_SIGHT = 120;
 
 /** Frame metrics per device frame type. */
 function frameOf(device) {
@@ -34,7 +36,14 @@ export class FlowView {
     this.hotspots = new Map();
     this.selected = null;
     this.highlight = null; // {feature: string|null, screens: Set<string>}
+    /** Where the diagram's origin is inside the canvas (x, y, in CSS px) and how large it is drawn (z). */
     this.view = { x: 0, y: 0, z: 0.4 };
+    /** @type {number | null} the zoom that is on the page; null until the first one is applied */
+    this.zoom = null;
+    /** Room around the diagram in the scrolled area, and the scroll position this view put there. */
+    this.pad = { x: 0, y: 0 };
+    this.placed = { left: 0, top: 0 };
+    this.spaceKey = '';
     this.autoFit = true;
     this.uid = `f${Math.random().toString(36).slice(2, 8)}`;
 
@@ -42,12 +51,21 @@ export class FlowView {
     this.nodeLayer = h('div', { class: 'flow-nodes' });
     this.labelLayer = h('div', { class: 'flow-labels' });
     this.world = h('div', { class: 'flow-world' }, this.edgeSvg, this.nodeLayer, this.labelLayer);
+    // The diagram is panned by scrolling, like any page: the browser paints what is near the window, at the
+    // size it has on screen, and moves it without asking the page. `space` is the scrolled area: the diagram
+    // at its current zoom with almost a window's worth of room on every side, so it can be pushed nearly
+    // out of sight but never lost.
+    // (It used to be one layer moved with a transform and `will-change`. A browser keeps such a layer at the
+    // largest size it was ever zoomed to: over half a gigabyte of tiles for 75 screens, dropped and painted
+    // again while it moved. That was the flicker, and the panels losing their background.)
+    this.space = h('div', { class: 'flow-space' }, this.world);
+    this.scroller = h('div', { class: 'flow-scroll', tabIndex: -1 }, this.space);
     this.legend = h('div', { class: 'flow-legend' });
     this.zoomLabel = h('span', { class: 'flow-zoom-value' });
     this.el = h(
       'div',
       { class: 'flow', tabIndex: 0, attrs: { role: 'application', 'aria-label': 'Screen flow' } },
-      this.world,
+      this.scroller,
       this.legend,
       h(
         'div',
@@ -59,8 +77,10 @@ export class FlowView {
       ),
     );
     this.#bindInput();
+    // also runs when the canvas is shown again after another design was: a hidden box forgets how far it was scrolled
     this.resizeObserver = new ResizeObserver(() => {
       if (this.autoFit) this.fit();
+      else this.#place();
     });
     this.resizeObserver.observe(this.el);
   }
@@ -132,6 +152,7 @@ export class FlowView {
     this.route();
     this.#applyClasses();
     if (first || (this.autoFit && before !== [...this.nodes.keys()].join('|'))) this.fit();
+    else this.#place(); // the diagram may have grown or shrunk
   }
 
   #createNode(screen, announce) {
@@ -439,13 +460,45 @@ export class FlowView {
 
   #setView(x, y, z) {
     this.view = { x, y, z };
-    this.world.style.transform = `translate(${x}px, ${y}px) scale(${z})`;
-    this.el.style.setProperty('--z', z);
-    this.el.style.setProperty('--grid', `${28 * z * (z < 0.35 ? 4 : 1)}px`);
-    this.el.style.setProperty('--grid-x', `${x}px`);
-    this.el.style.setProperty('--grid-y', `${y}px`);
-    this.el.classList.toggle('zoom-far', z < 0.2);
-    this.zoomLabel.textContent = `${Math.round(z * 100)}%`;
+    if (z !== this.zoom) {
+      // a new zoom draws the diagram at its new size, and resizes what stays constant on screen through --z
+      this.zoom = z;
+      this.world.style.transform = `scale(${z})`;
+      this.el.style.setProperty('--z', z);
+      this.el.style.setProperty('--grid', `${28 * z * (z < 0.35 ? 4 : 1)}px`);
+      this.el.classList.toggle('zoom-far', z < 0.2);
+      this.zoomLabel.textContent = `${Math.round(z * 100)}%`;
+    }
+    this.#place();
+  }
+
+  /**
+   * Scroll the canvas to where `view` says. The scrolled area is the diagram
+   * at this zoom with room around it, and it ends there: a view beyond it is
+   * brought back to the edge, where a strip of the diagram is still in sight.
+   */
+  #place() {
+    const vw = this.el.clientWidth;
+    const vh = this.el.clientHeight;
+    if (!this.layout || vw === 0 || vh === 0) return; // not on screen: placed when it is shown
+    const b = this.layout.bounds;
+    const { z } = this.view;
+    const key = `${vw} ${vh} ${b.width} ${b.height} ${z}`;
+    if (key !== this.spaceKey) {
+      this.spaceKey = key;
+      this.pad = { x: Math.max(0, vw - KEEP_IN_SIGHT), y: Math.max(0, vh - KEEP_IN_SIGHT) };
+      this.space.style.width = `${Math.ceil(b.width * z) + this.pad.x * 2}px`;
+      this.space.style.height = `${Math.ceil(b.height * z) + this.pad.y * 2}px`;
+      this.world.style.left = `${this.pad.x}px`;
+      this.world.style.top = `${this.pad.y}px`;
+      // the dot grid starts at the diagram's origin
+      this.scroller.style.backgroundPosition = `${this.pad.x}px ${this.pad.y}px`;
+    }
+    this.scroller.scrollLeft = this.pad.x - this.view.x;
+    this.scroller.scrollTop = this.pad.y - this.view.y;
+    this.placed = { left: this.scroller.scrollLeft, top: this.scroller.scrollTop };
+    this.view.x = this.pad.x - this.placed.left;
+    this.view.y = this.pad.y - this.placed.top;
   }
 
   /** Show the whole diagram. */
@@ -547,17 +600,37 @@ export class FlowView {
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
 
+    // A click on the diagram would leave the keyboard with the scrolled box, where the browser's own keys
+    // (space, page down) throw the diagram a window away and the canvas's keys are not heard. It goes to the canvas.
+    this.scroller.addEventListener('focus', () => el.focus({ preventScroll: true }));
+
+    // Two fingers or a wheel scroll the canvas, and the browser does that on its own. The view follows.
+    this.scroller.addEventListener(
+      'scroll',
+      () => {
+        const { scrollLeft, scrollTop } = this.scroller;
+        if (Math.abs(scrollLeft - this.placed.left) < 1 && Math.abs(scrollTop - this.placed.top) < 1) return; // this view's own doing
+        this.placed = { left: scrollLeft, top: scrollTop };
+        this.view.x = this.pad.x - scrollLeft;
+        this.view.y = this.pad.y - scrollTop;
+        this.autoFit = false;
+      },
+      { passive: true },
+    );
+
     el.addEventListener(
       'wheel',
       (ev) => {
-        ev.preventDefault();
-        const rect = el.getBoundingClientRect();
         if (ev.ctrlKey || ev.metaKey) {
+          // a pinch on a trackpad arrives as a wheel with ctrl held
+          ev.preventDefault();
+          const rect = el.getBoundingClientRect();
           this.zoomBy(Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.01)), ev.clientX - rect.left, ev.clientY - rect.top);
-        } else {
+        } else if (!this.scroller.contains(/** @type {Node} */ (ev.target))) {
+          // over the legend or the zoom buttons, which do not scroll: pass it on to the canvas
+          ev.preventDefault();
           const k = ev.deltaMode === 1 ? 24 : 1;
-          this.#setView(this.view.x - ev.deltaX * k, this.view.y - ev.deltaY * k, this.view.z);
-          this.autoFit = false;
+          this.scroller.scrollBy(ev.deltaX * k, ev.deltaY * k);
         }
       },
       { passive: false },

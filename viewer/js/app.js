@@ -2,7 +2,7 @@ import { h, mount, store } from './dom.js';
 import { t, getLang, setLang, langName, langNameHere, sentence, sameLang, uiLocale, LOCALES } from './i18n.js';
 import { FlowView } from './flow.js';
 import { renderSide, detailParts, bullet, designLabel, markFeature, fitStats } from './panels.js';
-import { renderCompare, comparePane } from './compare.js';
+import { renderCompare, comparePane, cellIsOpen } from './compare.js';
 import { renderTaste, tasteEditor, resetTaste } from './taste.js';
 
 const SPECIAL_BACK = new Set(['back', 'close', 'dismiss']);
@@ -177,13 +177,17 @@ const actions = {
   },
   cmpClose() {
     const key = app.cmpRoot;
+    const wasBoard = main.classList.contains('is-board');
     app.cmp = null;
     app.cmpRoot = null;
     app.cmpTrail = [];
     markCompareCell();
     renderDetailSlot();
     // give the keyboard back to the cell the pane was opened from
-    if (key) els.stage.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+    const cell = key ? els.stage.querySelector(`[data-key="${CSS.escape(key)}"]`) : null;
+    cell?.focus({ preventScroll: true });
+    // the table is back where it was before the board; the feature looked at last may be elsewhere in it
+    if (wasBoard) cell?.scrollIntoView({ block: 'nearest' });
   },
   /** Address of a rendered screen, in the language the content is shown in. */
   screenUrl(d, screen) {
@@ -241,11 +245,13 @@ function applyHighlight() {
     else if (app.pain) flow.setHighlight(null, app.data.painPoints.find((p) => p.id === app.pain)?.screens ?? []);
     else flow.setHighlight(null, null);
   }
-  const frame = els.detail.querySelector('.preview-frame');
-  try {
-    if (frame?.contentDocument) markFeature(frame.contentDocument, feature);
-  } catch {
-    /* preview not ready */
+  // one preview beside the flow or the table, or one per design when a feature is laid out across them
+  for (const frame of els.detail.querySelectorAll('.preview-frame')) {
+    try {
+      if (frame.contentDocument) markFeature(frame.contentDocument, feature);
+    } catch {
+      /* preview not ready */
+    }
   }
 }
 
@@ -579,10 +585,39 @@ function renderStage() {
 /** Mark the comparison cell the pane was opened from, without rebuilding the table. */
 function markCompareCell() {
   for (const el of els.stage.querySelectorAll('.compare [data-key]')) {
-    const on = el.dataset.key === app.cmpRoot;
+    const on = cellIsOpen(app, el.dataset.key);
     el.classList.toggle('is-active', on);
     el.setAttribute('aria-pressed', String(on));
   }
+}
+
+/**
+ * While one feature is laid out across the designs (the board), the table
+ * beside it is only its list of features, with the one on show kept in
+ * sight. Afterwards the table is scrolled to where it was.
+ */
+let tableScroll = null;
+let boardFeature = null;
+function setBoardMode(on) {
+  const table = els.stage.querySelector('.compare');
+  const changed = main.classList.contains('is-board') !== on;
+  if (changed) {
+    if (on && table) tableScroll = { left: table.scrollLeft, top: table.scrollTop };
+    main.classList.toggle('is-board', on);
+    if (!on && table && tableScroll) {
+      table.scrollLeft = tableScroll.left;
+      table.scrollTop = tableScroll.top;
+    }
+    if (!on) tableScroll = null;
+  }
+  // The row that is open is brought into sight when the list takes the table's place or gives it back, and
+  // in the list each time another feature is shown. Not otherwise: the reader may have scrolled away from it.
+  const feature = on ? (app.cmp?.feature ?? null) : null;
+  if (changed || feature !== boardFeature) {
+    const cell = on ? table?.querySelector(`[data-key="${CSS.escape(`f:${feature}`)}"]`) : table?.querySelector('.cmp-cell.is-active');
+    cell?.scrollIntoView({ block: 'nearest' });
+  }
+  boardFeature = feature;
 }
 
 function emptyState() {
@@ -668,6 +703,7 @@ function renderDetailSlot() {
   }
 
   main.classList.toggle('has-detail', Boolean(pane));
+  setBoardMode(Boolean(pane?.wide));
   if (!pane) {
     detailKey = '';
     return mount(els.detail);
@@ -679,7 +715,8 @@ function renderDetailSlot() {
       aside.querySelector('.detail-head').replaceWith(pane.parts.head);
       aside.querySelector('.detail-info').replaceWith(pane.parts.info);
     } else mount(els.detail, h('aside', { class: 'detail' }, pane.parts.head, h('div', { class: 'detail-scroll' }, pane.parts.preview, pane.parts.info)));
-  } else {
+  } else if (pane.el.parentNode !== els.detail) {
+    // (the board is one element that updates itself in place: once it is here there is nothing to do)
     // a pane without a preview is rebuilt whole; it stays scrolled where it was
     const scroll = same ? (aside.querySelector('.detail-scroll')?.scrollTop ?? 0) : 0;
     mount(els.detail, pane.el);
