@@ -22,9 +22,9 @@ function skill(rel) {
   return { fields, body: m[2] };
 }
 
-const SKILLS = ['agent/skill/SKILL.md', 'skills/start/SKILL.md', 'skills/iterate/SKILL.md', 'skills/apply/SKILL.md', 'skills/taste/SKILL.md'];
+const SKILLS = ['agent/skill/SKILL.md', 'skills/start/SKILL.md', 'skills/iterate/SKILL.md', 'skills/apply/SKILL.md', 'skills/taste/SKILL.md', 'skills/translate/SKILL.md'];
 const DOCS = [...SKILLS, ...Object.keys(GUIDE_TOPICS).map((t) => `playbook/${t}.md`), 'playbook/kit.md', 'README.md', 'README.ja.md', 'extension/README.md'];
-const COMMANDS = ['status', 'scan', 'guide', 'kit', 'scaffold', 'check', 'validate', 'open', 'stop', 'feedback', 'handoff', 'taste', 'shot', 'install', 'uninstall', 'mcp', 'demo', 'serve'];
+const COMMANDS = ['status', 'scan', 'guide', 'kit', 'scaffold', 'check', 'validate', 'open', 'stop', 'feedback', 'handoff', 'translate', 'taste', 'shot', 'install', 'uninstall', 'mcp', 'demo', 'serve'];
 
 test('package metadata is consistent', () => {
   assert.equal(pkg.name, '@maromocooo/redesign');
@@ -79,10 +79,17 @@ test('skills have valid frontmatter and stay in sync', () => {
   assert.match(taste.body, /Never edit the dictionary, the weights, the limit or a verdict/);
   for (const rel of ['agent/skill/SKILL.md', 'skills/start/SKILL.md']) assert.match(skill(rel).body, /`redesign taste add`/, `${rel} covers the dictionary for installs without the plugin`);
 
+  const translate = skill('skills/translate/SKILL.md');
+  assert.equal(translate.fields['allowed-tools'], 'Bash(redesign *)');
+  assert.equal(translate.fields['disable-model-invocation'], undefined, 'asking for another language in plain words is enough to start it');
+  assert.match(translate.body, /`redesign guide translate`/);
+  assert.match(translate.body, /Never edit `inventory\.json`, `proposal\.json` or the screen fragments/);
+  for (const rel of ['agent/skill/SKILL.md', 'skills/start/SKILL.md']) assert.match(skill(rel).body, /`redesign translate <lang>`/, `${rel} covers translation for installs without the plugin`);
+
   const apply = skill('skills/apply/SKILL.md');
   assert.equal(apply.fields['disable-model-invocation'], 'true', 'changing source code is never started by the model on its own');
   assert.match(apply.body, /\$ARGUMENTS/);
-  for (const rel of ['agent/skill/SKILL.md', 'skills/start/SKILL.md', 'skills/iterate/SKILL.md', 'skills/taste/SKILL.md']) {
+  for (const rel of ['agent/skill/SKILL.md', 'skills/start/SKILL.md', 'skills/iterate/SKILL.md', 'skills/taste/SKILL.md', 'skills/translate/SKILL.md']) {
     const body = skill(rel).body.replaceAll('${CLAUDE_PLUGIN_ROOT}', '');
     assert.ok(!/\$[A-Za-z0-9{]/.test(body), `${rel}: no accidental substitution variables`);
   }
@@ -160,11 +167,13 @@ test('the published tarball contains what the tool needs and nothing else', { sk
     'extension/manifest.json', 'extension/popup.html', 'extension/background.js', 'extension/_locales/ja/messages.json', 'extension/icons/icon128.png', 'extension/README.md',
     'examples/tsundoku-ios/.redesign/taste/taste.json', 'examples/tsundoku-ios/.redesign/taste/avoid/home-stat-tiles.json', 'examples/tsundoku-ios/.redesign/taste/avoid/generated-home.png', 'examples/tsundoku-ios/.redesign/proposals/b/taste-review.json',
     'examples/tsundoku-ios/.redesign/inventory.json', 'examples/tsundoku-ios/.redesign/proposals/b/proposal.json', 'examples/tsundoku-ios/Tsundoku/TsundokuApp.swift',
+    'src/core/i18n.mjs', 'playbook/translate.md', 'skills/translate/SKILL.md', 'viewer/js/i18n.js', 'viewer/js/locales/en.js', 'viewer/js/locales/ja.js', 'viewer/js/locales/zh-Hans.js', 'viewer/js/locales/pt-BR.js',
+    'examples/tsundoku-ios/.redesign/i18n/en.json',
   ]) assert.ok(has(need), `${need} is packed`);
   for (const f of files) {
     assert.ok(!/^(test|scripts|node_modules|\.github)\//.test(f), `${f} should not be packed`);
-    assert.ok(!/(^|\/)(scan\.json|feedback\.json|\.server\.(json|log))$/.test(f) && !f.includes('/.shots/'), `${f} is a runtime file`);
+    assert.ok(!/(^|\/)(scan\.json|feedback\.json|\.server\.(json|log))$/.test(f) && !f.includes('/.shots/') && !f.endsWith('.todo.json'), `${f} is a runtime file`);
   }
   const size = JSON.parse(res.stdout)[0].unpackedSize;
-  assert.ok(size < 1.5 * 1024 * 1024, `unpacked size ${size} stays small`);
+  assert.ok(size < 2 * 1024 * 1024, `unpacked size ${size} stays small`);
 });

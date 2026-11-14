@@ -3,11 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { DIR_NAME, readJson, readText, isDir, ID_RE } from '../util.mjs';
-import { scanHtml } from './html.mjs';
+import { scanHtml, textStrings, sanitizeFragment, bodyOf } from './html.mjs';
 import { normalizeTheme } from './theme.mjs';
 import { normalizeDevice } from './devices.mjs';
 import { validateProject } from './validate.mjs';
 import { loadTaste, evaluateDesign } from './taste.mjs';
+import { loadTranslations } from './i18n.mjs';
 
 /** `data-goto` values that are valid but do not lead to another screen. */
 export const SPECIAL_GOTO = new Set(['back', 'close', 'dismiss', 'external', 'none']);
@@ -59,6 +60,7 @@ const IMPORTANCE = /** @type {Record<string, string>} */ ({
  * @property {string} to          screen id or a SPECIAL_GOTO value
  * @property {string} type        edge type
  * @property {string} label
+ * @property {string[]} parts     the strings the label is made of
  * @property {string[]} features
  * @property {number} line
  */
@@ -82,6 +84,7 @@ const IMPORTANCE = /** @type {Record<string, string>} */ ({
  * @property {string[]} features          every feature present on the screen
  * @property {Hotspot[]} hotspots
  * @property {import('./html.mjs').HtmlScan | null} html
+ * @property {string[]} strings           every distinct piece of text in the fragment
  * @property {number | null} depth        taps from the entry screen
  * @property {string} rev                 content hash, for cache-busting
  */
@@ -92,6 +95,7 @@ const IMPORTANCE = /** @type {Record<string, string>} */ ({
  * @property {string} to
  * @property {string} type
  * @property {string} label
+ * @property {string[]} parts     the strings the label is made of
  * @property {'hotspot'|'declared'} origin
  */
 
@@ -154,6 +158,8 @@ const IMPORTANCE = /** @type {Record<string, string>} */ ({
  * @property {Diagnostic[]} diagnostics
  * @property {any} feedback
  * @property {import('./taste.mjs').Taste} taste   the user's taste dictionary (personal + project)
+ * @property {import('./i18n.mjs').Translations} translations   the language the content is written in, and its translations
+ * @property {{lang: string, tr: (text: string, scope?: string) => string, base: Project}} [i18n]   set on a translated view of a project (see `localize`)
  * @property {string} version   changes whenever anything under .redesign changes
  */
 
@@ -213,6 +219,7 @@ export function loadProject(root) {
     diagnostics: diag.items,
     feedback: { selected: null, items: [] },
     taste: loadTaste(root),
+    translations: { source: null, catalogs: [], problems: [] },
     version: '',
   };
   if (!project.exists) return finish(project);
@@ -235,6 +242,8 @@ export function loadProject(root) {
     project.hasInventory = true;
     readInventory(project, inv.value, diag);
   }
+
+  project.translations = loadTranslations(root, project.app.language ?? null);
 
   const propRoot = path.join(dir, 'proposals');
   if (isDir(propRoot)) {
@@ -266,6 +275,7 @@ function finish(/** @type {Project} */ project) {
     if (d.taste) h.update(JSON.stringify(d.taste));
   }
   h.update(JSON.stringify(project.taste.entries.map((e) => [e.id, e.list, e.title, e.note, e.weight, e.platforms, e.tags, e.images.length])));
+  h.update(JSON.stringify(project.translations.catalogs.map((c) => [c.lang, c.requested, [...c.strings], [...c.scoped].map(([k, m]) => [k, [...m]])])));
   h.update(String(project.diagnostics.length));
   project.version = h.digest('hex').slice(0, 12);
   return project;
@@ -488,6 +498,7 @@ function readDesign(o) {
       features: [],
       hotspots: [],
       html: null,
+      strings: [],
       depth: null,
       rev: '',
     };
@@ -516,6 +527,7 @@ function readDesign(o) {
     }
     if (fragment != null) {
       screen.html = scanHtml(fragment);
+      screen.strings = textStrings(sanitizeFragment(bodyOf(fragment)));
       if (screen.html.elements === 0) {
         diag.error('E_SCREEN_FILE', scope, `screen "${id}": ${screen.file} is empty`, { file: screen.file ?? undefined, fix: 'Write the screen content.' });
       }
@@ -588,7 +600,8 @@ function readDesign(o) {
     const rawType = str(t.type).toLowerCase();
     const type = EDGE_TYPES.includes(rawType) ? rawType : EDGE_ALIASES[rawType] ?? '';
     if (rawType && !type) diag.error('E_SCHEMA', scope, `transitions[${i}].type "${rawType}" is not one of ${EDGE_TYPES.join(', ')}`, { file: jsonFile });
-    design.edges.push({ from, to, type: type || defaultEdgeType(design, from, to, navIds), label: str(t.trigger) || str(t.label), origin: 'declared' });
+    const label = str(t.trigger) || str(t.label);
+    design.edges.push({ from, to, type: type || defaultEdgeType(design, from, to, navIds), label, parts: label ? [label] : [], origin: 'declared' });
   }
   return design;
 }
@@ -659,8 +672,8 @@ function derive(design, project) {
       if (a.goto == null) continue;
       const rawType = (a.transition ?? '').toLowerCase();
       const type = EDGE_TYPES.includes(rawType) ? rawType : EDGE_ALIASES[rawType] ?? defaultEdgeType(design, s.id, a.goto, navIds);
-      s.hotspots.push({ to: a.goto, type: SPECIAL_GOTO.has(a.goto) ? a.goto : type, label: a.label, features: a.features, line: a.line });
-      if (ids.has(a.goto) && a.goto !== s.id) hotspotEdges.push({ from: s.id, to: a.goto, type, label: a.label, origin: 'hotspot' });
+      s.hotspots.push({ to: a.goto, type: SPECIAL_GOTO.has(a.goto) ? a.goto : type, label: a.label, parts: a.parts, features: a.features, line: a.line });
+      if (ids.has(a.goto) && a.goto !== s.id) hotspotEdges.push({ from: s.id, to: a.goto, type, label: a.label, parts: a.parts, origin: 'hotspot' });
     }
     s.features = [...present];
   }
@@ -672,7 +685,10 @@ function derive(design, project) {
     const k = `${e.from}→${e.to}`;
     const prev = merged.get(k);
     if (!prev) merged.set(k, { ...e });
-    else if (!prev.label && e.label) prev.label = e.label;
+    else if (!prev.label && e.label) {
+      prev.label = e.label;
+      prev.parts = e.parts;
+    }
   }
   design.edges = [...merged.values()].filter((e) => !(e.type === 'tab' && navIds.has(e.from) && navIds.has(e.to)));
 

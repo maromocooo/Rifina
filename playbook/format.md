@@ -12,6 +12,7 @@ Everything lives in `.redesign/` at the project root. You write the files with y
   proposals/<id>/theme.css       optional extra CSS for that proposal
   proposals/<id>/taste-review.json   your verdicts against the user's blacklist (see `redesign guide taste`)
   taste/                         this project's part of the taste dictionary (the personal part is in ~/.redesign/taste/)
+  i18n/<lang>.json               translations of the content into another language (see `redesign guide translate`)
   feedback.json                  written by the viewer (read it with `redesign feedback`)
 ```
 
@@ -28,7 +29,7 @@ Ids (features, screens, proposals) are lower-case letters, digits and hyphens: `
     "platform": "ios",              // ios | android | web | cross-platform | desktop
     "stack": "swiftui",
     "device": "ios",                // ios | android | ipad | android-tablet | web | web-mobile | desktop | {"width": 1024, "height": 768}
-    "language": "ja",               // language of the UI copy; mockups use it too
+    "language": "ja",               // the language everything here is written in: UI copy, names, descriptions
     "theme": { /* Theme, approximating today's look — see below */ }
   },
   "brief": {

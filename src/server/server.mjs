@@ -11,6 +11,7 @@ import { addFeedback, selectProposal, updateFeedback } from '../core/feedback.mj
 import { KIT_DIR } from '../core/kit.mjs';
 import { addEntry, personalDir, removeEntry, setLimit, updateEntry } from '../core/taste.mjs';
 import { codeMatches, pairingCode } from '../core/home.mjs';
+import { cancelTranslation, localize, requestTranslation } from '../core/i18n.mjs';
 
 const VIEWER_DIR = path.join(PKG_ROOT, 'viewer');
 
@@ -124,10 +125,20 @@ export async function startServer(opts) {
     return cached;
   };
 
-  /** State for the viewer. Its version is the directory fingerprint, so any file change is visible. */
-  const state = () => {
-    const pr = project();
-    return { ...buildState(pr), studio: opts.studio === true, version: crypto.createHash('sha1').update(lastPrint).digest('hex').slice(0, 12) };
+  /** The version is the directory fingerprint, so any file change is visible. */
+  const version = () => {
+    project();
+    return crypto.createHash('sha1').update(lastPrint).digest('hex').slice(0, 12);
+  };
+
+  /**
+   * State for the viewer, in the language it asks for. Without a translation
+   * into that language the content comes as it was written.
+   * @param {string | null} [lang]
+   */
+  const state = (lang) => {
+    const pr = lang ? localize(project(), lang) : project();
+    return { ...buildState(pr), studio: opts.studio === true, version: version() };
   };
 
   /** @param {http.ServerResponse} res @param {number} status @param {string | Buffer} body @param {Record<string, string>} [headers] */
@@ -174,8 +185,12 @@ export async function startServer(opts) {
 
       /** @type {string} */
       let p;
+      /** @type {string | null} */
+      let lang;
       try {
-        p = decodeURIComponent(new URL(req.url ?? '/', `http://${hostHeader}`).pathname);
+        const url = new URL(req.url ?? '/', `http://${hostHeader}`);
+        p = decodeURIComponent(url.pathname);
+        lang = url.searchParams.get('lang');
       } catch {
         return send(res, 400, 'Bad request');
       }
@@ -207,6 +222,7 @@ export async function startServer(opts) {
         }
         if (!ownPage) return send(res, 403, 'Forbidden');
         if (p === '/api/feedback') return readBody(req, res, (body) => handleFeedback(res, body));
+        if (p === '/api/translate') return readBody(req, res, (body) => handleTranslate(res, body));
         return send(res, 404, 'Not found');
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed', { Allow: 'GET, HEAD, POST' });
@@ -223,12 +239,12 @@ export async function startServer(opts) {
         if (!ownPage) return send(res, 403, 'Forbidden');
         return json(res, 200, { code: pairingCode({ create: true }), address: `http://127.0.0.1:${port}`, extension: path.join(PKG_ROOT, 'extension') });
       }
-      if (p === '/api/state') return json(res, 200, state());
+      if (p === '/api/state') return json(res, 200, state(lang));
       if (p === '/api/events') return openEvents(res);
 
       const sm = /^\/screen\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(p);
       if (sm) {
-        const pr = project();
+        const pr = lang ? localize(project(), lang) : project();
         const design = sm[1] === 'current' ? pr.current : pr.proposals.find((d) => d.id === sm[1]);
         const screen = design?.screens.find((s) => s.id === sm[2]);
         if (!design || !screen) return send(res, 404, 'Unknown screen');
@@ -260,7 +276,7 @@ export async function startServer(opts) {
   /** @param {http.ServerResponse} res */
   function openEvents(res) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
-    res.write(`event: hello\ndata: ${JSON.stringify({ version: state().version })}\n\n`);
+    res.write(`event: hello\ndata: ${JSON.stringify({ version: version() })}\n\n`);
     clients.add(res);
     res.on('close', () => clients.delete(res));
   }
@@ -313,6 +329,33 @@ export async function startServer(opts) {
   }
 
   /**
+   * The user asks for the content in another language, or takes that back.
+   * Translating is the agent's work: this only records the wish, as an empty
+   * catalog that `redesign status` turns into the agent's next step.
+   * @param {http.ServerResponse} res
+   * @param {any} body
+   */
+  function handleTranslate(res, body) {
+    const pr = project();
+    if (opts.studio || !pr.hasInventory) return json(res, 409, { error: 'there is nothing to translate here yet' });
+    const lang = typeof body?.lang === 'string' ? body.lang : '';
+    /** @type {{ok: boolean, error?: string}} */
+    let result;
+    try {
+      if (body?.action === 'request') result = requestTranslation(root, pr.translations, lang);
+      else if (body?.action === 'cancel') result = cancelTranslation(root, pr.translations, lang);
+      else return json(res, 400, { error: 'unknown action' });
+    } catch (e) {
+      return json(res, 400, { error: /** @type {Error} */ (e).message });
+    }
+    if (!result.ok) return json(res, 400, { error: result.error });
+    lastPrint = ''; // force a reload
+    knownVersion = version();
+    broadcast(knownVersion);
+    json(res, 200, { ok: true, version: knownVersion });
+  }
+
+  /**
    * Changes to the taste dictionary, from this viewer's pages or from the paired extension.
    * @param {http.ServerResponse} res
    * @param {any} body
@@ -356,10 +399,9 @@ export async function startServer(opts) {
     }
     if (!result.ok) return reply(400, { error: result.error });
     lastPrint = ''; // force a reload
-    const next = state();
-    knownVersion = next.version;
-    broadcast(next.version);
-    reply(200, { ok: true, id: result.entry?.id ?? null, version: next.version });
+    knownVersion = version();
+    broadcast(knownVersion);
+    reply(200, { ok: true, id: result.entry?.id ?? null, version: knownVersion });
   }
 
   function broadcast(/** @type {string} */ version) {
@@ -371,7 +413,7 @@ export async function startServer(opts) {
   let beat = 0;
   const timer = setInterval(() => {
     if (clients.size > 0) {
-      const v = state().version;
+      const v = version();
       if (v !== knownVersion) {
         if (knownVersion) broadcast(v);
         knownVersion = v;

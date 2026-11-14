@@ -1,0 +1,133 @@
+{
+  "extName": {
+    "message": "redesign: kamus selera"
+  },
+  "extDescription": {
+    "message": "Simpan tampilan halaman yang sedang Anda buka ke kamus selera redesign: tampilan yang ingin dihindari, atau yang Anda sukai."
+  },
+  "actionTitle": {
+    "message": "Simpan tampilan ini ke redesign"
+  },
+  "listAvoid": {
+    "message": "Hindari"
+  },
+  "listLike": {
+    "message": "Suka"
+  },
+  "pickRegion": {
+    "message": "Pilih area"
+  },
+  "regionHint": {
+    "message": "Seret untuk memilih area. Esc untuk batal."
+  },
+  "fieldTitle": {
+    "message": "Judul"
+  },
+  "fieldNote": {
+    "message": "Deskripsi"
+  },
+  "noteHint": {
+    "message": "Apa persisnya? Boleh dikosongkan dan nanti ditulis oleh agen Anda."
+  },
+  "fieldPlatforms": {
+    "message": "Berlaku untuk"
+  },
+  "fieldWeight": {
+    "message": "Bobot"
+  },
+  "fieldTags": {
+    "message": "Tag"
+  },
+  "save": {
+    "message": "Simpan"
+  },
+  "saving": {
+    "message": "Menyimpan…"
+  },
+  "saved": {
+    "message": "Tersimpan di kamus Anda."
+  },
+  "queuedOffline": {
+    "message": "redesign tidak sedang berjalan, jadi ini disimpan di ekstensi. Akan dikirim setelah `redesign taste open` berjalan."
+  },
+  "queuedUnpaired": {
+    "message": "Ekstensi ini belum terhubung, jadi ini disimpan di sini. Buka opsi dan tempel kodenya."
+  },
+  "needTitle": {
+    "message": "Beri judul."
+  },
+  "captureFailed": {
+    "message": "Halaman ini tidak dapat ditangkap."
+  },
+  "statusReady": {
+    "message": "Terhubung"
+  },
+  "statusOffline": {
+    "message": "redesign tidak sedang berjalan"
+  },
+  "statusUnpaired": {
+    "message": "Belum terhubung"
+  },
+  "waiting": {
+    "message": "$COUNT$ menunggu dikirim",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendNow": {
+    "message": "Kirim sekarang"
+  },
+  "discard": {
+    "message": "Buang"
+  },
+  "openDictionary": {
+    "message": "Buka kamus"
+  },
+  "options": {
+    "message": "Opsi"
+  },
+  "optionsTitle": {
+    "message": "redesign kamus selera: koneksi"
+  },
+  "optionsIntro": {
+    "message": "Jalankan `redesign taste open`, pilih \"Hubungkan ekstensi Chrome\" di halaman yang terbuka, lalu tempel kode yang ditampilkan di sana. Semuanya tetap di komputer ini."
+  },
+  "fieldCode": {
+    "message": "Kode"
+  },
+  "fieldPort": {
+    "message": "Port"
+  },
+  "check": {
+    "message": "Simpan dan periksa"
+  },
+  "helpOffline": {
+    "message": "Tidak ada yang merespons di port itu. Jalankan `redesign taste open`, lalu periksa port yang ditampilkan."
+  },
+  "helpUnpaired": {
+    "message": "redesign merespons, tetapi tidak menerima kodenya. Salin lagi dari \"Hubungkan ekstensi Chrome\"."
+  },
+  "platform_any": {
+    "message": "Semua"
+  },
+  "platform_ios": {
+    "message": "iOS"
+  },
+  "platform_android": {
+    "message": "Android"
+  },
+  "platform_mobile": {
+    "message": "Seluler"
+  },
+  "platform_web": {
+    "message": "Web"
+  },
+  "platform_desktop": {
+    "message": "Desktop"
+  },
+  "platform_image": {
+    "message": "Gambar"
+  }
+}

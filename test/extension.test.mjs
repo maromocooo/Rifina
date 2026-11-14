@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, readJsonFile } from './helpers.mjs';
+import { ROOT, readJsonFile, viewerLocales } from './helpers.mjs';
 import { STUDIO_PORT } from '../src/server/server.mjs';
 
 const EXT = path.join(ROOT, 'extension');
@@ -44,15 +44,32 @@ test('extension scripts parse, load nothing remote and never build markup from s
   assert.match(read('shared.js'), /'X-Redesign-Token': code/);
 });
 
-test('extension messages: English and Japanese have the same keys, and every key used exists', () => {
+/** Chrome's folder for a language of the viewer: it names Chinese by region and writes `_` for `-`. */
+const chromeLocale = (code) => ({ 'zh-Hans': 'zh_CN', 'zh-Hant': 'zh_TW' })[code] ?? code.replace('-', '_');
+
+test('extension messages: one catalog for every language of the viewer, and every key used exists', async (t) => {
+  const viewer = await viewerLocales(t);
+  const folders = fs.readdirSync(path.join(EXT, '_locales')).sort();
+  assert.deepEqual(folders, [...viewer.keys()].map(chromeLocale).sort(), 'the extension speaks the languages the viewer does');
+  assert.equal(manifest.default_locale, 'en');
   const en = readJsonFile(path.join(EXT, '_locales/en/messages.json'));
-  const ja = readJsonFile(path.join(EXT, '_locales/ja/messages.json'));
-  assert.deepEqual(Object.keys(ja).sort(), Object.keys(en).sort());
-  for (const [key, value] of [...Object.entries(en), ...Object.entries(ja)]) {
-    assert.ok(value.message && value.message.length > 0, key);
-    assert.equal(/\$[A-Z]+\$/.test(value.message), Boolean(value.placeholders), `${key}: placeholders are declared`);
+  const names = (message) => message.match(/\$[A-Z]+\$/g) ?? [];
+  for (const [code, words] of viewer) {
+    const folder = chromeLocale(code);
+    const catalog = readJsonFile(path.join(EXT, '_locales', folder, 'messages.json'));
+    assert.deepEqual(Object.keys(catalog), Object.keys(en), `${folder}: the keys of the English catalog, in its order`);
+    for (const [key, value] of Object.entries(catalog)) {
+      assert.ok(typeof value.message === 'string' && value.message.trim().length > 0, `${folder}: ${key}`);
+      assert.equal(names(value.message).length > 0, Boolean(value.placeholders), `${folder}: ${key}: placeholders are declared`);
+      assert.deepEqual(value.placeholders, en[key].placeholders, `${folder}: ${key}: the placeholders of the English message`);
+      assert.deepEqual(names(value.message), names(en[key].message), `${folder}: ${key}: every placeholder is used`);
+      // what people type stays as it is typed
+      for (const command of en[key].message.match(/`[^`]+`/g) ?? []) assert.ok(value.message.includes(command), `${folder}: ${key} keeps ${command}`);
+    }
+    assert.ok(catalog.extName.message.length <= 45 && catalog.extDescription.message.length <= 132, `${folder}: store limits for name and description`);
+    // the extension sends people to a button of the dictionary manager, under the name it has there
+    for (const key of ['optionsIntro', 'helpUnpaired']) assert.ok(catalog[key].message.includes(words.tasteConnect), `${folder}: ${key} names "${words.tasteConnect}"`);
   }
-  assert.ok(en.extName.message.length <= 45 && en.extDescription.message.length <= 132, 'store limits for name and description');
   const used = new Set();
   for (const file of [...SCRIPTS, 'popup.html', 'options.html', 'manifest.json']) {
     const source = read(file);

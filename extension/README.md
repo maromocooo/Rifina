@@ -23,3 +23,5 @@ It is not in the Chrome Web Store. Load it from this folder:
 - A description is optional. An entry with only a picture is marked "No description" in the dictionary manager, and your agent can write one later (`redesign taste list`, then `redesign taste edit <id> --note "…"`).
 
 Pages that Chrome protects (its own pages, the Web Store) cannot be captured.
+
+The extension's own words follow Chrome's language. It has the twelve languages of the redesign viewer: English, Japanese, Simplified and Traditional Chinese, Korean, Spanish, French, German, Italian, Brazilian Portuguese, Russian and Indonesian.

@@ -28,6 +28,8 @@ The same rules as in phase 2 apply: every feature stays placed, every screen sta
 
 When there is a taste dictionary and you changed screens, `check` reports `W_TASTE_STALE`: look at the changed screens against the blacklist again, update the verdicts, and run `redesign taste review <id>`.
 
+When the project has translations (`redesign status` shows a `languages` line), the text you changed has none yet, and the viewer shows it in the original language. Once the comments are handled, bring each language up to date: `redesign translate <lang>` hands you only the new strings (`redesign guide translate`).
+
 ## 4. Report
 
 The viewer updates live. Tell the user in a few lines what changed in which proposal, and what you did not do and why. If the viewer is not running, `redesign open`.

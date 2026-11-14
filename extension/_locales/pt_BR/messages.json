@@ -1,0 +1,133 @@
+{
+  "extName": {
+    "message": "redesign: dicionário de gosto"
+  },
+  "extDescription": {
+    "message": "Salve o visual da página em que você está no seu dicionário de gosto do redesign: um visual a evitar ou um de que você gosta."
+  },
+  "actionTitle": {
+    "message": "Salvar este visual no redesign"
+  },
+  "listAvoid": {
+    "message": "Evitar"
+  },
+  "listLike": {
+    "message": "Gosto"
+  },
+  "pickRegion": {
+    "message": "Selecionar uma área"
+  },
+  "regionHint": {
+    "message": "Arraste para selecionar uma área. Esc cancela."
+  },
+  "fieldTitle": {
+    "message": "Título"
+  },
+  "fieldNote": {
+    "message": "Descrição"
+  },
+  "noteHint": {
+    "message": "O que exatamente? Você pode deixar em branco e pedir ao seu agente para escrever depois."
+  },
+  "fieldPlatforms": {
+    "message": "Vale para"
+  },
+  "fieldWeight": {
+    "message": "Peso"
+  },
+  "fieldTags": {
+    "message": "Tags"
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "saving": {
+    "message": "Salvando…"
+  },
+  "saved": {
+    "message": "Salvo no seu dicionário."
+  },
+  "queuedOffline": {
+    "message": "O redesign não está em execução, então isto fica guardado na extensão. Será enviado quando `redesign taste open` estiver em execução."
+  },
+  "queuedUnpaired": {
+    "message": "A extensão ainda não está conectada, então isto fica guardado aqui. Abra as opções e cole o código."
+  },
+  "needTitle": {
+    "message": "Dê um título."
+  },
+  "captureFailed": {
+    "message": "Não é possível capturar esta página."
+  },
+  "statusReady": {
+    "message": "Conectada"
+  },
+  "statusOffline": {
+    "message": "O redesign não está em execução"
+  },
+  "statusUnpaired": {
+    "message": "Não conectada"
+  },
+  "waiting": {
+    "message": "$COUNT$ aguardando envio",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendNow": {
+    "message": "Enviar agora"
+  },
+  "discard": {
+    "message": "Descartar"
+  },
+  "openDictionary": {
+    "message": "Abrir o dicionário"
+  },
+  "options": {
+    "message": "Opções"
+  },
+  "optionsTitle": {
+    "message": "redesign, dicionário de gosto: conexão"
+  },
+  "optionsIntro": {
+    "message": "Execute `redesign taste open`, escolha \"Conectar a extensão do Chrome\" na página que abrir e cole o código mostrado lá. Tudo fica neste computador."
+  },
+  "fieldCode": {
+    "message": "Código"
+  },
+  "fieldPort": {
+    "message": "Porta"
+  },
+  "check": {
+    "message": "Salvar e verificar"
+  },
+  "helpOffline": {
+    "message": "Nada responde nessa porta. Inicie com `redesign taste open` e confira a porta informada."
+  },
+  "helpUnpaired": {
+    "message": "O redesign respondeu, mas não aceitou o código. Copie de novo em \"Conectar a extensão do Chrome\"."
+  },
+  "platform_any": {
+    "message": "Qualquer"
+  },
+  "platform_ios": {
+    "message": "iOS"
+  },
+  "platform_android": {
+    "message": "Android"
+  },
+  "platform_mobile": {
+    "message": "Celular"
+  },
+  "platform_web": {
+    "message": "Web"
+  },
+  "platform_desktop": {
+    "message": "Computador"
+  },
+  "platform_image": {
+    "message": "Imagens"
+  }
+}

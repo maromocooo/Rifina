@@ -17,6 +17,7 @@ const ATTR_RE = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))
  * @property {string | null} goto  value of data-goto
  * @property {string | null} transition  value of data-transition
  * @property {string} label        best human label for the element
+ * @property {string[]} parts      the strings the label is made of (one attribute value, or the element's texts)
  */
 
 /**
@@ -55,7 +56,8 @@ export function scanHtml(html) {
     for (const s of stack) if (s.entry && s.entry.text.join(' ').length < 80) s.entry.text.push(clean);
   };
   const finish = (/** @type {(Annotated & {text: string[], explicit: string | null})} */ e) => {
-    e.label = (e.explicit ?? e.text.join(' ')).replace(/\s+/g, ' ').trim();
+    e.parts = (e.explicit != null ? [e.explicit.replace(/\s+/g, ' ').trim()] : e.text).filter(Boolean);
+    e.label = e.parts.join(' ');
   };
 
   if (/<!doctype|<html[\s>]/i.test(html)) issues.push({ kind: 'document', detail: 'full HTML document', line: 1 });
@@ -110,6 +112,7 @@ export function scanHtml(html) {
         goto: hasGoto ? attrs['data-goto'].trim() : null,
         transition: attrs['data-transition']?.trim() || null,
         label: '',
+        parts: [],
         text: [],
         explicit: attrs['data-label'] ?? attrs['aria-label'] ?? attrs.title ?? attrs.alt ?? attrs.placeholder ?? attrs.value ?? null,
       };
@@ -141,7 +144,7 @@ export function scanHtml(html) {
   for (const s of stack) if (s.entry) finish(s.entry);
 
   return {
-    annotated: annotated.map(({ tag, line, features, goto, transition, label }) => ({ tag, line, features, goto, transition, label })),
+    annotated: annotated.map(({ tag, line, features, goto, transition, label, parts }) => ({ tag, line, features, goto, transition, label, parts })),
     classes: [...classes],
     issues,
     elements,
@@ -236,6 +239,90 @@ export function walkHtml(html) {
   }
   addText(last, html.length);
   return { elements, texts, styles };
+}
+
+/** Attributes whose value is text a person reads (or hears), on any element. */
+const TEXT_ATTRS = new Set(['data-label', 'aria-label', 'title', 'alt', 'placeholder']);
+/** `<input>` types whose `value` is shown as text. */
+const TEXT_INPUTS = new Set(['', 'text', 'search', 'button', 'submit', 'reset']);
+
+/**
+ * Pass every piece of human-readable text in a fragment through `fn`: text
+ * between tags, and the attributes that hold text. `fn` gets the text with
+ * entities decoded and whitespace collapsed; what it returns replaces the
+ * original, and null (or the same text) leaves the markup untouched, byte for
+ * byte. Styles, scripts and comments are never offered.
+ * @param {string} html
+ * @param {(text: string) => string | null | undefined} fn
+ * @returns {string}
+ */
+export function mapText(html, fn) {
+  /** @type {string[]} */
+  const out = [];
+  const text = (/** @type {number} */ from, /** @type {number} */ to) => {
+    const raw = html.slice(from, to);
+    const clean = decodeEntities(raw).replace(/\s+/g, ' ').trim();
+    if (!clean) return raw;
+    const next = fn(clean);
+    if (next == null || next === clean) return raw;
+    return `${/^\s*/.exec(raw)?.[0] ?? ''}${escapeHtml(next)}${/\s*$/.exec(raw)?.[0] ?? ''}`;
+  };
+  const tagOf = (/** @type {RegExpExecArray} */ m) => {
+    if (!m[3]) return m[0];
+    const tag = m[2].toLowerCase();
+    let changed = false;
+    let inputType = '';
+    if (tag === 'input') inputType = (/\stype\s*=\s*["']?([\w-]+)/i.exec(m[3])?.[1] ?? '').toLowerCase();
+    const attrs = m[3].replace(new RegExp(ATTR_RE.source, 'g'), (whole, name, dq, sq, bare) => {
+      const key = String(name).toLowerCase();
+      if (!(TEXT_ATTRS.has(key) || (key === 'value' && tag === 'input' && TEXT_INPUTS.has(inputType)))) return whole;
+      const value = dq ?? sq ?? bare;
+      if (value == null) return whole;
+      const clean = decodeEntities(value).replace(/\s+/g, ' ').trim();
+      if (!clean) return whole;
+      const next = fn(clean);
+      if (next == null || next === clean) return whole;
+      changed = true;
+      return `${name}="${escapeHtml(next)}"`;
+    });
+    return changed ? `<${m[2]}${attrs}${m[4] ? ' /' : ''}>` : m[0];
+  };
+
+  let last = 0;
+  const re = new RegExp(TAG_RE.source, 'g');
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    out.push(text(last, m.index));
+    last = re.lastIndex;
+    if (m[0].startsWith('<!--') || m[1] === '/') {
+      out.push(m[0]);
+      continue;
+    }
+    out.push(tagOf(m));
+    const tag = m[2].toLowerCase();
+    if (tag === 'script' || tag === 'style') {
+      // raw-text elements go through as they are
+      const rest = html.slice(re.lastIndex);
+      const cm = new RegExp(`</${tag}\\s*>`, 'i').exec(rest);
+      const skip = cm ? cm.index + cm[0].length : rest.length;
+      out.push(rest.slice(0, skip));
+      re.lastIndex += skip;
+      last = re.lastIndex;
+    }
+  }
+  out.push(text(last, html.length));
+  return out.join('');
+}
+
+/**
+ * Every distinct piece of human-readable text in a fragment, in document order.
+ * @param {string} html
+ * @returns {string[]}
+ */
+export function textStrings(html) {
+  /** @type {Set<string>} */
+  const seen = new Set();
+  mapText(html, (t) => void seen.add(t));
+  return [...seen];
 }
 
 const ENTITIES = /** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' });

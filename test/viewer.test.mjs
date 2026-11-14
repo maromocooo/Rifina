@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadProject } from '../src/core/project.mjs';
 import { buildState } from '../src/core/state.mjs';
-import { EXAMPLE, ROOT, tmp } from './helpers.mjs';
+import { EXAMPLE, ROOT, tmp, viewerLocales } from './helpers.mjs';
 
 const VIEWER = path.join(ROOT, 'viewer');
 
@@ -84,10 +84,26 @@ test('layout: direction, detached screens, cycles and degenerate input', async (
   assert.deepEqual(tabs.nav, ['t1', 't2']);
 });
 
+/** Every script of the viewer, as [name relative to viewer/js, source]. */
+function viewerScripts() {
+  const root = path.join(VIEWER, 'js');
+  const out = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, e.name);
+      if (e.isDirectory()) walk(file);
+      else if (e.name.endsWith('.js')) out.push([path.relative(root, file).split(path.sep).join('/'), fs.readFileSync(file, 'utf8')]);
+    }
+  };
+  walk(root);
+  return out;
+}
+
 test('the viewer never builds markup from strings', () => {
   // everything it shows comes from files an agent wrote; text must stay text
-  for (const name of fs.readdirSync(path.join(VIEWER, 'js'))) {
-    const src = fs.readFileSync(path.join(VIEWER, 'js', name), 'utf8');
+  const scripts = viewerScripts();
+  assert.ok(scripts.length > 15);
+  for (const [name, src] of scripts) {
     for (const api of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'srcdoc']) {
       assert.ok(!src.includes(api), `${name} uses ${api}`);
     }
@@ -108,33 +124,62 @@ test('the viewer shell loads only its own files', () => {
     if (m[1].startsWith('data:')) continue;
     assert.ok(fs.existsSync(path.join(VIEWER, m[1].replace(/^\/assets\//, ''))), `${m[1]} exists`);
   }
-  // every module the entry point imports is there
-  const js = (name) => fs.readFileSync(path.join(VIEWER, 'js', name), 'utf8');
-  for (const name of fs.readdirSync(path.join(VIEWER, 'js'))) {
-    for (const m of js(name).matchAll(/from\s+'(\.\/[^']+)'/g)) assert.ok(fs.existsSync(path.join(VIEWER, 'js', m[1])), `${name} imports ${m[1]}`);
+  // every module a script imports is there, and nothing is imported from anywhere else
+  for (const [name, src] of viewerScripts()) {
+    for (const m of src.matchAll(/(?:from|import)\s+'([^']+)'/g)) {
+      assert.match(m[1], /^\.\.?\//, `${name} imports only relative modules (${m[1]})`);
+      assert.ok(fs.existsSync(path.join(VIEWER, 'js', path.dirname(name), m[1])), `${name} imports ${m[1]}`);
+    }
   }
 });
 
-test('English and Japanese have the same strings', () => {
-  const src = fs.readFileSync(path.join(VIEWER, 'js/i18n.js'), 'utf8');
-  const block = (lang) => {
-    const start = src.indexOf(`\n  ${lang}: {`);
-    assert.ok(start !== -1, `${lang} block exists`);
-    const end = src.indexOf('\n  },', start);
-    return [...src.slice(start, end).matchAll(/^ {4}([A-Za-z_]\w*):/gm)].map((m) => m[1]);
-  };
-  const en = block('en');
-  const ja = block('ja');
-  assert.ok(en.length > 50);
-  assert.deepEqual([...ja].sort(), [...en].sort());
-  assert.equal(new Set(en).size, en.length, 'no duplicate keys');
+test('every language of the viewer has the same strings as English', async (t) => {
+  const locales = await viewerLocales(t);
+  const en = locales.get('en');
+  const keys = Object.keys(en);
+  assert.ok(keys.length > 120);
+  assert.deepEqual([...locales.keys()].sort(), ['de', 'en', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'pt-BR', 'ru', 'zh-Hans', 'zh-Hant']);
 
-  // every key the viewer asks for exists
-  const used = new Set();
-  for (const name of fs.readdirSync(path.join(VIEWER, 'js'))) {
-    const text = fs.readFileSync(path.join(VIEWER, 'js', name), 'utf8');
-    for (const m of text.matchAll(/(?<![\w.])t\(\s*'([A-Za-z_]\w*)'/g)) used.add(m[1]);
+  for (const [code, table] of locales) {
+    assert.deepEqual(Object.keys(table), keys, `${code}: the same keys, in the same order`);
+    for (const key of keys) {
+      const a = en[key];
+      const b = table[key];
+      assert.equal(typeof b, typeof a, `${code}.${key} is a ${typeof a}`);
+      if (typeof a === 'string') assert.ok(b.trim(), `${code}.${key} is not empty`);
+      else if (typeof a === 'function') {
+        assert.equal(b.length, a.length, `${code}.${key} takes the same arguments`);
+        // counts of every plural class, and a name where the string takes one
+        for (const n of [0, 1, 2, 5, 11, 21, 104]) {
+          const text = b(...(key === 'promptApply' ? ['b'] : [n, 5, 7]).slice(0, a.length));
+          assert.equal(typeof text, 'string', `${code}.${key}(${n})`);
+          assert.ok(text.trim() && !/undefined|NaN|null|\[object/.test(text), `${code}.${key}(${n}) reads "${text}"`);
+        }
+      } else assert.deepEqual(Object.keys(b), Object.keys(a), `${code}.${key} has the same entries`);
+    }
+    // what the user copies for the agent names the command to run, whatever the language
+    assert.match(table.promptTranslate('X', 'ko'), /`redesign translate ko`/, code);
+    assert.match(table.promptApply('b'), /`redesign handoff b`/, code);
+    assert.match(table.promptIterate, /`redesign feedback`/, code);
+    assert.match(table.langMore, /`redesign translate <[^>`]+>`/, code);
   }
-  assert.ok(used.size > 30);
-  for (const key of used) assert.ok(en.includes(key), `t('${key}') has no string`);
+
+  // the registry lists exactly these files
+  const registry = fs.readFileSync(path.join(VIEWER, 'js/i18n.js'), 'utf8');
+  const listed = [...registry.matchAll(/\{ code: '([^']+)', name: '([^']+)', strings: \w+ \}/g)].map((m) => m[1]);
+  assert.deepEqual([...listed].sort(), [...locales.keys()].sort());
+  for (const code of listed) assert.ok(registry.includes(`from './locales/${code}.js'`), `${code} is imported`);
+
+  // every key the viewer asks for exists, and none is carried along unused
+  const used = new Set();
+  const tables = new Set();
+  for (const [name, text] of viewerScripts()) {
+    if (name.startsWith('locales/')) continue;
+    for (const m of text.matchAll(/(?<![\w.])t\(\s*'([A-Za-z_]\w*)'/g)) used.add(m[1]);
+    for (const m of text.matchAll(/(?<![\w.])tv\(\s*'([A-Za-z_]\w*)'/g)) tables.add(m[1]);
+  }
+  assert.ok(used.size > 100);
+  for (const key of used) assert.ok(keys.includes(key), `t('${key}') has no string`);
+  for (const key of tables) assert.equal(typeof en[key], 'object', `tv('${key}', …) has no table`);
+  for (const key of keys) assert.ok(used.has(key) || tables.has(key), `"${key}" is not used by the viewer`);
 });

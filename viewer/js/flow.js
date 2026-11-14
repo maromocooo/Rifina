@@ -21,7 +21,7 @@ function frameOf(device) {
  */
 export class FlowView {
   /**
-   * @param {{onSelect: (screenId: string | null) => void}} hooks
+   * @param {{onSelect: (screenId: string | null) => void, src: (design: any, screen: any) => string}} hooks   `src` is the address of a rendered screen
    */
   constructor(hooks) {
     this.hooks = hooks;
@@ -172,7 +172,7 @@ export class FlowView {
         style: { width: `${this.device.width}px`, height: `${this.device.height}px` },
       });
       iframe.addEventListener('load', () => this.#measure(screen.id, iframe));
-      iframe.src = `/screen/${encodeURIComponent(this.design.id)}/${encodeURIComponent(screen.id)}?v=${screen.rev}`;
+      iframe.src = this.hooks.src(this.design, screen);
       // swap only after the new document is ready, so updates do not flash white
       const old = node.iframe;
       node.iframe = iframe;

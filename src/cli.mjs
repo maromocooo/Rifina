@@ -17,6 +17,8 @@ Workflow
   open                   Start the localhost viewer in the background and print its URL
   feedback               Comments left in the viewer (feedback done <id…|all> --note "…")
   handoff [id]           Implementation brief for a proposal (--out FILE)
+  translate [lang]       Other languages for the viewer: hands you the strings to translate, saves
+                         what you filled in (--status, --batch N, --prune, --remove)
 
 Taste
   taste                  Your taste dictionary as agents read it: looks to avoid, looks you like
@@ -27,8 +29,8 @@ Taste
   taste edit <id> [--title … --note … --weight N --avoid|--like --image FILE]
   taste list | show <id> | remove <id> | path | stop
   taste review <id>      Judge a proposal against the blacklist
-  shot <design>          Write a PNG of every screen for review by eye (--screen ID, --scale 2;
-                         needs Chrome, Edge, Brave or Chromium)
+  shot <design>          Write a PNG of every screen for review by eye (--screen ID, --scale 2,
+                         --lang CODE; needs Chrome, Edge, Brave or Chromium)
 
 Setup
   install <claude|codex> Install the agent skill (--project for this repository only)
@@ -42,7 +44,7 @@ Viewer
 
 Options
   --root DIR             Project directory (default: current directory)
-  --json                 Machine-readable output (scan, status, check, feedback, taste)
+  --json                 Machine-readable output (scan, status, check, feedback, taste, translate)
   --project              install, taste: this repository instead of your home directory
   --port N               Viewer port (default 4747, next free port if taken)
   --no-browser           Do not open a browser window
@@ -56,7 +58,7 @@ Files are written to ${DIR_NAME}/ in your project. Docs: ${pkg().homepage ?? ''}
  */
 export async function main(argv) {
   const { flags, positionals, lists } = parseArgs(argv, {
-    booleans: ['json', 'help', 'version', 'quiet', 'force', 'project', 'personal', 'no-browser', 'no-write', 'all', 'daemon', 'studio', 'avoid', 'like', 'blacklist', 'whitelist', 'empty'],
+    booleans: ['json', 'help', 'version', 'quiet', 'force', 'project', 'personal', 'no-browser', 'no-write', 'all', 'daemon', 'studio', 'avoid', 'like', 'blacklist', 'whitelist', 'empty', 'status', 'remove', 'prune'],
     aliases: { h: 'help', v: 'version', q: 'quiet', f: 'force' },
     multi: ['image', 'tag', 'platform', 'screen', 'remove-image'],
   });
@@ -93,6 +95,8 @@ export async function main(argv) {
       return print(cmd.cmdFeedback(root, { action: 'list', all: flags.all === true, json }));
     case 'handoff':
       return print(cmd.cmdHandoff(root, rest[0], { out: typeof flags.out === 'string' ? flags.out : undefined }));
+    case 'translate':
+      return print(cmd.cmdTranslate(root, rest[0], { status: flags.status === true, remove: flags.remove === true, prune: flags.prune === true, batch: flags.batch != null ? Number(flags.batch) : undefined, json }));
     case 'taste': {
       const avoid = flags.avoid === true || flags.blacklist === true;
       const like = flags.like === true || flags.whitelist === true;
@@ -124,7 +128,7 @@ export async function main(argv) {
       );
     }
     case 'shot':
-      return print(await cmd.cmdShot(root, rest[0], { screens: lists.screen, scale: flags.scale != null ? Number(flags.scale) : undefined }));
+      return print(await cmd.cmdShot(root, rest[0], { screens: lists.screen, scale: flags.scale != null ? Number(flags.scale) : undefined, lang: text('lang') }));
     case 'install':
       return print(cmd.cmdInstall(root, rest[0], { project: flags.project === true, force: flags.force === true }));
     case 'uninstall':

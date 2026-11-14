@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readText } from '../util.mjs';
-import { bodyOf, sanitizeFragment, escapeHtml } from './html.mjs';
+import { bodyOf, sanitizeFragment, escapeHtml, mapText } from './html.mjs';
 import { themeCss } from './theme.mjs';
 
 /** @typedef {import('./project.mjs').Project} Project */
@@ -56,6 +56,7 @@ export function navOwner(design, screenId) {
 /**
  * Full HTML document for one screen: device chrome + global navigation +
  * the agent-written fragment, styled by the kit and the design's theme.
+ * Pass a project from `localize` to get the screen in another language.
  * @param {Project} project
  * @param {Design} design
  * @param {Screen} screen
@@ -71,6 +72,9 @@ export function composeScreen(project, design, screen, opts = {}) {
   const fragment = screen.file ? readText(path.join(project.root, screen.file), 512 * 1024) : null;
   if (fragment != null && fragment.trim() !== '') {
     inner = sanitizeFragment(bodyOf(fragment));
+    // a translated view of the project: the words change, the markup does not
+    const i18n = project.i18n;
+    if (i18n) inner = mapText(inner, (text) => i18n.tr(text, `${design.id}/${screen.id}`));
     if (!/class\s*=\s*["'][^"']*\brd-body\b/.test(inner)) inner = `<main class="rd-body">${inner}</main>`;
   } else if (screen.image) {
     inner = `<img class="rd-shot" alt="" src="${escapeHtml(`${fileBase}/${screen.image}`)}">`;
@@ -122,7 +126,7 @@ export function composeScreen(project, design, screen, opts = {}) {
     }
   }
   const kit = opts.inlineCss != null ? `<style>${opts.inlineCss}</style>` : `<link rel="stylesheet" href="${kitBase}/kit.css"><link rel="stylesheet" href="${kitBase}/icons.css">`;
-  const lang = project.app.language || 'en';
+  const lang = project.i18n?.lang ?? (project.app.language || 'en');
 
   return `<!doctype html>
 <html lang="${escapeHtml(lang)}">

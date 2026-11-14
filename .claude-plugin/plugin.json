@@ -1,6 +1,6 @@
 {
   "name": "redesign",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Feature-first app redesign. Inventories every feature and screen of the app in your repository, then writes several redesign proposals and shows each as a screen-flow diagram in a localhost viewer. Keeps a taste dictionary of looks to avoid and looks you like, and scores every proposal against it.",
   "author": {
     "name": "maromocooo",

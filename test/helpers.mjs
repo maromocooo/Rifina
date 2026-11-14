@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const BIN = path.join(ROOT, 'bin', 'redesign');
@@ -20,6 +20,24 @@ export function tmp(t) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'redesign-test-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
+}
+
+/**
+ * The viewer's own words, by language code. The tables are browser modules,
+ * so each is loaded from a copy that Node reads as a module.
+ * @returns {Promise<Map<string, Record<string, any>>>}
+ */
+export async function viewerLocales(t) {
+  const from = path.join(ROOT, 'viewer', 'js', 'locales');
+  const dir = path.join(tmp(t), 'locales');
+  fs.mkdirSync(dir);
+  const out = new Map();
+  for (const name of fs.readdirSync(from).sort()) {
+    const file = path.join(dir, name.replace(/\.js$/, '.mjs'));
+    fs.copyFileSync(path.join(from, name), file);
+    out.set(name.replace(/\.js$/, ''), (await import(pathToFileURL(file).href)).default);
+  }
+  return out;
 }
 
 /** An empty personal taste dictionary for one test; the previous setting comes back afterwards. */

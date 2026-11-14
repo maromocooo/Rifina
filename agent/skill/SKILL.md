@@ -1,6 +1,6 @@
 ---
 name: redesign
-description: Redesign the app in this repository, feature-first. Scans the code, inventories every feature and screen, writes several structurally different redesign proposals as mockups, and opens a localhost viewer with a screen-flow diagram per proposal. Use when the user asks to redesign, rethink or restructure the UI, navigation or screen flow of an existing web, iOS or Android app (for example "redesign this app", "show me alternative layouts", "リデザインして", "画面遷移図で案を出して"), or to continue, revise or build an earlier redesign. Also use it when the user wants to record a look their designs should avoid or a look they like, in their taste dictionary (for example "put this on my blacklist", "これ AI っぽいのでブラックリストに入れて").
+description: Redesign the app in this repository, feature-first. Scans the code, inventories every feature and screen, writes several structurally different redesign proposals as mockups, and opens a localhost viewer with a screen-flow diagram per proposal. Use when the user asks to redesign, rethink or restructure the UI, navigation or screen flow of an existing web, iOS or Android app (for example "redesign this app", "show me alternative layouts", "リデザインして", "画面遷移図で案を出して"), or to continue, revise or build an earlier redesign. Also use it when the user wants to record a look their designs should avoid or a look they like, in their taste dictionary (for example "put this on my blacklist", "これ AI っぽいのでブラックリストに入れて"), or wants the redesign shown in another language (for example "show this in English too", "英語でも見たい").
 ---
 
 # redesign
@@ -32,6 +32,7 @@ If `redesign open` cannot start the viewer because the environment does not allo
 | to see the app as it is today first | stop after the inventory, run `redesign open`, let them review the "Current" map |
 | changes to proposals, or they left comments in the viewer | `redesign feedback`, then `redesign guide iterate` |
 | one more proposal | `redesign guide proposal` (ids continue with the next free letter) |
+| the redesign in another language, or they asked for one in the viewer | `redesign guide translate`, then `redesign translate <lang>` until it reports that everything is translated |
 | to build a proposal in the real code | only on an explicit request: `redesign guide apply`, then `redesign handoff <id>` |
 | to record a look they never want to see, or one they like, often with a screenshot | `redesign guide taste`, then `redesign taste add` as it describes |
 | to see, change or prune what they recorded | `redesign taste list`, `redesign taste show <id>`, `redesign taste edit <id>`, `redesign taste remove <id>`; `redesign taste open` shows it in their browser |
@@ -45,5 +46,5 @@ Whatever the user wrote when invoking this skill is their request. Record it in 
 - Proposals differ in structure (what lives on which screen, how many taps things take, what the navigation is), not only in color.
 - The user may keep a taste dictionary: looks to avoid (their blacklist) and looks they like. When `redesign status` shows a `taste` line, read it with `redesign taste` before designing, and review every proposal against the blacklist as `redesign guide taste` describes. A proposal that comes too close is reworked. Never edit the dictionary or a verdict to get past `redesign check`.
 - Until the user explicitly asks you to build a proposal, change nothing outside `.redesign/`. The one exception is their taste dictionary in the home directory, and only when they ask you to record something.
-- Write mockup copy in the app's own UI language. Talk to the user in theirs.
+- Write everything under `.redesign/` in the app's own UI language. Talk to the user in theirs. Another language for the viewer is a translation (`redesign translate`), never a second set of files.
 - Be honest about trade-offs, and say which proposal you would pick and why.

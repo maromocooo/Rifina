@@ -17,13 +17,15 @@ You inventory every feature and screen of the app as it is, then write several s
 
 How to work:
 1. Call redesign_status. It reports the current phase and the next step.
-2. Call redesign_guide with the topic it names (start, inventory, proposal, iterate, apply, format, taste) and follow that guide. Guides mention shell commands such as \`${TOOL} check\`; each one is available here as the tool ${TOOL}_<command> with the same behavior.
+2. Call redesign_guide with the topic it names (start, inventory, proposal, iterate, apply, format, taste, translate) and follow that guide. Guides mention shell commands such as \`${TOOL} check\`; each one is available here as the tool ${TOOL}_<command> with the same behavior.
 3. Write the files under .redesign/ with your own file tools, then call redesign_check and fix every error it reports.
 4. When status says the proposals are ready, call redesign_open and give the user the URL.
 
 Never change the app's source code unless the user explicitly asks you to apply a proposal. No feature may silently disappear: every feature is placed in every proposal or listed as dropped with a reason.
 
-The user may keep a taste dictionary: looks their designs should avoid (a blacklist) and looks they like. When status shows a "taste" line, read it with redesign_taste before designing, and review each proposal against the blacklist as the taste guide describes. A proposal that comes too close is reworked; never edit the dictionary or a verdict to pass the check.`;
+The user may keep a taste dictionary: looks their designs should avoid (a blacklist) and looks they like. When status shows a "taste" line, read it with redesign_taste before designing, and review each proposal against the blacklist as the taste guide describes. A proposal that comes too close is reworked; never edit the dictionary or a verdict to pass the check.
+
+The content is written once, in the app's own language. When the user wants to read it in another language (status lists it as a next step, or they ask), translate it with redesign_translate as the translate guide describes. Never rewrite the inventory, the proposals or the mockups in the other language.`;
 
 const rootProp = { root: { type: 'string', description: 'Absolute path of the app\'s repository. Defaults to the directory the server was started in.' } };
 
@@ -40,7 +42,7 @@ const TOOLS = [
   {
     name: 'redesign_guide',
     title: 'Redesign guide',
-    description: 'Step-by-step instructions for one phase, plus live facts about this project. Topics: start (overview and rules), inventory, proposal, iterate, apply, format (file formats and HTML annotations), taste (the user\'s taste dictionary and how proposals are reviewed against it).',
+    description: 'Step-by-step instructions for one phase, plus live facts about this project. Topics: start (overview and rules), inventory, proposal, iterate, apply, format (file formats and HTML annotations), taste (the user\'s taste dictionary and how proposals are reviewed against it), translate (showing the content in another language).',
     inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: Object.keys(cmd.GUIDE_TOPICS), description: 'Which guide to print. Default: start.' }, ...rootProp } },
     readOnly: true,
     run: (root, a) => cmd.cmdGuide(root, a.topic),
@@ -166,6 +168,25 @@ const TOOLS = [
     },
   },
   {
+    name: 'redesign_translate',
+    title: 'Translate the content',
+    description:
+      'Other languages for the viewer. The content is written once, in the app\'s own language; this hands you the strings that have no translation yet and saves the ones you filled in. Call it with a language code: it writes the next batch to .redesign/i18n/<lang>.todo.json. Fill in every empty value in that file, call it again with the same language, and repeat until it reports that everything is translated. Without a language it lists the project\'s languages and how complete each is. Details: redesign_guide with topic "translate".',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        lang: { type: 'string', description: 'Language code such as "en", "ja", "ko", "zh-Hans", "pt-BR". Omit to list the languages.' },
+        status: { type: 'boolean', description: 'Report progress only; write nothing.' },
+        batch: { type: 'integer', minimum: 1, maximum: 1000, description: 'Strings per batch (default 150).' },
+        prune: { type: 'boolean', description: 'Drop translations of strings the project no longer contains.' },
+        remove: { type: 'boolean', description: 'Delete this language.' },
+        ...rootProp,
+      },
+    },
+    readOnly: false,
+    run: (root, a) => cmd.cmdTranslate(root, typeof a.lang === 'string' ? a.lang : undefined, { status: a.status === true, batch: Number.isInteger(a.batch) ? a.batch : undefined, prune: a.prune === true, remove: a.remove === true }),
+  },
+  {
     name: 'redesign_shot',
     title: 'Picture the mockups',
     description: 'Renders every screen of one design to a PNG file under .redesign/.shots/ and returns the paths, so you can look at a proposal the way the user will (for the taste review, or to check your own work). Needs Chrome, Edge, Brave or Chromium on the machine.',
@@ -175,12 +196,13 @@ const TOOLS = [
         design: { type: 'string', description: 'A proposal id such as "a", or "current".' },
         screens: { type: 'array', items: { type: 'string' }, description: 'Only these screen ids (default: all).' },
         scale: { type: 'integer', minimum: 1, maximum: 3, description: 'Pixel density (default 1).' },
+        lang: { type: 'string', description: 'Picture the screens in this translation, e.g. "en" (default: as written).' },
         ...rootProp,
       },
       required: ['design'],
     },
     readOnly: false,
-    run: (root, a) => cmd.cmdShot(root, typeof a.design === 'string' ? a.design : undefined, { screens: Array.isArray(a.screens) ? a.screens.filter((/** @type {unknown} */ x) => typeof x === 'string') : undefined, scale: typeof a.scale === 'number' ? a.scale : undefined }),
+    run: (root, a) => cmd.cmdShot(root, typeof a.design === 'string' ? a.design : undefined, { screens: Array.isArray(a.screens) ? a.screens.filter((/** @type {unknown} */ x) => typeof x === 'string') : undefined, scale: typeof a.scale === 'number' ? a.scale : undefined, lang: typeof a.lang === 'string' ? a.lang : undefined }),
   },
 ];
 

@@ -61,7 +61,7 @@ test('initialize negotiates the protocol version and returns instructions', asyn
 test('tools/list describes every tool with a JSON schema', async () => {
   const res = await handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { root: '/' });
   const names = res.result.tools.map((x) => x.name);
-  assert.deepEqual(names, ['redesign_status', 'redesign_guide', 'redesign_scan', 'redesign_check', 'redesign_kit', 'redesign_scaffold', 'redesign_open', 'redesign_feedback', 'redesign_handoff', 'redesign_taste', 'redesign_shot']);
+  assert.deepEqual(names, ['redesign_status', 'redesign_guide', 'redesign_scan', 'redesign_check', 'redesign_kit', 'redesign_scaffold', 'redesign_open', 'redesign_feedback', 'redesign_handoff', 'redesign_taste', 'redesign_translate', 'redesign_shot']);
   for (const tool of res.result.tools) {
     assert.equal(tool.inputSchema.type, 'object', tool.name);
     assert.ok(tool.description.length > 40, tool.name);
@@ -187,7 +187,7 @@ test('stdio transport: one JSON message per line, in order, nothing else on stdo
   s.send('');
   s.send([{ jsonrpc: '2.0', id: 4, method: 'ping' }, { jsonrpc: '2.0', id: 5, method: 'tools/list' }]);
   assert.equal((await s.read()).id, 4);
-  assert.equal((await s.read()).result.tools.length, 11);
+  assert.equal((await s.read()).result.tools.length, 12);
 
   assert.equal(await s.close(), 0, 'exits cleanly when stdin closes');
 });
@@ -211,7 +211,7 @@ test('works with the official MCP client', async (t) => {
   assert.equal(client.getServerVersion().name, 'redesign');
   assert.match(client.getInstructions(), /Never change the app's source code/);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 11);
+  assert.equal(tools.length, 12);
   const status = await client.callTool({ name: 'redesign_status', arguments: {} });
   assert.match(status.content[0].text, /proposals {2}3 of 3/);
   await assert.rejects(client.callTool({ name: 'nope', arguments: {} }), /Unknown tool/);

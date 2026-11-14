@@ -1,6 +1,7 @@
 // @ts-check
 import path from 'node:path';
 import { c, DIR_NAME, TOOL, plural } from '../util.mjs';
+import { languageName, progress } from './i18n.mjs';
 
 /** @typedef {import('./project.mjs').Project} Project */
 /** @typedef {import('./project.mjs').Design} Design */
@@ -13,6 +14,7 @@ import { c, DIR_NAME, TOOL, plural } from '../util.mjs';
  * @property {{errors: number, warnings: number}} counts
  * @property {{done: number, target: number, broken: string[]}} proposals
  * @property {number} openFeedback
+ * @property {{lang: string, done: number, total: number, missing: number}[]} translations   languages with strings left to translate
  */
 
 const isInventoryScope = (/** @type {string} */ s) => s === 'inventory' || s === 'current' || s === 'project';
@@ -35,6 +37,21 @@ export function nextProposalId(/** @type {Project} */ project) {
  * @returns {Status}
  */
 export function computeStatus(project) {
+  const st = mainStatus(project);
+  if (!project.hasInventory) return st;
+  st.translations = project.translations.catalogs.map((cat) => ({ lang: cat.lang, ...progress(project, cat) })).filter((x) => x.missing > 0);
+  if (st.translations.length) {
+    const list = st.translations.map((x) => `${languageName(x.lang)} — \`${TOOL} translate ${x.lang}\` (${x.missing} of ${plural(x.total, 'string')} to go)`).join('; ');
+    // translating text that is about to change is wasted work: it waits for the design, and for open comments
+    if (st.phase === 'review' || st.phase === 'selected') st.next.unshift(`The user wants the content in another language: ${list}. \`${TOOL} guide translate\` says how.`);
+    else if (st.phase === 'feedback') st.next.push(`Afterwards, bring the translations up to date: ${list}.`);
+    else st.next.push(`Once the proposals are complete, translate the content: ${list}.`);
+  }
+  return st;
+}
+
+/** @param {Project} project @returns {Status} */
+function mainStatus(project) {
   const errors = project.diagnostics.filter((d) => d.level === 'error').length;
   const warnings = project.diagnostics.filter((d) => d.level === 'warning').length;
   const target = project.brief.proposalCount;
@@ -42,7 +59,7 @@ export function computeStatus(project) {
   const done = project.proposals.length - broken.length;
   const open = project.feedback.items.filter((/** @type {any} */ i) => i && i.status !== 'done').length;
   /** @type {Status} */
-  const st = { phase: 'start', next: [], counts: { errors, warnings }, proposals: { done, target, broken }, openFeedback: open };
+  const st = { phase: 'start', next: [], counts: { errors, warnings }, proposals: { done, target, broken }, openFeedback: open, translations: [] };
 
   if (!project.hasInventory) {
     const invBroken = project.diagnostics.some((d) => d.scope === 'inventory' && d.level === 'error');
@@ -135,6 +152,14 @@ export function formatStatus(project) {
   }
   if (st.openFeedback || project.feedback.selected) {
     out.push(`  feedback   ${st.openFeedback ? `${plural(st.openFeedback, 'open comment')}` : 'no open comments'}${project.feedback.selected ? ` · selected: ${project.feedback.selected}` : ''}`);
+  }
+  const langs = project.translations;
+  if (project.hasInventory && langs.catalogs.length) {
+    const parts = langs.catalogs.map((cat) => {
+      const p = progress(project, cat);
+      return `${cat.lang} ${p.missing ? `${p.done}/${p.total}` : mark(true)}${cat.requested && p.done === 0 ? ' (asked for in the viewer)' : ''}`;
+    });
+    out.push(`  languages  ${langs.source ? `${langs.source} (as written) · ` : ''}${parts.join(' · ')}`);
   }
   out.push('', c.bold('NEXT'));
   st.next.forEach((n, i) => out.push(`  ${i + 1}. ${n}`));

@@ -1,0 +1,133 @@
+{
+  "extName": {
+    "message": "redesign 偏好詞典"
+  },
+  "extDescription": {
+    "message": "把目前頁面的外觀儲存到 redesign 的偏好詞典：想避開的外觀，或是喜歡的外觀。"
+  },
+  "actionTitle": {
+    "message": "把這個外觀儲存到 redesign"
+  },
+  "listAvoid": {
+    "message": "要避開"
+  },
+  "listLike": {
+    "message": "喜歡"
+  },
+  "pickRegion": {
+    "message": "選取區域"
+  },
+  "regionHint": {
+    "message": "拖曳以選取區域。按 Esc 取消。"
+  },
+  "fieldTitle": {
+    "message": "標題"
+  },
+  "fieldNote": {
+    "message": "說明"
+  },
+  "noteHint": {
+    "message": "具體是哪一點？可以先留空，之後讓你的 AI 代理來寫。"
+  },
+  "fieldPlatforms": {
+    "message": "適用於"
+  },
+  "fieldWeight": {
+    "message": "權重"
+  },
+  "fieldTags": {
+    "message": "標籤"
+  },
+  "save": {
+    "message": "儲存"
+  },
+  "saving": {
+    "message": "儲存中…"
+  },
+  "saved": {
+    "message": "已儲存到詞典。"
+  },
+  "queuedOffline": {
+    "message": "redesign 沒有在執行，所以先留在擴充功能裡。執行 `redesign taste open` 之後就會送出。"
+  },
+  "queuedUnpaired": {
+    "message": "這個擴充功能還沒有連接，所以先留在這裡。請開啟選項頁並貼上代碼。"
+  },
+  "needTitle": {
+    "message": "請填寫標題。"
+  },
+  "captureFailed": {
+    "message": "無法擷取這個頁面。"
+  },
+  "statusReady": {
+    "message": "已連接"
+  },
+  "statusOffline": {
+    "message": "redesign 沒有在執行"
+  },
+  "statusUnpaired": {
+    "message": "尚未連接"
+  },
+  "waiting": {
+    "message": "$COUNT$ 筆等待送出",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendNow": {
+    "message": "立即送出"
+  },
+  "discard": {
+    "message": "捨棄"
+  },
+  "openDictionary": {
+    "message": "開啟詞典"
+  },
+  "options": {
+    "message": "選項"
+  },
+  "optionsTitle": {
+    "message": "redesign 偏好詞典：連接"
+  },
+  "optionsIntro": {
+    "message": "執行 `redesign taste open`，在開啟的頁面上選擇「連接 Chrome 擴充功能」，然後貼上那裡顯示的代碼。所有資料都留在這台電腦上。"
+  },
+  "fieldCode": {
+    "message": "代碼"
+  },
+  "fieldPort": {
+    "message": "連接埠"
+  },
+  "check": {
+    "message": "儲存並檢查"
+  },
+  "helpOffline": {
+    "message": "這個連接埠沒有回應。請用 `redesign taste open` 啟動，並確認它顯示的連接埠。"
+  },
+  "helpUnpaired": {
+    "message": "redesign 有回應，但沒有接受這段代碼。請從「連接 Chrome 擴充功能」重新複製。"
+  },
+  "platform_any": {
+    "message": "全部"
+  },
+  "platform_ios": {
+    "message": "iOS"
+  },
+  "platform_android": {
+    "message": "Android"
+  },
+  "platform_mobile": {
+    "message": "行動裝置"
+  },
+  "platform_web": {
+    "message": "Web"
+  },
+  "platform_desktop": {
+    "message": "桌面"
+  },
+  "platform_image": {
+    "message": "圖片"
+  }
+}

@@ -18,7 +18,7 @@
 
 ## まず結果を見る
 
-エージェントは不要です。同梱のサンプル（架空の SwiftUI 読書記録アプリと 3 つの案）でビューアが開きます。
+エージェントは不要です。同梱のサンプル（架空の SwiftUI 読書記録アプリと 3 つの案）でビューアが開きます。サンプルは日本語で書かれていて、英語訳がついています。右上の言語メニューで切り替えられます。
 
 ```sh
 git clone https://github.com/maromocooo/redesign
@@ -37,7 +37,7 @@ claude plugin marketplace add maromocooo/redesign
 claude plugin install redesign@maromocooo
 ```
 
-CLI はプラグインに同梱されています。スキルは `/redesign:start`、`/redesign:iterate`、`/redesign:apply`、`/redesign:taste` です。
+CLI はプラグインに同梱されています。スキルは `/redesign:start`、`/redesign:iterate`、`/redesign:apply`、`/redesign:taste`、`/redesign:translate` です。
 
 ### Claude Code / Codex（CLI とスキル）
 
@@ -73,7 +73,7 @@ codex mcp add redesign -- redesign mcp
 3. **案づくり。** 既定では 3 案（手堅い案・構造から変える案・大胆な案）。ナビゲーションも画面構成も見た目も案ごとに違います。
 4. **レビュー。** `redesign open` でビューアが開き、エージェントが各案を要約します。
 
-ビューアでは、案をプロトタイプのようにクリックしてたどる、機能がどこへ行ったかを見る、現状と各案を 1 つの表で比べる、画面にコメントを残す、案を選ぶ、ができます。そのあとは次のとおりです。
+ビューアでは、案をプロトタイプのようにクリックしてたどる、機能がどこへ行ったかを見る、現状と各案を 1 つの表で比べる、画面にコメントを残す、案を選ぶ、ができます。比較表のセルをクリックすると、その画面・機能・課題が右側のパネルに開くので、表はそのまま見比べられます。そのあとは次のとおりです。
 
 ```
 /redesign iterate        # コメントを読んで案を直す
@@ -82,9 +82,33 @@ codex mcp add redesign -- redesign mcp
 
 プラグインの場合は `/redesign:iterate` と `/redesign:apply b` です。`apply` を頼むまで、`.redesign/` の外は変更されません。例外は個人用の好みの辞書だけで、これも追加を頼んだときにしか変わりません。
 
-![比較表。画面数、コア機能までの平均タップ数、解決する課題、各機能の置き場所を、現状と 3 案で比べる](docs/compare.png)
+![比較表。画面数、コア機能までの平均タップ数、解決する課題、各機能の置き場所を、現状と 3 案で比べる。クリックしたセルの画面が右側のパネルに開き、その機能の場所に印がついている](docs/compare.ja.png)
 
-![選んだ画面を、遷移図の横でクリックできるプロトタイプとして開いたところ](docs/detail.png)
+![選んだ画面を、遷移図の横でクリックできるプロトタイプとして開いたところ](docs/detail.ja.png)
+
+## 言語
+
+エージェントは、すべてをアプリの UI の言語で書きます。それが原文で、保存されるのは 1 つだけです。
+
+ビューアの右上には、いま表示している言語が出ています。クリックすると、ほかの言語の一覧が開きます。言語を選ぶと、ビューア自身のラベルと内容がまとめて切り替わります。内容とは、名前、説明、課題、案、モックアップの中の文字のことです。
+
+![言語メニューを開いたところ。日本語が選ばれていて「原文」、English は「翻訳済み」と表示され、その下にほかの 10 言語が並ぶ](docs/languages.ja.png)
+
+選んだ言語の内容がまだないときは、ビューアがそう表示し、翻訳を頼むボタンを出します。翻訳するのはエージェントで、ビューアからエージェントを起動することはできません。そこでビューアは依頼を記録します。エージェントには `redesign status` が次にやることとして伝え、ビューアのボタンからは、そのまま貼り付けられる依頼文をコピーできます。直接こう頼んでも同じです。
+
+```
+/redesign 英語でも見たい
+```
+
+プラグインの場合は `/redesign:translate en` です。
+
+![日本語で書かれたプロジェクトで English を選んだところ。ヘッダーの下の帯に、英語版がまだないことと、翻訳を頼むボタンが出ている](docs/translate.png)
+
+エージェントは `redesign translate en` を実行します。このコマンドは文字列を何回かに分けて渡し、訳を受け取ることを、残りがなくなるまで繰り返します。ビューアには、訳が届いたところから反映されます。翻訳は `.redesign/i18n/<言語>.json` という 1 つのファイルで、原文の文字列ごとに訳を持ちます。同じ言い回しを訳すのは 1 回だけで、モックアップを言語ごとに複製することもありません。内容を変えたあとは、同じコマンドが増えた分だけを訳すよう求めます。
+
+- **ビューア自身のラベルは 12 言語。** 英語、日本語、中国語（簡体字・繁体字）、韓国語、スペイン語、フランス語、ドイツ語、イタリア語、ポルトガル語（ブラジル）、ロシア語、インドネシア語です。Chrome 拡張も同じ 12 言語で、Chrome の表示言語に従います。
+- **内容はどの言語にも訳せます。** 12 言語以外を選んだ場合、まわりのラベルは英語のままです。
+- **自分で書いたものはそのまま表示します。** 辞書の項目とコメントは翻訳されません。
 
 ## 好みの辞書
 
@@ -129,6 +153,7 @@ redesign taste list
   proposals/<id>/screens/*.html  その案のモックアップ
   proposals/<id>/taste-review.json   ブラックリストに対するエージェントの判定
   taste/                         好みの辞書のうち、このプロジェクト用の部分
+  i18n/<言語>.json               ほかの言語の内容。原文の文字列 → 訳
   feedback.json                  コメントと、選んだ案
 ```
 
@@ -155,13 +180,14 @@ redesign taste list
 | --- | --- |
 | `redesign status` | いまの段階と、次にやること |
 | `redesign scan` | コードから読み取った画面の候補・遷移・ヒント |
-| `redesign guide [topic]` | エージェント向けの手順書: `start`、`inventory`、`proposal`、`iterate`、`apply`、`format`、`taste` |
+| `redesign guide [topic]` | エージェント向けの手順書: `start`、`inventory`、`proposal`、`iterate`、`apply`、`format`、`taste`、`translate` |
 | `redesign kit` | モックアップ用キットのクラスとアイコン名 |
 | `redesign scaffold [id]` | 既存のデザインを写して案の下書きをつくる（`--from current` または案の id） |
 | `redesign check [inventory\|<id>]` | 検証。エラーがあれば終了コード 1 |
 | `redesign open` / `redesign stop` | バックグラウンドのビューアを起動・停止 |
 | `redesign feedback` | ビューアに残したコメント。`redesign feedback done <id> --note "…"` で対応済みにする |
 | `redesign handoff [id]` | 案の実装指示書（`--out FILE`） |
+| `redesign translate [lang]` | 内容をほかの言語にする。訳す文字列を渡し、埋められた訳を保存する（`--status`、`--batch N`、`--prune`、`--remove`）。言語を省くと、どの言語がどこまで訳されているかを出す |
 | `redesign taste` | エージェントが読む形の好みの辞書（`--all`、`--platform web`） |
 | `redesign taste init` | 最初のブラックリストつきで辞書をつくる（`--empty`、`--lang ja`、`--project`） |
 | `redesign taste add` | 見た目を登録する: `--avoid` か `--like`、タイトル、`--note`、`--platform`、`--tag`、`--weight`、`--image`、`--source`、`--id`、`--detect`、`--project` |
@@ -169,12 +195,12 @@ redesign taste list
 | `redesign taste edit <id>` | 項目を変更する: `--title`、`--note`、`--weight`、`--platform`、`--tag`、`--image`、`--remove-image`、リストを移すなら `--avoid` か `--like` |
 | `redesign taste list` / `show <id>` / `remove <id>` | 辞書を確認・整理する |
 | `redesign taste review <id>` | 案をブラックリストと照らし合わせる判定を始める |
-| `redesign shot <design>` | 各画面を PNG に書き出し、見た目で確認できるようにする（`--screen ID`、`--scale 2`）。Chrome、Edge、Brave、Chromium のいずれかが必要 |
+| `redesign shot <design>` | 各画面を PNG に書き出し、見た目で確認できるようにする（`--screen ID`、`--scale 2`、翻訳した状態なら `--lang en`）。Chrome、Edge、Brave、Chromium のいずれかが必要 |
 | `redesign install <claude\|codex>` | エージェント用スキルを入れる（`--project` でこのリポジトリだけ） |
 | `redesign mcp` | stdio の MCP サーバーとして動かす |
 | `redesign demo` | 同梱サンプルでビューアを開く |
 
-`--root DIR` で対象のプロジェクトを指定できます。`scan`、`status`、`check`、`feedback`、`taste` は `--json` で機械可読の出力になります。
+`--root DIR` で対象のプロジェクトを指定できます。`scan`、`status`、`check`、`feedback`、`taste`、`translate` は `--json` で機械可読の出力になります。
 
 ## スキャンが読み取れるもの
 
@@ -205,7 +231,7 @@ redesign taste list
 
 ## 現状と制限
 
-バージョン 0.3 です。
+バージョン 0.4 です。
 
 - スキャンは、上の各スタックの小さなフィクスチャでテストしています。大きな実プロジェクトでは試していません。抜けはあるはずなので、`redesign scan` の出力は出発点として扱ってください。
 - ワークフローは同梱の SwiftUI サンプルで作り込みました。Claude Code のプラグインは `claude plugin validate` を通り、`--plugin-dir` で読み込めることを確認しています。Codex 用のスキルと MCP の設定は Codex のドキュメントに沿っていますが、Codex ではまだ動かしていません。
@@ -213,6 +239,10 @@ redesign taste list
 - 出来はエージェントとモデルに左右されます。チェックが保証するのは抜け漏れのなさと整合性です。センスについては、辞書に書いたことしか確かめられません。
 - 好みの辞書は 0.2 で入った新しい機能で、エージェントに最初から最後まで通して使わせる確認は、まだしていません。自動の検出は、モックアップの HTML と CSS に対するパターンの照合で、描画された画像を見ているわけではありません。それ以外はエージェントの判定に頼ります。
 - 辞書の管理画面と Chrome 拡張は 0.3 で入りました。どちらも Linux の Chrome でスクリプトから動かして確認しています。拡張機能のツールバーのボタンを実際に押す操作（ページを撮影できるようになる条件）はスクリプトでは再現できず、手では試していません。スマホのショートカットから取り込む仕組みは、まだありません。
+- 内容の翻訳は 0.4 で入りました。同梱サンプルで最後まで通して確認しており、その英語訳はリポジトリに入っています。ビューアで頼んだ依頼を Claude Code や Codex のセッションが受け取って訳す、という流れは、まだ実際のセッションでは試していません。
+- 翻訳は文字列単位です。途中にリンクなどのタグが入っている文は、分かれた部分ごとに訳されるので、言語によっては不自然になります。右から左へ書く言語のレイアウトには対応していません。
+- 0.4 で加えた 10 言語のラベル（ビューアと拡張機能）は AI モデルが書いたもので、その言語を母語とする人の確認は受けていません。修正は歓迎します。言語ごとに `viewer/js/locales/` と `extension/_locales/` に 1 ファイルずつあります。
+- 最初のブラックリストは英語と日本語だけです。ツールがエージェントに伝える文章（`redesign status`、`redesign check`、手順書）は英語です。
 - `redesign shot` は Linux の Chrome でテストしています。macOS と Windows では Chrome、Edge、Brave、Chromium を標準の場所から探しますが、実際に動かしてはいません。
 - Linux の Node.js 20 と 22 でテストしています。macOS でも同じように動くはずですが、Windows は未確認です。
 - `examples/tsundoku-ios` は、スキャンとデモのために切り詰めたサンプルです。ビルドできる Xcode プロジェクトではありません。
@@ -221,7 +251,7 @@ redesign taste list
 
 ```sh
 npm install        # 開発用ツールだけ。実行時の依存パッケージはありません
-npm test           # node:test、約 130 件（REDESIGN_TEST_SHOT=1 で、ブラウザが必要な 1 件も実行）
+npm test           # node:test、約 150 件（REDESIGN_TEST_SHOT=1 で、ブラウザが必要な 1 件も実行）
 npm run typecheck  # src/ に tsc --checkJs
 npm run build:icons
 ```
@@ -232,7 +262,7 @@ npm run build:icons
 | `src/core/` | プロジェクトのモデル、検証、指標、モックアップの組み立て |
 | `src/server/` | localhost のビューア用サーバー |
 | `src/mcp/` | MCP サーバー |
-| `viewer/` | ビューア（素の ES モジュール。ビルドなし） |
+| `viewer/` | ビューア（素の ES モジュール。ビルドなし）。ラベルは `viewer/js/locales/` に言語ごとに 1 ファイル |
 | `kit/` | モックアップ用のスタイルシートとアイコン |
 | `playbook/` | `redesign guide` が出す手順書 |
 | `taste/starter/` | `redesign taste init` が入れる最初のブラックリスト |

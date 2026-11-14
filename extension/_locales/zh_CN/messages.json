@@ -1,0 +1,133 @@
+{
+  "extName": {
+    "message": "redesign 偏好词典"
+  },
+  "extDescription": {
+    "message": "把当前页面的外观保存到 redesign 的偏好词典：想避开的外观，或是喜欢的外观。"
+  },
+  "actionTitle": {
+    "message": "把这个外观保存到 redesign"
+  },
+  "listAvoid": {
+    "message": "要避开"
+  },
+  "listLike": {
+    "message": "喜欢"
+  },
+  "pickRegion": {
+    "message": "选择区域"
+  },
+  "regionHint": {
+    "message": "拖动以选择区域。按 Esc 取消。"
+  },
+  "fieldTitle": {
+    "message": "标题"
+  },
+  "fieldNote": {
+    "message": "描述"
+  },
+  "noteHint": {
+    "message": "具体是哪一点？可以先留空，之后让你的智能体来写。"
+  },
+  "fieldPlatforms": {
+    "message": "适用于"
+  },
+  "fieldWeight": {
+    "message": "权重"
+  },
+  "fieldTags": {
+    "message": "标签"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "saving": {
+    "message": "正在保存…"
+  },
+  "saved": {
+    "message": "已保存到词典。"
+  },
+  "queuedOffline": {
+    "message": "redesign 没有在运行，所以先存在扩展里。运行 `redesign taste open` 之后会发送。"
+  },
+  "queuedUnpaired": {
+    "message": "这个扩展还没有连接，所以先存在这里。请打开选项页并粘贴代码。"
+  },
+  "needTitle": {
+    "message": "请填写标题。"
+  },
+  "captureFailed": {
+    "message": "无法截取这个页面。"
+  },
+  "statusReady": {
+    "message": "已连接"
+  },
+  "statusOffline": {
+    "message": "redesign 没有在运行"
+  },
+  "statusUnpaired": {
+    "message": "未连接"
+  },
+  "waiting": {
+    "message": "$COUNT$ 条等待发送",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendNow": {
+    "message": "立即发送"
+  },
+  "discard": {
+    "message": "丢弃"
+  },
+  "openDictionary": {
+    "message": "打开词典"
+  },
+  "options": {
+    "message": "选项"
+  },
+  "optionsTitle": {
+    "message": "redesign 偏好词典：连接"
+  },
+  "optionsIntro": {
+    "message": "运行 `redesign taste open`，在打开的页面上选择“连接 Chrome 扩展”，然后粘贴那里显示的代码。所有数据都留在这台电脑上。"
+  },
+  "fieldCode": {
+    "message": "代码"
+  },
+  "fieldPort": {
+    "message": "端口"
+  },
+  "check": {
+    "message": "保存并检查"
+  },
+  "helpOffline": {
+    "message": "这个端口没有响应。请用 `redesign taste open` 启动，并确认它显示的端口。"
+  },
+  "helpUnpaired": {
+    "message": "redesign 有响应，但没有接受这段代码。请从“连接 Chrome 扩展”重新复制。"
+  },
+  "platform_any": {
+    "message": "全部"
+  },
+  "platform_ios": {
+    "message": "iOS"
+  },
+  "platform_android": {
+    "message": "Android"
+  },
+  "platform_mobile": {
+    "message": "移动端"
+  },
+  "platform_web": {
+    "message": "Web"
+  },
+  "platform_desktop": {
+    "message": "桌面端"
+  },
+  "platform_image": {
+    "message": "图片"
+  }
+}

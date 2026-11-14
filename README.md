@@ -18,7 +18,7 @@ Open Claude Code or Codex in your app's repository (iOS, Android or web) and run
 
 ## Look at the result first
 
-No agent needed. This opens the viewer on the bundled example, a fictional SwiftUI reading log with three proposals:
+No agent needed. This opens the viewer on the bundled example, a fictional SwiftUI reading log with three proposals. It is written in Japanese and comes with an English translation; the language menu at the top right switches between them.
 
 ```sh
 git clone https://github.com/maromocooo/redesign
@@ -37,7 +37,7 @@ claude plugin marketplace add maromocooo/redesign
 claude plugin install redesign@maromocooo
 ```
 
-The plugin brings its own copy of the CLI. Skills: `/redesign:start`, `/redesign:iterate`, `/redesign:apply`, `/redesign:taste`.
+The plugin brings its own copy of the CLI. Skills: `/redesign:start`, `/redesign:iterate`, `/redesign:apply`, `/redesign:taste`, `/redesign:translate`.
 
 ### Claude Code or Codex, as a CLI plus a skill
 
@@ -73,7 +73,7 @@ The agent then works through four steps. It is a long run: it reads the source o
 3. **Proposals.** Three by default: a conservative one, a structural one and a bold one. Each has its own navigation, screens and look.
 4. **Review.** `redesign open` starts the viewer and the agent summarizes the proposals.
 
-In the viewer you can click through each proposal like a prototype, see where every feature went, compare proposals with the current app in one table, leave comments on screens and pick a proposal. Then:
+In the viewer you can click through each proposal like a prototype, see where every feature went, compare proposals with the current app in one table, leave comments on screens and pick a proposal. In the comparison table, a click on a cell opens that screen, feature or problem in a pane on the right, so the table stays where it is. Then:
 
 ```
 /redesign iterate        # the agent reads your comments and revises
@@ -82,9 +82,33 @@ In the viewer you can click through each proposal like a prototype, see where ev
 
 With the plugin these are `/redesign:iterate` and `/redesign:apply b`. Until you ask for `apply`, nothing outside `.redesign/` is changed, apart from your personal taste dictionary when you add to it.
 
-![Comparison table: screens, average taps to core features, problems solved and where each feature lives, for the current app and three proposals](docs/compare.png)
+![Comparison table: screens, average taps to core features, problems solved and where each feature lives, for the current app and three proposals. The cell that was clicked is open in a pane on the right, with the feature marked on the mockup](docs/compare.png)
 
 ![A selected screen opened as a clickable prototype beside the flow diagram](docs/detail.png)
+
+## Languages
+
+The agent writes everything in the language of your app's interface. That is the original, and it is stored once.
+
+The language in use is shown at the top right of the viewer. Click it for the list of the others. Choosing one changes the viewer's own labels and the content together: names, descriptions, problems, proposals and the text inside the mockups.
+
+![The language menu, open: English is in use and marked as translated, Japanese is marked as the original, and ten more languages follow](docs/languages.png)
+
+If the content does not exist in that language yet, the viewer says so and offers to ask for a translation. Your agent does the translating, and the viewer cannot start it for you. So the viewer records the request, `redesign status` gives it to the agent as the next step, and a button copies a sentence you can paste. You can also just say it:
+
+```
+/redesign show this in English too
+```
+
+With the plugin that is `/redesign:translate en`.
+
+![English is chosen for a project written in Japanese: a bar under the header says there is no English version yet and offers to request the translation](docs/translate.png)
+
+The agent runs `redesign translate en`. The command hands out the text in batches and takes the translations back until nothing is left, and the viewer fills in as they arrive. A translation is one file, `.redesign/i18n/<lang>.json`, that maps each piece of original text to its translation. The same phrase is translated once, and no mockup is duplicated. After the content changes, the same command asks only for what is new.
+
+- **Twelve languages for the viewer's own labels:** English, Japanese, Simplified and Traditional Chinese, Korean, Spanish, French, German, Italian, Brazilian Portuguese, Russian and Indonesian. The Chrome extension has the same twelve and follows Chrome's language.
+- **Any language for the content.** For one outside the twelve, the labels around it stay in English.
+- **Your own words stay as you wrote them.** Dictionary entries and comments are not translated.
 
 ## Your taste dictionary
 
@@ -129,6 +153,7 @@ Everything lives in `.redesign/` in your repository. It is plain JSON and HTML, 
   proposals/<id>/screens/*.html  its mockups
   proposals/<id>/taste-review.json   the agent's verdicts against your blacklist
   taste/                         this project's part of the taste dictionary
+  i18n/<lang>.json               the content in another language: original text → translation
   feedback.json                  your comments and the proposal you picked
 ```
 
@@ -155,13 +180,14 @@ Errors come with the file, the line and a fix, written for the agent to act on.
 | --- | --- |
 | `redesign status` | Where the project stands and what to do next |
 | `redesign scan` | Screen candidates, transitions and hints from the code |
-| `redesign guide [topic]` | Instructions for the agent: `start`, `inventory`, `proposal`, `iterate`, `apply`, `format`, `taste` |
+| `redesign guide [topic]` | Instructions for the agent: `start`, `inventory`, `proposal`, `iterate`, `apply`, `format`, `taste`, `translate` |
 | `redesign kit` | Mockup kit reference: classes and icon names |
 | `redesign scaffold [id]` | Start a proposal by copying an existing design (`--from current` or a proposal id) |
 | `redesign check [inventory\|<id>]` | Validate; exits 1 on errors |
 | `redesign open` / `redesign stop` | Start or stop the background viewer |
 | `redesign feedback` | Comments left in the viewer; `redesign feedback done <id> --note "…"` closes one |
 | `redesign handoff [id]` | Implementation brief for a proposal (`--out FILE`) |
+| `redesign translate [lang]` | The content in another language: hands out the text to translate and saves what was filled in (`--status`, `--batch N`, `--prune`, `--remove`). Without a language: which ones exist and how complete they are |
 | `redesign taste` | Your taste dictionary as the agent reads it (`--all`, `--platform web`) |
 | `redesign taste init` | Create the dictionary with a starter blacklist (`--empty`, `--lang ja`, `--project`) |
 | `redesign taste add` | Record a look: `--avoid` or `--like`, a title, `--note`, `--platform`, `--tag`, `--weight`, `--image`, `--source`, `--id`, `--detect`, `--project` |
@@ -169,12 +195,12 @@ Errors come with the file, the line and a fix, written for the agent to act on.
 | `redesign taste edit <id>` | Change an entry: `--title`, `--note`, `--weight`, `--platform`, `--tag`, `--image`, `--remove-image`, `--avoid` or `--like` to move it |
 | `redesign taste list` / `show <id>` / `remove <id>` | Inspect and prune the dictionary |
 | `redesign taste review <id>` | Start the review of a proposal against the blacklist |
-| `redesign shot <design>` | Write a PNG of every screen, for review by eye (`--screen ID`, `--scale 2`). Needs Chrome, Edge, Brave or Chromium |
+| `redesign shot <design>` | Write a PNG of every screen, for review by eye (`--screen ID`, `--scale 2`, `--lang en` for a translation). Needs Chrome, Edge, Brave or Chromium |
 | `redesign install <claude\|codex>` | Install the agent skill (`--project` for this repository only) |
 | `redesign mcp` | Run as an MCP server over stdio |
 | `redesign demo` | Open the viewer on the bundled example |
 
-`--root DIR` selects the project, `--json` gives machine-readable output for `scan`, `status`, `check`, `feedback` and `taste`.
+`--root DIR` selects the project, `--json` gives machine-readable output for `scan`, `status`, `check`, `feedback`, `taste` and `translate`.
 
 ## What the scan understands
 
@@ -205,7 +231,7 @@ It also reports what tends to get lost in a redesign: declared permissions and c
 
 ## Status and limits
 
-This is version 0.3.
+This is version 0.4.
 
 - The scan is tested against small fixtures for each stack listed above, not against large real projects. Expect gaps; `redesign scan` output is a starting point.
 - The workflow was developed on the bundled SwiftUI example. The Claude Code plugin is validated with `claude plugin validate` and loads with `--plugin-dir`. The Codex skill and MCP setup follow the Codex documentation but have not been run in Codex yet.
@@ -213,6 +239,10 @@ This is version 0.3.
 - Quality depends on the agent and the model. The checks guarantee completeness and consistency. Taste is checked only as far as you wrote it down in the dictionary.
 - The taste dictionary is new in 0.2 and has not been through a full agent session yet. Its automatic rules are pattern checks on the HTML and CSS of the mockups; they do not look at a rendered picture. Everything else rests on the agent's verdicts.
 - The dictionary manager and the Chrome extension are new in 0.3. Both were exercised in Chrome on Linux by script. Pressing the extension's toolbar button, which is what lets it picture the page, cannot be scripted and has not been tried by hand. There is no phone shortcut for capturing yet.
+- Translation of the content is new in 0.4. It was run to the end on the bundled example, whose English version is in the repository. It has not yet been run in a Claude Code or Codex session that starts from a request made in the viewer.
+- Text is translated piece by piece. A sentence that is interrupted by markup, such as a link in its middle, is translated in parts, which does not suit every language. Right-to-left languages are not laid out.
+- The labels of the ten languages added in 0.4, in the viewer and in the extension, were written with an AI model and have not been reviewed by native speakers. Corrections are welcome: each language is one file in `viewer/js/locales/` and one in `extension/_locales/`.
+- The starter blacklist exists in English and Japanese. What the tool says to the agent (`redesign status`, `redesign check`, the guides) is in English.
 - `redesign shot` is tested with Chrome on Linux. On macOS and Windows it looks for Chrome, Edge, Brave and Chromium in the usual places, but has not been run there.
 - Tested on Linux with Node.js 20 and 22. macOS is expected to behave the same; Windows is untested.
 - The example under `examples/tsundoku-ios` is a trimmed sample for the scan and the demo. It is not a buildable Xcode project.
@@ -221,7 +251,7 @@ This is version 0.3.
 
 ```sh
 npm install        # dev tools only; the package has no runtime dependencies
-npm test           # node:test, about 130 tests (REDESIGN_TEST_SHOT=1 adds one that needs a browser)
+npm test           # node:test, about 150 tests (REDESIGN_TEST_SHOT=1 adds one that needs a browser)
 npm run typecheck  # tsc --checkJs over src/
 npm run build:icons
 ```
@@ -232,7 +262,7 @@ npm run build:icons
 | `src/core/` | project model, validation, metrics, mockup composition |
 | `src/server/` | the localhost viewer server |
 | `src/mcp/` | MCP server |
-| `viewer/` | the viewer (plain ES modules, no build step) |
+| `viewer/` | the viewer (plain ES modules, no build step); `viewer/js/locales/` has its labels, one file per language |
 | `kit/` | the mockup stylesheet and icons |
 | `playbook/` | the instructions `redesign guide` prints |
 | `taste/starter/` | the starter blacklist that `redesign taste init` installs |

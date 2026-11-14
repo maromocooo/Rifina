@@ -23,5 +23,6 @@ Rules:
 - Nothing outside `.redesign/` changes. A selected proposal means "this direction", not "build it now".
 - When a comment is about the look itself ("this feels AI-generated", "more like this"), fix the proposal and offer to record the remark in the user's taste dictionary, so it holds for every future proposal: `redesign guide taste`.
 - If `redesign check` reports `W_TASTE_STALE` or `E_TASTE_REVIEW` after your changes, review the changed screens against the blacklist again: `redesign taste review <id>`.
+- If the project has translations, the text you changed has none yet. When the comments are handled, `redesign status` names the languages that are behind; bring each up to date with `redesign translate <lang>`.
 
 If `redesign status` shows that there are no proposals yet, run the main workflow instead: `redesign guide start`.

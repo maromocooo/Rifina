@@ -33,7 +33,7 @@ export function tasteBlock(app, actions, design) {
   // nothing to say when no blacklist entry applies here and no liked look was followed
   if (!taste || (!taste.considered && !taste.inspiredBy.length)) return null;
   const titleOf = (id) => design.screens.find((x) => x.id === id)?.title ?? id;
-  const screenLink = (id) => h('button', { class: 'link', onClick: () => actions.select(id) }, titleOf(id));
+  const screenLink = (id) => h('button', { class: 'link', onClick: () => actions.openScreen(design.id, id) }, titleOf(id));
 
   const match = (m) => {
     const screens = [...new Set([...m.screens, ...m.where.map((w) => w.screen).filter(Boolean)])];

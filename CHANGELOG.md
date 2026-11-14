@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0 — 2026-11-14
+
+### Added
+
+- **Content in other languages.** The content of a project (features, problems, proposals, the text inside the mockups) is written once, in the language of the app, and can be shown in any other. `redesign translate <lang>` hands the agent the text in batches and saves what it filled in to `.redesign/i18n/<lang>.json`: a map from each piece of original text to its translation, with optional overrides for one design or one screen. The same phrase is translated once, and no mockup is duplicated. `--status`, `--batch N`, `--prune` and `--remove` manage a translation.
+- **Asking from the viewer.** Choosing a language the content does not exist in shows a bar that offers to request the translation. The request is recorded in the project, `redesign status` gives it to the agent as a next step, and the viewer has a sentence to copy for the agent. A language that is partly translated shows its progress, and the rest as it was written.
+- **Language menu.** The top right of the viewer shows the language in use. A click lists the others with their state: original, translated, or how far along. One choice sets the viewer's own labels and the content together.
+- **Ten more languages** for the viewer's labels and for the Chrome extension: Simplified and Traditional Chinese, Korean, Spanish, French, German, Italian, Brazilian Portuguese, Russian and Indonesian, next to English and Japanese. Chinese, Japanese and Korean text is set in the typefaces of its own language.
+- **A pane in the comparison.** A click on a cell of the comparison table opens that screen, feature, problem or design in a pane on the right instead of leaving the table. The table keeps its place, the pane leads back through what was opened, and "Open in the screen flow" still makes the jump.
+- `redesign shot --lang <code>` pictures the mockups in a translation, to see whether the words fit.
+- `redesign check` warns (`W_LANGUAGE`) when `app.language` is missing, is not a language code, or names a language of another script than the descriptions are written in. Translation rests on that name, and `redesign translate` says so instead of answering that the content is already in that language.
+- `redesign guide translate`, the `/redesign:translate` plugin skill and the MCP tool `redesign_translate`.
+- The bundled example comes with an English translation.
+
+### Changed
+
+- The row of numbers in a design's panel no longer overflows. The tiles are as wide as their content needs, the "of N" part of a number is small, long labels wrap between words, and the row becomes two by two when four do not fit.
+- The guides tell the agent to write everything in the app's own language (`app.language` in the inventory). Another language is a translation, never a second set of files.
+- The popup of the Chrome extension moves its two links to a line of their own when the words of a language are too long for one.
+
 ## 0.3.0 — 2026-11-14
 
 ### Added

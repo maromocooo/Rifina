@@ -5,3 +5,4 @@ node_modules/
 examples/*/.redesign/scan.json
 examples/*/.redesign/.server.*
 examples/*/.redesign/.shots/
+examples/*/.redesign/i18n/*.todo.json

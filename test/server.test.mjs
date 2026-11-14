@@ -372,6 +372,89 @@ test('feedback: add, select, reopen and remove update the state', async (t) => {
   assert.equal(state.status.phase, 'review');
 });
 
+test('languages: state and screens come in the language asked for', async (t) => {
+  const root = copyExample(t);
+  const { port } = await serve(t, root);
+  const state = async (lang) => JSON.parse((await request(port, { path: `/api/state${lang ? `?lang=${lang}` : ''}` })).body);
+
+  const ja = await state();
+  assert.equal(ja.designs[2].name, '今日・本・ふりかえり');
+  assert.deepEqual({ source: ja.i18n.source, lang: ja.i18n.lang }, { source: 'ja', lang: null });
+  assert.deepEqual(ja.i18n.catalogs, [{ lang: 'en', done: ja.i18n.total, requested: null }]);
+  assert.ok(ja.i18n.total > 250);
+  assert.deepEqual(await state('ja-JP'), ja, 'its own language: as written');
+
+  const en = await state('en');
+  assert.equal(en.i18n.lang, 'en');
+  assert.equal(en.designs[2].name, 'Today · Books · Review');
+  assert.equal(en.features[0].name, 'Library list');
+  assert.equal(en.version, ja.version, 'the same files, the same version');
+  assert.deepEqual((await state('en-GB')).designs[2].name, 'Today · Books · Review', 'a region does not need a translation of its own');
+  // a language nobody translated into, and nonsense, get the content as written
+  assert.equal((await state('ko')).designs[2].name, '今日・本・ふりかえり');
+  assert.equal((await state('%00../../etc')).designs[2].name, '今日・本・ふりかえり');
+
+  // the screen follows, and its revision tells the two pictures apart
+  const rev = (st) => st.designs[2].screens.find((x) => x.id === 'home').rev;
+  assert.notEqual(rev(en), rev(ja));
+  const page = async (q) => (await request(port, { path: `/screen/b/home${q}` })).body;
+  assert.match(await page(''), /<html lang="ja">/);
+  assert.match(await page(''), /続きを読む/);
+  const home = await page(`?v=${rev(en)}&lang=en&p=1`);
+  assert.match(home, /<html lang="en">/);
+  assert.match(home, /Continue reading/);
+  assert.ok(!home.includes('続きを読む'));
+  assert.match(home, /<nav class="rd-tabs">[\s\S]*<span>Today<\/span>/);
+  assert.equal((await request(port, { path: '/screen/b/home?lang=en' })).headers['content-security-policy'].includes('script-src'), false);
+  assert.match(await page('?lang=ko'), /続きを読む/, 'no translation: the screen as written');
+});
+
+test('languages: the viewer page asks for a translation, and only the viewer page', async (t) => {
+  const root = copyExample(t);
+  const { port } = await serve(t, root);
+  const file = path.join(root, '.redesign/i18n/ko.json');
+  const ask = (body, headers = {}) => request(port, { method: 'POST', path: '/api/translate', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1', ...headers }, body });
+  const catalogs = async () => JSON.parse((await request(port, { path: '/api/state?lang=ko' })).body).i18n.catalogs.map((x) => x.lang);
+
+  // a page of another site cannot ask, with or without the header
+  assert.equal((await ask({ action: 'request', lang: 'ko' }, { 'X-Redesign': '0' })).status, 403);
+  assert.equal((await ask({ action: 'request', lang: 'ko' }, { Origin: 'https://evil.example' })).status, 403);
+  assert.ok(!fs.existsSync(file));
+
+  const before = JSON.parse((await request(port, { path: '/api/state' })).body).version;
+  const res = await ask({ action: 'request', lang: 'ko-KR' });
+  assert.equal(res.status, 200);
+  assert.notEqual(JSON.parse(res.body).version, before, 'the viewers are told');
+  // the wish is an empty catalog, which `redesign status` turns into the agent's next step
+  const saved = readJsonFile(path.join(root, '.redesign/i18n/ko-KR.json'));
+  assert.deepEqual({ schema: saved.schema, lang: saved.lang, from: saved.from, strings: saved.strings }, { schema: 'redesign/translation@1', lang: 'ko-KR', from: 'ja', strings: {} });
+  assert.match(saved.requested, /^\d{4}-\d\d-\d\dT/);
+  assert.deepEqual(await catalogs(), ['en', 'ko-KR']);
+  assert.equal((await ask({ action: 'request', lang: 'ko' })).status, 200, 'asking twice is fine');
+  assert.deepEqual(await catalogs(), ['en', 'ko-KR'], 'and adds nothing');
+
+  // what cannot be asked for
+  for (const [body, why] of [[{ action: 'request', lang: 'ja' }, /already written in that language/], [{ action: 'request', lang: '../../x' }, /not a language/], [{ action: 'request' }, /not a language/], [{ action: 'nope', lang: 'ko' }, /unknown action/]]) {
+    const bad = await ask(body);
+    assert.equal(bad.status, 400, JSON.stringify(body));
+    assert.match(JSON.parse(bad.body).error, why);
+  }
+  assert.deepEqual(fs.readdirSync(path.join(root, '.redesign/i18n')).sort(), ['en.json', 'ko-KR.json'], 'nothing was written outside the catalogs');
+
+  // taking it back: only while nothing has been translated
+  assert.equal((await ask({ action: 'cancel', lang: 'ko-KR' })).status, 200);
+  assert.deepEqual(await catalogs(), ['en']);
+  assert.equal((await ask({ action: 'cancel', lang: 'ko-KR' })).status, 200, 'nothing to take back is not an error');
+  const kept = await ask({ action: 'cancel', lang: 'en' });
+  assert.equal(kept.status, 400);
+  assert.match(JSON.parse(kept.body).error, /already has translations/);
+  assert.ok(fs.existsSync(path.join(root, '.redesign/i18n/en.json')));
+
+  // nothing to translate: a directory without an inventory, and the dictionary manager
+  const empty = await serve(t, tmp(t));
+  assert.equal((await request(empty.port, { method: 'POST', path: '/api/translate', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1' }, body: { action: 'request', lang: 'ko' } })).status, 409);
+});
+
 test('event stream announces changes made on disk', async (t) => {
   const root = copyExample(t);
   const { port } = await serve(t, root);

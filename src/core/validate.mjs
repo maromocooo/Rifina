@@ -4,6 +4,7 @@ import { SPECIAL_GOTO } from './project.mjs';
 import { contrastIssues } from './theme.mjs';
 import { kitClasses, kitIcons, closest } from './kit.mjs';
 import { displayPath } from './taste.mjs';
+import { languageDoubt } from './i18n.mjs';
 
 /** @typedef {import('./project.mjs').Project} Project */
 /** @typedef {import('./project.mjs').Design} Design */
@@ -66,6 +67,28 @@ export function validateProject(project, diag) {
 
   for (const p of project.taste.problems) {
     diag.warn('W_TASTE_ENTRY', 'project', `taste dictionary: ${p.message}`, { file: displayPath(p.file, project.root), fix: 'Fix the entry (format: `redesign guide taste`); until then it is ignored.' });
+  }
+
+  // the viewer calls app.language the original and translates from it: it has to be right
+  if (!project.translations.source) {
+    const named = project.app.language;
+    diag.warn('W_LANGUAGE', 'inventory', named ? `app.language "${named}" is not a language code` : 'app.language is missing', {
+      file: invFile,
+      fix: 'Set "language" in "app" to the code of the language everything here is written in ("ja", "en", "pt-BR", …). The viewer needs it to tell the original from a translation.',
+    });
+  } else {
+    const doubt = languageDoubt(project);
+    if (doubt) {
+      const other = doubt.looks ? `"${doubt.looks}"` : 'that language';
+      diag.warn('W_LANGUAGE', 'inventory', `app.language is "${doubt.source}", but ${doubt.off} of ${doubt.total} descriptions are written in another script${doubt.looks ? ` (they look like "${doubt.looks}")` : ''}`, {
+        file: invFile,
+        fix: `The viewer treats "${doubt.source}" as the original and offers no translation into it. If the descriptions are to stay as they are, set "app.language" to ${other}; \`redesign translate ${doubt.source}\` then gives the rest. Otherwise rewrite them in "${doubt.source}".`,
+      });
+    }
+  }
+
+  for (const p of project.translations.problems) {
+    diag.warn('W_I18N_FILE', 'project', `translations: ${displayPath(p.file, project.root)} — ${p.message}`, { file: displayPath(p.file, project.root), fix: 'Fix the file (format: `redesign guide translate`); until then that language is not shown.' });
   }
 
   reconcileScan(project, diag);

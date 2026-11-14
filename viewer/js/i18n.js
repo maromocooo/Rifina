@@ -1,353 +1,137 @@
 import { store } from './dom.js';
+import en from './locales/en.js';
+import ja from './locales/ja.js';
+import zhHans from './locales/zh-Hans.js';
+import zhHant from './locales/zh-Hant.js';
+import ko from './locales/ko.js';
+import es from './locales/es.js';
+import fr from './locales/fr.js';
+import de from './locales/de.js';
+import it from './locales/it.js';
+import ptBR from './locales/pt-BR.js';
+import ru from './locales/ru.js';
+import id from './locales/id.js';
 
-const STRINGS = {
-  en: {
-    current: 'Current',
-    compare: 'Compare',
-    proposal: 'Proposal',
-    live: 'Live',
-    offline: 'Disconnected — is the viewer still running?',
-    fit: 'Fit',
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out',
-    features: 'Features',
-    painPoints: 'Problems found',
-    request: 'Request',
-    goals: 'Goals',
-    constraints: 'Constraints',
-    concept: 'Idea',
-    addresses: 'Solves',
-    tradeoffs: 'Costs',
-    theme: 'Look',
-    screens: 'Screens',
-    transitions: 'Transitions',
-    maxDepth: 'Deepest (taps)',
-    coreTaps: 'Taps to core features',
-    coreTapsShort: 'Avg. taps to core',
-    tapsColumn: 'taps from launch',
-    coverage: 'Features placed',
-    navigation: 'Navigation',
-    noNavigation: 'None',
-    taps: (n) => (n === 0 ? 'on launch' : n === 1 ? '1 tap' : `${n} taps`),
-    tapsShort: (n) => (n === 0 ? '0' : String(n)),
-    dropped: 'Dropped',
-    droppedCount: 'Dropped features',
-    notPlaced: 'Not placed',
-    added: 'New',
-    system: 'System',
-    core: 'Core',
-    rare: 'Rare',
-    entry: 'Launch',
-    kind: { screen: 'Screen', sheet: 'Sheet', cover: 'Full screen', dialog: 'Dialog' },
-    edge: { push: 'Push', sheet: 'Sheet', cover: 'Full-screen', dialog: 'Dialog', replace: 'Replace', auto: 'Automatic', tab: 'Tab' },
-    navType: { tabs: 'Tab bar', sidebar: 'Sidebar', topbar: 'Top bar', drawer: 'Drawer', none: 'None' },
-    strategy: { conservative: 'Conservative', structural: 'Structural', bold: 'Bold' },
-    unreachable: 'No way in',
-    leadsTo: 'Leads to',
-    comesFrom: 'Comes from',
-    onThisScreen: 'On this screen',
-    replaces: 'Takes over from',
-    newScreen: 'New screen',
-    source: 'Source',
-    notes: 'Notes',
-    depthLabel: 'From launch',
-    comments: 'Comments',
-    commentPlaceholder: 'What should change on this screen?',
-    commentProposalPlaceholder: 'Anything about this proposal as a whole…',
-    addComment: 'Leave comment',
-    commentHint: 'Your agent reads these with `redesign feedback`.',
-    done: 'Handled',
-    reopen: 'Reopen',
-    remove: 'Delete',
-    choose: 'Go with this proposal',
-    chosen: 'Chosen',
-    unchoose: 'Undo choice',
-    tellAgent: 'Tell your agent',
-    copy: 'Copy',
-    copied: 'Copied',
-    promptIterate: 'I left comments in the redesign viewer. Run `redesign feedback` and revise the proposals.',
-    promptApply: (id) => `I chose proposal ${id.toUpperCase()} in the redesign viewer. Implement it: run \`redesign guide apply\` and \`redesign handoff ${id}\`.`,
-    close: 'Close',
-    back: 'Back',
-    open: 'Open',
-    errors: (n) => `${n} error${n === 1 ? '' : 's'}`,
-    warnings: (n) => `${n} warning${n === 1 ? '' : 's'}`,
-    checks: 'Checks',
-    allGood: 'All checks pass',
-    fixHint: 'Fix',
-    feature: 'Feature',
-    summary: 'Summary',
-    sameAsCurrent: 'same',
-    emptyTitle: 'Nothing to show yet',
-    emptyBody: 'Run the redesign skill in your coding agent, in this project. The current screen flow and the proposals appear here as they are written.',
-    emptyNext: 'Next step',
-    waitingProposals: 'Proposals appear here as your agent writes them.',
-    legend: 'Lines',
-    unconnected: 'Not connected',
-    panelDesign: 'About',
-    showPanel: 'Details',
-    language: '日本語',
-    stats: (s, e) => `${s} screens, ${e} transitions`,
-    was: 'was',
-    taste: 'Taste',
-    tasteTitle: 'Taste dictionary',
-    tasteCloseness: 'Closeness to your blacklist',
-    tasteScoreOf: (s, l) => `${s} of ${l}`,
-    tasteClear: 'Nothing on your blacklist',
-    tastePending: (n) => `${n} not judged yet`,
-    tasteOver: 'At the limit. To be reworked',
-    tasteStale: (n) => `${n} screen${n === 1 ? '' : 's'} changed since the review`,
-    tasteInspired: 'Draws on',
-    tasteOpen: 'Open the taste dictionary',
-    tasteByReview: "Agent's verdict",
-    tasteByDetect: 'Found automatically',
-    tasteAuto: 'checked automatically',
-    tasteJudged: 'judged by the agent',
-    tasteProject: 'this project',
-    tastePersonal: 'personal',
-    tasteWeight: 'Weight: what a match adds to the score',
-    tasteNotHere: 'not for this platform',
-    tasteMatchedBy: 'Matched by',
-    tasteUsedBy: 'Followed by',
-    tasteNone: 'No entries yet.',
-    tasteIntro: 'Looks you want your designs to stay away from, and looks you like, in your own words. Your agent reads this before designing, and every proposal is scored against the blacklist.',
-    tasteLimitBefore: 'A proposal is sent back to be reworked at',
-    tasteLimitAfter: 'points or more.',
-    tasteAdd: 'Add a look',
-    tasteEdit: 'Edit',
-    tasteDelete: 'Delete',
-    tasteDeleteAsk: 'Delete this entry?',
-    tasteDeleteYes: 'Delete it',
-    tasteCancel: 'Cancel',
-    tasteSave: 'Save',
-    tasteSaving: 'Saving…',
-    tasteNew: 'New entry',
-    tasteEditing: 'Edit entry',
-    tasteFieldList: 'List',
-    tasteListAvoid: 'Avoid',
-    tasteListLike: 'Like',
-    tasteFieldTitle: 'Title',
-    tasteTitleHint: 'A short name for the look',
-    tasteFieldNote: 'Description',
-    tasteNoteHint: 'What exactly, as you see it: colors, shapes, layout, type, wording',
-    tasteFieldImages: 'Screenshots',
-    tasteDrop: 'Drop pictures here, paste one, or ',
-    tasteChoose: 'choose files',
-    tasteTooBig: 'That picture is larger than 15 MB.',
-    tasteFieldPlatforms: 'Applies to',
-    tasteFieldWeight: 'Weight',
-    tasteWeightHint: 'What a match adds to the score. 5 sends a proposal back on its own.',
-    tasteFieldTags: 'Tags',
-    tasteFieldSource: 'Source',
-    tasteSourceHint: 'Where you saw it: a URL, an app',
-    tasteFieldScope: 'Keep it in',
-    tasteNeedTitle: 'Give it a title.',
-    tasteSaveFailed: 'That did not work. Is the viewer still running?',
-    tasteSearch: 'Search the dictionary',
-    tasteAllPlatforms: 'All platforms',
-    tasteNoNote: 'No description',
-    tasteNoMatch: 'Nothing matches the search.',
-    tasteConnect: 'Connect the Chrome extension',
-    tasteConnectLoad: 'In Chrome, open chrome://extensions, turn on Developer mode, choose "Load unpacked" and select this folder:',
-    tasteConnectCode: "Open the extension's options and paste this code:",
-    tasteConnectNote: (address) => `The extension saves to ${address} while this page's server runs. When it does not, the extension keeps what you save and sends it the next time.`,
-    tasteAvoid: 'Avoid',
-    tasteAvoidHint: "Your blacklist. A match adds the entry's weight to a proposal's score.",
-    tasteLike: 'Like',
-    tasteLikeHint: 'Your whitelist. A direction for the agent, not a template to copy.',
-    tastePlatform: { any: 'Any platform', ios: 'iOS', android: 'Android', mobile: 'Mobile', web: 'Web', desktop: 'Desktop', image: 'Images' },
-    promptTasteInit: 'Start my redesign taste dictionary: run `redesign taste init` and show me what is in it.',
-  },
-  ja: {
-    current: '現状',
-    compare: '比較',
-    proposal: '案',
-    live: '更新を監視中',
-    offline: '接続が切れました。ビューアは起動していますか？',
-    fit: '全体表示',
-    zoomIn: '拡大',
-    zoomOut: '縮小',
-    features: '機能',
-    painPoints: '見つかった課題',
-    request: '依頼',
-    goals: 'ゴール',
-    constraints: '制約',
-    concept: '考え方',
-    addresses: '解決する課題',
-    tradeoffs: '引き換えになるもの',
-    theme: '見た目',
-    screens: '画面',
-    transitions: '遷移',
-    maxDepth: '最深（タップ）',
-    coreTaps: 'コア機能までの平均タップ数',
-    coreTapsShort: 'コア機能まで',
-    tapsColumn: '起動からのタップ数',
-    coverage: '機能の配置',
-    navigation: 'ナビゲーション',
-    noNavigation: 'なし',
-    taps: (n) => (n === 0 ? '起動直後' : `${n} タップ`),
-    tapsShort: (n) => String(n),
-    dropped: '廃止',
-    droppedCount: '廃止する機能',
-    notPlaced: '未配置',
-    added: '新規',
-    system: 'システム',
-    core: 'コア',
-    rare: 'まれ',
-    entry: '起動',
-    kind: { screen: '画面', sheet: 'シート', cover: '全画面', dialog: 'ダイアログ' },
-    edge: { push: 'プッシュ', sheet: 'シート', cover: '全画面', dialog: 'ダイアログ', replace: '置き換え', auto: '自動', tab: 'タブ' },
-    navType: { tabs: 'タブバー', sidebar: 'サイドバー', topbar: 'トップバー', drawer: 'ドロワー', none: 'なし' },
-    strategy: { conservative: '手堅く', structural: '構造から', bold: '大胆に' },
-    unreachable: '入口なし',
-    leadsTo: 'ここから',
-    comesFrom: 'ここへ',
-    onThisScreen: 'この画面にある機能',
-    replaces: '引き継ぐ現状の画面',
-    newScreen: '新しい画面',
-    source: 'ソース',
-    notes: 'メモ',
-    depthLabel: '起動から',
-    comments: 'コメント',
-    commentPlaceholder: 'この画面で変えたいことは？',
-    commentProposalPlaceholder: 'この案全体について…',
-    addComment: 'コメントを残す',
-    commentHint: 'エージェントは `redesign feedback` で読みます。',
-    done: '対応済み',
-    reopen: '再オープン',
-    remove: '削除',
-    choose: 'この案で進める',
-    chosen: '選択中',
-    unchoose: '選択を取り消す',
-    tellAgent: 'エージェントに伝える',
-    copy: 'コピー',
-    copied: 'コピーしました',
-    promptIterate: 'redesign のビューアにコメントを残しました。`redesign feedback` を確認して、提案を修正してください。',
-    promptApply: (id) => `redesign のビューアで案 ${id.toUpperCase()} を選びました。\`redesign guide apply\` と \`redesign handoff ${id}\` に従って実装してください。`,
-    close: '閉じる',
-    back: '戻る',
-    open: '開く',
-    errors: (n) => `エラー ${n} 件`,
-    warnings: (n) => `警告 ${n} 件`,
-    checks: '検証',
-    allGood: '検証はすべて通っています',
-    fixHint: '直し方',
-    feature: '機能',
-    summary: '概要',
-    sameAsCurrent: '同じ',
-    emptyTitle: 'まだ表示するものがありません',
-    emptyBody: 'このプロジェクトで、コーディングエージェントから redesign スキルを実行してください。現状の画面遷移図と提案が、書かれるそばからここに現れます。',
-    emptyNext: '次のステップ',
-    waitingProposals: 'エージェントが書き終えた提案から順に、ここへ並びます。',
-    legend: '線の種類',
-    unconnected: 'どこからもつながっていない画面',
-    panelDesign: 'この設計について',
-    showPanel: '詳細',
-    language: 'English',
-    stats: (s, e) => `${s} 画面・${e} 遷移`,
-    was: '現状',
-    taste: '好み',
-    tasteTitle: '好みの辞書',
-    tasteCloseness: 'ブラックリストとの近さ',
-    tasteScoreOf: (s, l) => `${l} 点中 ${s} 点`,
-    tasteClear: '当てはまるものはありません',
-    tastePending: (n) => `未判定 ${n} 件`,
-    tasteOver: '上限に達しています。作り直しの対象です',
-    tasteStale: (n) => `判定のあとで ${n} 画面が変わっています`,
-    tasteInspired: '取り入れた好み',
-    tasteOpen: '好みの辞書を開く',
-    tasteByReview: 'エージェントの判定',
-    tasteByDetect: '自動検出',
-    tasteAuto: '自動でチェック',
-    tasteJudged: 'エージェントが判定',
-    tasteProject: 'このプロジェクト用',
-    tastePersonal: '個人用',
-    tasteWeight: '重み：当てはまったときに加わる点数',
-    tasteNotHere: 'このプラットフォームには適用外',
-    tasteMatchedBy: '当てはまる案',
-    tasteUsedBy: '取り入れた案',
-    tasteNone: 'まだありません。',
-    tasteIntro: 'デザインに近づけたくない見た目と、好きな見た目を、自分の言葉で残しておく場所です。エージェントは案をつくる前にこれを読み、できた案はブラックリストと照らし合わせて採点されます。',
-    tasteLimitBefore: '作り直しになる点数',
-    tasteLimitAfter: '点以上',
-    tasteAdd: '見た目を追加',
-    tasteEdit: '編集',
-    tasteDelete: '削除',
-    tasteDeleteAsk: 'この項目を削除しますか？',
-    tasteDeleteYes: '削除する',
-    tasteCancel: 'やめる',
-    tasteSave: '保存',
-    tasteSaving: '保存中…',
-    tasteNew: '新しい項目',
-    tasteEditing: '項目を編集',
-    tasteFieldList: 'リスト',
-    tasteListAvoid: '避けたい',
-    tasteListLike: '好き',
-    tasteFieldTitle: 'タイトル',
-    tasteTitleHint: 'この見た目の短い呼び名',
-    tasteFieldNote: 'メモ',
-    tasteNoteHint: '何がそうなのかを、見えるとおりに。色、形、レイアウト、文字、文言',
-    tasteFieldImages: 'スクリーンショット',
-    tasteDrop: '画像をここにドロップするか、貼り付けるか、',
-    tasteChoose: 'ファイルを選ぶ',
-    tasteTooBig: '画像が 15 MB を超えています。',
-    tasteFieldPlatforms: '対象',
-    tasteFieldWeight: '重み',
-    tasteWeightHint: '当てはまったときに加わる点数。5 は、これ 1 つで作り直しになります。',
-    tasteFieldTags: 'タグ',
-    tasteFieldSource: '出どころ',
-    tasteSourceHint: 'どこで見たか（URL、アプリ名）',
-    tasteFieldScope: '保存先',
-    tasteNeedTitle: 'タイトルを入れてください。',
-    tasteSaveFailed: 'うまくいきませんでした。ビューアは起動していますか？',
-    tasteSearch: '辞書を検索',
-    tasteAllPlatforms: 'すべての対象',
-    tasteNoNote: 'メモなし',
-    tasteNoMatch: '検索に当てはまる項目はありません。',
-    tasteConnect: 'Chrome 拡張を接続',
-    tasteConnectLoad: 'Chrome で chrome://extensions を開き、「デベロッパー モード」をオンにして、「パッケージ化されていない拡張機能を読み込む」からこのフォルダを選びます:',
-    tasteConnectCode: '拡張機能のオプションを開いて、このコードを貼り付けます:',
-    tasteConnectNote: (address) => `この画面のサーバーが動いている間、拡張機能は ${address} に保存します。止まっている間に保存したものは拡張機能が預かり、次の機会に送ります。`,
-    tasteAvoid: '避けたい見た目',
-    tasteAvoidHint: 'ブラックリスト。当てはまると、その重みが案の点数に加わります。',
-    tasteLike: '好きな見た目',
-    tasteLikeHint: 'ホワイトリスト。エージェントにとっての方向づけで、そのまま写す見本ではありません。',
-    tastePlatform: { any: 'すべてのプラットフォーム', ios: 'iOS', android: 'Android', mobile: 'モバイル', web: 'Web', desktop: 'デスクトップ', image: '画像' },
-    promptTasteInit: 'redesign の好みの辞書を作って。`redesign taste init --lang ja` を実行して、中身を見せて。',
-  },
-};
+/**
+ * The languages the viewer has its own words in, each under the name it calls
+ * itself. The content of a project is a separate matter: an agent can
+ * translate it into any language, and for one that is not listed here the
+ * viewer's own labels stay in English.
+ */
+export const LOCALES = [
+  { code: 'en', name: 'English', strings: en },
+  { code: 'ja', name: '日本語', strings: ja },
+  { code: 'zh-Hans', name: '简体中文', strings: zhHans },
+  { code: 'zh-Hant', name: '繁體中文', strings: zhHant },
+  { code: 'ko', name: '한국어', strings: ko },
+  { code: 'es', name: 'Español', strings: es },
+  { code: 'fr', name: 'Français', strings: fr },
+  { code: 'de', name: 'Deutsch', strings: de },
+  { code: 'it', name: 'Italiano', strings: it },
+  { code: 'pt-BR', name: 'Português (Brasil)', strings: ptBR },
+  { code: 'ru', name: 'Русский', strings: ru },
+  { code: 'id', name: 'Bahasa Indonesia', strings: id },
+];
 
-let lang = store.get('lang') ?? ((navigator.language || 'en').toLowerCase().startsWith('ja') ? 'ja' : 'en');
-if (!STRINGS[lang]) lang = 'en';
+/** Language and script of a tag: the part that decides whether text needs translating. */
+function family(tag) {
+  try {
+    const m = new Intl.Locale(tag).maximize();
+    return `${m.language}-${m.script ?? ''}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether two tags name the same written language (`en` and `en-GB`, `zh-CN` and `zh-Hans`). */
+export function sameLang(a, b) {
+  if (!a || !b) return false;
+  const x = family(a);
+  return x != null && x === family(b);
+}
+
+const localeFor = (tag) => LOCALES.find((l) => l.code === tag) ?? LOCALES.find((l) => sameLang(l.code, tag)) ?? LOCALES[0];
+
+function detect() {
+  for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language || 'en']) {
+    const hit = LOCALES.find((l) => sameLang(l.code, tag));
+    if (hit) return hit.code;
+  }
+  return 'en';
+}
+
+const stored = store.get('lang');
+let lang = typeof stored === 'string' && family(stored) ? stored : detect();
+let locale = localeFor(lang);
 
 /** Translate a key; functions in the table receive `args`. */
 export function t(key, ...args) {
-  const parts = key.split('.');
-  let v = STRINGS[lang];
-  for (const p of parts) v = v?.[p];
-  if (v === undefined) {
-    v = STRINGS.en;
-    for (const p of parts) v = v?.[p];
-  }
+  const v = locale.strings[key] ?? en[key];
   if (typeof v === 'function') return v(...args);
   return v ?? key;
 }
 
 /** Label for a free-form value that may or may not be in a table (strategy, kind…). */
 export function tv(table, value) {
-  const v = STRINGS[lang][table]?.[value] ?? STRINGS.en[table]?.[value];
-  return v ?? value;
+  return locale.strings[table]?.[value] ?? en[table]?.[value] ?? value;
 }
 
+/** The language the user picked: any language tag, also one the viewer has no words of its own for. */
 export function getLang() {
   return lang;
 }
 
-export function toggleLang() {
-  lang = lang === 'ja' ? 'en' : 'ja';
+/** The locale the viewer's own words, numbers and language names are in. */
+export function uiLocale() {
+  return locale.code;
+}
+
+export function setLang(tag) {
+  lang = tag;
+  locale = localeFor(tag);
   store.set('lang', lang);
   document.documentElement.lang = lang;
-  return lang;
+}
+
+const upperFirst = (s, loc) => (s ? s.charAt(0).toLocaleUpperCase(loc) + s.slice(1) : s);
+
+/** A language under the name it calls itself: "日本語", "Français". */
+export function langName(tag) {
+  const own = LOCALES.find((l) => l.code === tag);
+  if (own) return own.name;
+  try {
+    const name = new Intl.DisplayNames([tag], { type: 'language' }).of(tag);
+    if (name && name !== tag) return upperFirst(name, tag);
+  } catch {
+    /* an unknown tag keeps its code */
+  }
+  return tag;
+}
+
+/** A language as the viewer's current language names it, for use inside a sentence. */
+export function langNameHere(tag) {
+  try {
+    const name = new Intl.DisplayNames([locale.code], { type: 'language' }).of(tag);
+    if (name && name !== tag) return name;
+  } catch {
+    /* fall through */
+  }
+  return langName(tag);
+}
+
+/** First letter upper case, for a sentence that starts with a name the language writes in lower case. */
+export function sentence(text) {
+  return upperFirst(text, locale.code);
+}
+
+/** A number the way the current language writes it, with at most two decimals (what `redesign check` prints). */
+export function num(n) {
+  if (n == null) return '–';
+  try {
+    return new Intl.NumberFormat(locale.code, { maximumFractionDigits: 2 }).format(n);
+  } catch {
+    return String(Math.round(n * 100) / 100);
+  }
 }
 
 document.documentElement.lang = lang;

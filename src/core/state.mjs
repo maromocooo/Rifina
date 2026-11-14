@@ -3,6 +3,7 @@ import { pkg } from '../util.mjs';
 import { computeStatus } from './status.mjs';
 import { navOwner } from './compose.mjs';
 import { applies, describeRule, projectPlatforms } from './taste.mjs';
+import { i18nState } from './i18n.mjs';
 
 /** @typedef {import('./project.mjs').Project} Project */
 /** @typedef {import('./project.mjs').Design} Design */
@@ -10,6 +11,7 @@ import { applies, describeRule, projectPlatforms } from './taste.mjs';
 /**
  * JSON snapshot the viewer renders from. Paths are relative to the project
  * root; nothing absolute leaves the machine-local server.
+ * Pass a project from `localize` for the snapshot in another language.
  * @param {Project} project
  */
 export function buildState(project) {
@@ -29,6 +31,7 @@ export function buildState(project) {
     status: computeStatus(project),
     feedback: project.feedback,
     taste: tasteState(project),
+    i18n: i18nState(project),
   };
 }
 

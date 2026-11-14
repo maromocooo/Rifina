@@ -18,6 +18,7 @@ import { findRunning, startDetached, stopServer, openBrowser } from './server/da
 import { findBrowser, capture } from './shot.mjs';
 import { PLATFORMS, addEntry, applies, describeRule, displayPath, formatBrief, initDictionary, personalDir, projectPlatforms, removeEntry, startReview, updateEntry } from './core/taste.mjs';
 import { studioRoot } from './core/home.mjs';
+import { catalogFor, emptyCatalog, glossary, ingestTodo, languageDoubt, languageName, localize, nextBatch, normalizeLang, progress, pruneCatalog, removeCatalog, sameLanguage, saveCatalog, todoFile, writeTodo } from './core/i18n.mjs';
 import { STUDIO_PORT } from './server/server.mjs';
 
 /** @typedef {{text: string, code: number}} Result */
@@ -33,6 +34,7 @@ export const GUIDE_TOPICS = /** @type {Record<string, string>} */ ({
   apply: 'Implement the proposal the user chose',
   format: 'Reference: inventory.json, proposal.json and HTML annotations',
   taste: 'The taste dictionary: looks the user avoids and likes, and how proposals are scored against it',
+  translate: 'Other languages: translate the content so the viewer can show it in the language the user picks',
 });
 
 /** Create `.redesign/` with a .gitignore for runtime files. */
@@ -123,6 +125,17 @@ function guideContext(/** @type {string} */ root, /** @type {string} */ topic) {
       const n = `${mine.filter((e) => e.list === 'avoid').length} looks to avoid, ${mine.filter((e) => e.list === 'like').length} liked`;
       if (topic === 'apply') out.push(`- Taste dictionary: ${n}. It holds for the real code as much as for the mockups: read it with \`${TOOL} taste\`.`);
       else out.push(`- Taste dictionary: ${n}. Read it with \`${TOOL} taste\` before designing; \`${TOOL} guide taste\` explains the review each proposal needs.`);
+    }
+    return out.join('\n');
+  }
+  if (topic === 'translate') {
+    if (!project.hasInventory) return `---\nNo inventory yet, so there is nothing to translate — run \`${TOOL} guide inventory\` first.`;
+    const tr = project.translations;
+    out.push(`- The content is written in ${tr.source ? `${languageName(tr.source)} (\`${tr.source}\`, from "app.language" in the inventory)` : 'a language the inventory does not name: set "app.language"'}.`);
+    if (!tr.catalogs.length) out.push('- No translations yet.');
+    for (const cat of tr.catalogs) {
+      const p = progress(project, cat);
+      out.push(`- ${languageName(cat.lang)} (\`${cat.lang}\`): ${p.missing ? `${p.done} of ${p.total} strings translated — continue with \`${TOOL} translate ${cat.lang}\`` : `complete (${plural(p.total, 'string')})`}${cat.requested && !p.done ? '. The user asked for it in the viewer' : ''}.`);
     }
     return out.join('\n');
   }
@@ -314,7 +327,7 @@ export function cmdScaffold(root, id, opts = {}) {
  * Render mockups to PNG files, so a design can be judged by eye.
  * @param {string} root
  * @param {string} [target]   'current' or a proposal id
- * @param {{screens?: string[], scale?: number}} [opts]
+ * @param {{screens?: string[], scale?: number, lang?: string}} [opts]
  * @returns {Promise<Result>}
  */
 export async function cmdShot(root, target, opts = {}) {
@@ -332,13 +345,21 @@ export async function cmdShot(root, target, opts = {}) {
   const scale = opts.scale ?? 1;
   if (!(Number.isFinite(scale) && scale >= 1 && scale <= 3)) return fail(`${TOOL} shot: --scale must be 1, 2 or 3`);
 
+  /** @type {string | null} */
+  let lang = null;
+  if (opts.lang) {
+    const cat = normalizeLang(opts.lang) ? catalogFor(project.translations, opts.lang) : null;
+    if (!cat && !sameLanguage(opts.lang, project.translations.source)) return fail(`${TOOL} shot: there is no translation into "${opts.lang}" (${project.translations.catalogs.map((x) => x.lang).join(', ') || 'none yet'}; start one with \`${TOOL} translate ${normalizeLang(opts.lang) ?? '<code>'}\`)`);
+    lang = cat?.lang ?? null;
+  }
+
   const browser = findBrowser();
   if (!browser.path) return fail(`${TOOL} shot: ${browser.error}. Without pictures, review the design by reading its fragments in ${design.relDir}/screens/.`);
 
-  const outDir = path.join(ensureDir(root), '.shots', design.id);
+  const outDir = path.join(ensureDir(root), '.shots', design.id, ...(lang ? [lang] : []));
   fs.mkdirSync(outDir, { recursive: true });
   // pictures are regenerated on demand; keep them out of version control even in older projects
-  const ignore = path.join(path.dirname(outDir), '.gitignore');
+  const ignore = path.join(root, DIR_NAME, '.shots', '.gitignore');
   if (!exists(ignore)) fs.writeFileSync(ignore, '*\n');
 
   const { startServer } = await import('./server/server.mjs');
@@ -350,7 +371,7 @@ export async function cmdShot(root, target, opts = {}) {
   }
   let results;
   try {
-    const jobs = screens.map((x) => ({ url: `${handle.url}screen/${design.id}/${x.id}`, out: path.join(outDir, `${x.id}.png`) }));
+    const jobs = screens.map((x) => ({ url: `${handle.url}screen/${design.id}/${x.id}${lang ? `?lang=${lang}` : ''}`, out: path.join(outDir, `${x.id}.png`) }));
     results = await capture(browser.path, jobs, { width: project.device.width, height: project.device.height, scale });
   } finally {
     await handle.close();
@@ -362,8 +383,12 @@ export async function cmdShot(root, target, opts = {}) {
   /** @type {string[]} */
   const lines = [];
   if (good.length) {
-    lines.push(`${plural(good.length, 'picture')} of ${what} (${project.device.width * scale}×${project.device.height * scale} px), one per screen:`);
-    for (const [i, r] of results.entries()) if (r.ok) lines.push(`  ${r.out}  — ${screens[i].title || screens[i].id}`);
+    lines.push(`${plural(good.length, 'picture')} of ${what}${lang ? ` in ${languageName(lang)}` : ''} (${project.device.width * scale}×${project.device.height * scale} px), one per screen:`);
+    // name each picture the way the screen is titled in it
+    const view = lang ? localize(project, lang) : project;
+    const shown = design.kind === 'current' ? view.current : view.proposals.find((p) => p.id === design.id);
+    const titleOf = (/** @type {string} */ id) => shown?.screens.find((x) => x.id === id)?.title || id;
+    for (const [i, r] of results.entries()) if (r.ok) lines.push(`  ${r.out}  — ${titleOf(screens[i].id)}`);
   }
   if (bad.length) {
     lines.push(`${good.length ? '\n' : ''}${plural(bad.length, 'screen')} could not be pictured (browser: ${browser.path}):`);
@@ -371,6 +396,111 @@ export async function cmdShot(root, target, opts = {}) {
   }
   if (good.length) lines.push('', 'Each picture shows the first screenful, as in the viewer. Open the ones you need with your image or file-reading tool.');
   return { text: lines.join('\n'), code: good.length ? 0 : 1 };
+}
+
+/**
+ * Other languages for the content. Without a language: what there is. With
+ * one: save what the agent filled in, then hand it the next batch.
+ * @param {string} root
+ * @param {string} [lang]
+ * @param {{status?: boolean, remove?: boolean, prune?: boolean, batch?: number, json?: boolean}} [opts]
+ * @returns {Result}
+ */
+export function cmdTranslate(root, lang, opts = {}) {
+  const project = loadProject(root);
+  const tr = project.translations;
+  const name = (/** @type {string} */ tag) => `${languageName(tag)} (${tag})`;
+  const relFile = (/** @type {string} */ file) => path.relative(root, file).split(path.sep).join('/');
+  const examples = 'en, ja, ko, zh-Hans, zh-Hant, es, fr, de, it, pt-BR, ru, id';
+
+  if (!lang) {
+    if (!project.hasInventory) return ok(`Nothing to translate yet: ${DIR_NAME}/inventory.json does not exist. Run \`${TOOL} status\`.`);
+    const rows = tr.catalogs.map((cat) => ({ cat, p: progress(project, cat) }));
+    if (opts.json) return ok(JSON.stringify({ source: tr.source, languages: rows.map(({ cat, p }) => ({ lang: cat.lang, total: p.total, done: p.done, missing: p.missing, requested: cat.requested })) }, null, 2));
+    const lines = [`Languages of ${project.app.name}`, ''];
+    lines.push(`  ${(tr.source ?? '?').padEnd(8)} ${tr.source ? languageName(tr.source) : 'not named: set "app.language" in the inventory'} — the language the content is written in`);
+    for (const { cat, p } of rows) {
+      lines.push(`  ${cat.lang.padEnd(8)} ${languageName(cat.lang)} — ${p.missing ? `${p.done} of ${plural(p.total, 'string')} translated, ${p.missing} to go: \`${TOOL} translate ${cat.lang}\`` : `complete (${plural(p.total, 'string')})`}${cat.requested && !p.done ? ' · the user asked for it in the viewer' : ''}`);
+    }
+    lines.push('', `Translate into a language: \`${TOOL} translate <code>\` (${examples}, or any other language code).`);
+    lines.push(`The viewer shows a translation when the user picks that language. How to translate: \`${TOOL} guide translate\`.`);
+    return ok(lines.join('\n'));
+  }
+
+  const want = normalizeLang(lang);
+  if (!want) return fail(`${TOOL} translate: "${lang}" is not a language code. Use one such as ${examples}.`);
+  if (!project.hasInventory) return fail(`${TOOL} translate: there is nothing to translate yet (no inventory). Run \`${TOOL} status\`.`);
+  if (tr.source && sameLanguage(want, tr.source)) {
+    const doubt = languageDoubt(project);
+    if (!doubt) return ok(`The content is already written in ${name(tr.source)}; there is nothing to translate into it.`);
+    // the inventory names this language as the original, and the text says otherwise
+    return fail(
+      [
+        `${TOOL} translate: the inventory says the content is written in ${name(tr.source)} ("app.language"), but ${doubt.off} of ${doubt.total} descriptions are written in another script${doubt.looks ? ` (they look like ${name(doubt.looks)})` : ''}.`,
+        `If that is the language they are written in, set "app.language" in ${DIR_NAME}/inventory.json to ${doubt.looks ? `"${doubt.looks}"` : 'its code'} and run \`${TOOL} translate ${want}\` again.`,
+      ].join(' '),
+    );
+  }
+
+  const existing = catalogFor(tr, want);
+  const cat = existing ?? emptyCatalog(root, want, tr.source);
+  const todo = todoFile(root, cat.lang);
+
+  if (opts.remove) {
+    const removed = removeCatalog(root, cat.lang);
+    return ok(removed.length ? `Removed ${name(cat.lang)}: ${removed.map(relFile).join(', ')}` : `There was no translation into ${name(cat.lang)}.`);
+  }
+  if (opts.prune) {
+    if (!existing) return ok(`There is no translation into ${name(cat.lang)} yet.`);
+    const n = pruneCatalog(project, cat);
+    return ok(n ? `Dropped ${plural(n, 'translation')} of strings the project no longer contains.` : 'Nothing to drop: every translation belongs to a string the project still contains.');
+  }
+  if (opts.status) {
+    const p = progress(project, cat);
+    if (opts.json) return ok(JSON.stringify({ lang: cat.lang, from: tr.source, total: p.total, done: p.done, missing: p.missing }, null, 2));
+    return ok(p.missing ? `${name(cat.lang)}: ${p.done} of ${plural(p.total, 'string')} translated, ${p.missing} to go. Continue with \`${TOOL} translate ${cat.lang}\`.` : `${name(cat.lang)}: complete (${plural(p.total, 'string')}).`);
+  }
+  if (opts.batch != null && !(Number.isInteger(opts.batch) && opts.batch >= 1 && opts.batch <= 1000)) return fail(`${TOOL} translate: --batch must be a number from 1 to 1000`);
+
+  /** @type {string[]} */
+  const lines = [`# ${name(cat.lang)}${tr.source ? ` — translated from ${name(tr.source)}` : ''}`, ''];
+  const taken = ingestTodo(root, project, cat);
+  if (taken.found && taken.error !== undefined) {
+    return fail(`${TOOL} translate: ${relFile(todo)} is not valid JSON: ${taken.error}\nFix it and run \`${TOOL} translate ${cat.lang}\` again. Nothing was saved, and nothing is lost.`);
+  }
+  if (taken.found) {
+    lines.push(`Saved ${plural(taken.saved, 'translation')}.`);
+    if (taken.empty) lines.push(`  ${plural(taken.empty, 'value')} ${taken.empty === 1 ? 'was' : 'were'} left empty; ${taken.empty === 1 ? 'it comes' : 'they come'} back in the next batch.`);
+    if (taken.unknown.length) lines.push(`  ${plural(taken.unknown.length, 'key')} did not match a string of the project and ${taken.unknown.length === 1 ? 'was' : 'were'} skipped (keys must stay exactly as written): ${taken.unknown.slice(0, 3).map((k) => JSON.stringify(k.length > 40 ? `${k.slice(0, 40)}…` : k)).join(', ')}${taken.unknown.length > 3 ? ', …' : ''}`);
+  }
+  if (!fs.existsSync(cat.file)) saveCatalog(cat); // the language exists from the first run on
+
+  const p = progress(project, cat);
+  if (p.missing === 0) {
+    fs.rmSync(todo, { force: true });
+    lines.push(`All ${plural(p.total, 'string')} are translated. The viewer shows them when the user picks ${languageName(cat.lang)}.`);
+    if (opts.json) return ok(JSON.stringify({ lang: cat.lang, from: tr.source, total: p.total, done: p.done, missing: 0, todo: null }, null, 2));
+    return ok(lines.join('\n'));
+  }
+
+  const batch = nextBatch(project, cat, { size: opts.batch });
+  writeTodo(root, cat, batch, glossary(project, cat));
+  if (opts.json) return ok(JSON.stringify({ lang: cat.lang, from: tr.source, total: p.total, done: p.done, missing: p.missing, todo: relFile(todo), batch: batch.count }, null, 2));
+  lines.push(`${p.missing} of ${plural(p.total, 'string')} to go.`, '');
+  lines.push(`${relFile(todo)} now holds the next ${batch.count}, grouped by where they appear:`);
+  lines.push('  "todo": { "<where>": { "<source text>": "<your translation>" } }');
+  lines.push(`Fill in every empty value, then run \`${TOOL} translate ${cat.lang}\` again: it saves them and writes the next batch.${batch.later ? ` Repeat until it says everything is translated (about ${Math.ceil(batch.later / batch.count)} more after this one).` : ' This is the last batch.'}`);
+  if (!taken.found) {
+    lines.push('');
+    lines.push('- Write what a UI writer of that language would put there, not word for word. A label stays short: it has to fit the same button, tab or title.');
+    lines.push('- Plain text: no HTML, no Markdown. Leave the keys exactly as they are.');
+    lines.push('- The same thing gets the same word everywhere. "glossary" in the file lists the terms translated so far.');
+    lines.push('- Sample data (names of people, titles, places) may be localized so the screens read naturally.');
+    lines.push('- A string that should stay as it is (a product name, a unit) gets itself as its value.');
+    lines.push(`- Only that file changes. The inventory, the proposals and the mockups stay as they are.`);
+    lines.push(`More: \`${TOOL} guide translate\`.`);
+  }
+  return ok(lines.join('\n'));
 }
 
 /**
