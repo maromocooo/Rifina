@@ -13,6 +13,7 @@ Open Claude Code or Codex in your app's repository (iOS, Android or web) and run
 - **It starts from features, not from pixels.** The first output is an inventory: what the user can do, where, and what is awkward about it, each item pointing at source files. Proposals rearrange those same features.
 - **No feature silently disappears.** A feature counts as placed only when an element in a mockup is marked with it. Anything a proposal leaves out must be listed as dropped, with a reason. `redesign check` fails until every proposal accounts for every feature.
 - **The flow is the deliverable.** Each proposal is a map of screens and the transitions between them (push, sheet, full screen, dialog, tab), with the number of taps from launch to each feature. The current app gets the same map, so before and after are comparable.
+- **It remembers what you do not want to see.** You keep a taste dictionary: looks to avoid ("this looks AI-generated") and looks you like, in your own words and with screenshots. The agent reads it before designing. Every proposal is scored against the blacklist, and one that comes too close is sent back to be reworked.
 - **It runs on your agent and your subscription.** There is no API key and no hosted service. `redesign` is a small local CLI (Node.js, no dependencies) that keeps the state, tells the agent what to do next and validates what it wrote. The agent does the reading and the designing.
 
 ## Look at the result first
@@ -36,7 +37,7 @@ claude plugin marketplace add maromocooo/redesign
 claude plugin install redesign@maromocooo
 ```
 
-The plugin brings its own copy of the CLI. Skills: `/redesign:start`, `/redesign:iterate`, `/redesign:apply`.
+The plugin brings its own copy of the CLI. Skills: `/redesign:start`, `/redesign:iterate`, `/redesign:apply`, `/redesign:taste`.
 
 ### Claude Code or Codex, as a CLI plus a skill
 
@@ -79,11 +80,34 @@ In the viewer you can click through each proposal like a prototype, see where ev
 /redesign apply b        # only when you ask: implement proposal B in the real code
 ```
 
-With the plugin these are `/redesign:iterate` and `/redesign:apply b`. Until you ask for `apply`, nothing outside `.redesign/` is changed.
+With the plugin these are `/redesign:iterate` and `/redesign:apply b`. Until you ask for `apply`, nothing outside `.redesign/` is changed, apart from your personal taste dictionary when you add to it.
 
 ![Comparison table: screens, average taps to core features, problems solved and where each feature lives, for the current app and three proposals](docs/compare.png)
 
 ![A selected screen opened as a clickable prototype beside the flow diagram](docs/detail.png)
+
+## Your taste dictionary
+
+Agents drift toward the same look. The taste dictionary is where you write down what you do not want to see again, and what you like, so that proposals are designed with it in mind and checked against it afterwards.
+
+```sh
+redesign taste init     # optional: a starter blacklist of common signs of generated design
+redesign taste add --avoid "Number tiles on the home screen" --note "A row of streak and percentage tiles on the first screen. I came to read, not to see a report card." --platform ios --image ~/Desktop/shot.png
+redesign taste add --like "One thing first" --note "The first screen has one big thing to do. Everything else is small and below it."
+redesign taste list
+```
+
+Or say it to your agent in your own words ("put this screenshot on my redesign blacklist") and it writes the entry for you. With the plugin that is `/redesign:taste`.
+
+- **Two lists.** `avoid` is your blacklist and `like` is your whitelist. An entry has a title, a note in your words, platform tags (`ios`, `android`, `mobile`, `web`, `desktop`, `image` or `any`) and optional screenshots.
+- **Two places.** Your personal dictionary in `~/.redesign/taste/` follows you across projects. `--project` keeps an entry in the repository's `.redesign/taste/` instead. Entries are small JSON files next to their screenshots, so any tool that can write a file can add one.
+- **Read before designing.** `redesign taste` prints the entries that apply to the project's platform, and the guides tell the agent to read it first. Liked looks are a direction, not a template: the agent is told not to copy another app's screens.
+- **Scored afterwards.** Each blacklist entry has a weight from 1 to 5. Entries with a `detect` rule (a gradient in a hue range, emoji used as icons, a CSS pattern, a theme color and so on) are tested by `redesign check` itself. The others are judged by the agent, which has to record a verdict and a reason for every entry on every proposal. `redesign shot <id>` gives it pictures of the mockups to look at. The weights of the matched entries add up to a score.
+- **Sent back when too close.** A score at the limit (5 by default, `limit` in `taste.json`) is an error: the proposal is reworked and reviewed again before it counts as done. Below the limit it is a warning. The viewer shows the score, what matched and why, for each proposal and in the comparison table, and has a page for the dictionary itself.
+
+![The taste dictionary in the viewer: blacklist entries with their weights, notes and screenshots, and the proposals that match them](docs/taste.png)
+
+An agent judging its own work is the weak point of this. The guide asks for a reviewer other than the author where sub-agents exist, every verdict is stored with its reason so you can read it, and a verdict cannot overrule an automatic match.
 
 ## What gets written
 
@@ -96,8 +120,12 @@ Everything lives in `.redesign/` in your repository. It is plain JSON and HTML, 
   current/screens/<id>.html      wireframe of each current screen
   proposals/<id>/proposal.json   one proposal: idea, costs, theme, navigation, screens
   proposals/<id>/screens/*.html  its mockups
+  proposals/<id>/taste-review.json   the agent's verdicts against your blacklist
+  taste/                         this project's part of the taste dictionary
   feedback.json                  your comments and the proposal you picked
 ```
+
+Your personal taste dictionary is the one thing kept outside the repository, in `~/.redesign/taste/`.
 
 A mockup is an HTML fragment built from a small themeable kit (`redesign kit`). Two attributes carry the meaning: `data-feature="<id>"` marks where the user uses a feature, `data-goto="<screen>"` marks what leads where. The flow diagram, the clickable prototype, the coverage check and the tap counts are all derived from those.
 
@@ -110,6 +138,7 @@ A mockup is an HTML fragment built from a small themeable kit (`redesign kit`). 
 - Every `data-goto` and `data-feature` names something that exists; typos get a suggestion.
 - A proposal that has the same screens and transitions as the current app, only restyled, is flagged.
 - Theme text contrast is measured (WCAG ratios).
+- With a taste dictionary, every blacklist entry is tested or judged for every proposal, and a proposal whose score reaches the limit fails.
 
 Errors come with the file, the line and a fix, written for the agent to act on.
 
@@ -119,18 +148,24 @@ Errors come with the file, the line and a fix, written for the agent to act on.
 | --- | --- |
 | `redesign status` | Where the project stands and what to do next |
 | `redesign scan` | Screen candidates, transitions and hints from the code |
-| `redesign guide [topic]` | Instructions for the agent: `start`, `inventory`, `proposal`, `iterate`, `apply`, `format` |
+| `redesign guide [topic]` | Instructions for the agent: `start`, `inventory`, `proposal`, `iterate`, `apply`, `format`, `taste` |
 | `redesign kit` | Mockup kit reference: classes and icon names |
 | `redesign scaffold [id]` | Start a proposal by copying an existing design (`--from current` or a proposal id) |
 | `redesign check [inventory\|<id>]` | Validate; exits 1 on errors |
 | `redesign open` / `redesign stop` | Start or stop the background viewer |
 | `redesign feedback` | Comments left in the viewer; `redesign feedback done <id> --note "…"` closes one |
 | `redesign handoff [id]` | Implementation brief for a proposal (`--out FILE`) |
+| `redesign taste` | Your taste dictionary as the agent reads it (`--all`, `--platform web`) |
+| `redesign taste init` | Create the dictionary with a starter blacklist (`--empty`, `--lang ja`, `--project`) |
+| `redesign taste add` | Record a look: `--avoid` or `--like`, a title, `--note`, `--platform`, `--tag`, `--weight`, `--image`, `--source`, `--id`, `--detect`, `--project` |
+| `redesign taste list` / `show <id>` / `remove <id>` | Inspect and prune the dictionary |
+| `redesign taste review <id>` | Start the review of a proposal against the blacklist |
+| `redesign shot <design>` | Write a PNG of every screen, for review by eye (`--screen ID`, `--scale 2`). Needs Chrome, Edge, Brave or Chromium |
 | `redesign install <claude\|codex>` | Install the agent skill (`--project` for this repository only) |
 | `redesign mcp` | Run as an MCP server over stdio |
 | `redesign demo` | Open the viewer on the bundled example |
 
-`--root DIR` selects the project, `--json` gives machine-readable output for `scan`, `status`, `check` and `feedback`.
+`--root DIR` selects the project, `--json` gives machine-readable output for `scan`, `status`, `check`, `feedback` and `taste`.
 
 ## What the scan understands
 
@@ -156,15 +191,19 @@ It also reports what tends to get lost in a redesign: declared permissions and c
 - Mockups are served with a Content Security Policy that allows no scripts and no network access. The agent writes them; they cannot run code in your browser or load anything remote.
 - Nothing is sent anywhere. The tool makes no network requests.
 - Source code is changed only by the `apply` step, and only when you ask for it.
+- `redesign shot` starts a browser that is already installed on your machine, headless and with a throwaway profile, and points it only at the local viewer's screen pages.
 
 ## Status and limits
 
-This is version 0.1.
+This is version 0.2.
 
 - The scan is tested against small fixtures for each stack listed above, not against large real projects. Expect gaps; `redesign scan` output is a starting point.
 - The workflow was developed on the bundled SwiftUI example. The Claude Code plugin is validated with `claude plugin validate` and loads with `--plugin-dir`. The Codex skill and MCP setup follow the Codex documentation but have not been run in Codex yet.
 - Mockups are low-fidelity HTML at the device's real size. They show structure, content and flow. They are not a pixel-accurate rendering of native controls.
-- Quality depends on the agent and the model. The checks guarantee completeness and consistency, not taste.
+- Quality depends on the agent and the model. The checks guarantee completeness and consistency. Taste is checked only as far as you wrote it down in the dictionary.
+- The taste dictionary is new in 0.2 and has not been through a full agent session yet. Its automatic rules are pattern checks on the HTML and CSS of the mockups; they do not look at a rendered picture. Everything else rests on the agent's verdicts.
+- Entries are added through the CLI or the agent. There is no browser extension or phone shortcut for capturing them yet.
+- `redesign shot` is tested with Chrome on Linux. On macOS and Windows it looks for Chrome, Edge, Brave and Chromium in the usual places, but has not been run there.
 - Tested on Linux with Node.js 20 and 22. macOS is expected to behave the same; Windows is untested.
 - The example under `examples/tsundoku-ios` is a trimmed sample for the scan and the demo. It is not a buildable Xcode project.
 
@@ -172,7 +211,7 @@ This is version 0.1.
 
 ```sh
 npm install        # dev tools only; the package has no runtime dependencies
-npm test           # node:test, about 100 tests
+npm test           # node:test, about 120 tests (REDESIGN_TEST_SHOT=1 adds one that needs a browser)
 npm run typecheck  # tsc --checkJs over src/
 npm run build:icons
 ```
@@ -186,6 +225,7 @@ npm run build:icons
 | `viewer/` | the viewer (plain ES modules, no build step) |
 | `kit/` | the mockup stylesheet and icons |
 | `playbook/` | the instructions `redesign guide` prints |
+| `taste/starter/` | the starter blacklist that `redesign taste init` installs |
 | `skills/`, `agent/skill/` | the Claude Code plugin skills and the installable skill |
 
 ## License

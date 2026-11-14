@@ -23,7 +23,7 @@ If you ever lose track (long session, compacted context, new session), run `rede
 | 4. Iterate | `redesign guide iterate` | revised or additional proposals, driven by the user's comments |
 | 5. Apply | `redesign guide apply` | the chosen proposal implemented in the real code — only when the user asks |
 
-Reference material: `redesign guide format` (file formats and HTML annotations) and `redesign kit` (mockup classes and icons).
+Reference material: `redesign guide format` (file formats and HTML annotations), `redesign kit` (mockup classes and icons) and `redesign guide taste` (the user's taste dictionary).
 
 ## Rules that always apply
 
@@ -32,6 +32,7 @@ Reference material: `redesign guide format` (file formats and HTML annotations) 
 - **Proposals differ in structure**, not just in colors: what lives on which screen, how many taps things take, what the navigation is.
 - **Stay inside `.redesign/`** until the user asks you to apply a proposal. Phases 1–4 never modify the app's source code.
 - **Write UI copy in the app's own language** (see `app.language`), using the labels and domain words you found in the code.
+- **Respect the user's taste dictionary.** If `redesign status` shows a `taste` line, the user has recorded looks to avoid and looks they like. Read them with `redesign taste` before designing, and review each proposal against the blacklist (`redesign guide taste`). A proposal that comes too close is reworked, not explained away.
 - **Be frugal**: read each source file once, keep fragments compact, copy unchanged screens instead of rewriting them.
 - **Be honest about trade-offs.** Every proposal lists what it costs. When you present, say what you would pick and why, and what you are unsure about.
 
@@ -41,6 +42,7 @@ After `redesign open`, tell the user the URL and give a compact summary:
 
 - one line on the current app (screens, navigation, the main problems you found);
 - per proposal: its name, the structural idea in a sentence, the main gain, the main cost;
-- anything that needs their decision (dropped features, open questions).
+- anything that needs their decision (dropped features, open questions);
+- when there is a taste dictionary: which proposals still resemble something on the blacklist (`W_TASTE`), and what. They should hear it from you before they see it.
 
 Then ask which direction they prefer or what to change. They can also leave comments on screens in the viewer; you will see them with `redesign feedback`.

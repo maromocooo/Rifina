@@ -1,4 +1,5 @@
 # redesign runtime files
 .server.json
 .server.log
+.shots/
 scan.json

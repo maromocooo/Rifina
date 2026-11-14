@@ -529,7 +529,9 @@ test('the example project is valid and its numbers add up', (t) => {
   write(dir, { '.redesign/scan.json': scan(dir) });
   const p = loadProject(dir);
   assert.ok(p.scan && p.scan.candidates.length >= 15);
-  assert.deepEqual(codes(p), [], JSON.stringify(p.diagnostics, null, 2));
+  // one deliberate warning: proposal B shows what a match with the taste dictionary looks like
+  assert.deepEqual(codes(p), ['W_TASTE'], JSON.stringify(p.diagnostics, null, 2));
+  assert.equal(p.diagnostics[0].scope, 'proposal:b');
   assert.equal(p.features.length, 32);
   assert.equal(p.current.screens.length, 15);
   assert.deepEqual(p.proposals.map((d) => [d.id, d.strategy, d.screens.length, d.metrics.placed, d.metrics.total, d.metrics.coreAvgTaps]), [

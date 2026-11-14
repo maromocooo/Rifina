@@ -18,6 +18,8 @@ With other counts, cover the range (2: conservative + bold; 4+: add distinct str
 
 Each proposal also gets its own visual direction (theme), chosen to suit its idea and the app's subject — not a random palette. Keep text contrast readable; `check` measures it.
 
+If the user has a taste dictionary (the project facts below say so), read it now with `redesign taste`: the looks on its blacklist are off the table for every proposal, and the looks they like are a direction to take, not screens to copy.
+
 ## Method
 
 Work in this order; steps 1–4 are thinking, not files.
@@ -29,6 +31,7 @@ Work in this order; steps 1–4 are thinking, not files.
 5. **Write `proposal.json`**: name, tagline, strategy, concept, `addresses` (pain point ids), `tradeoffs`, theme, navigation, entry, screens (with `replaces`).
 6. **Write the fragments**, entry screen first, then outward. Mark `data-feature` and `data-goto` as you go, following your feature map.
 7. **`redesign check <id>`** and fix until it passes.
+8. **Taste review**, when there is a dictionary: `redesign taste review <id>`, judge the proposal against the blacklist as `redesign guide taste` describes, and check again.
 
 Shortcut for a conservative proposal: `redesign scaffold <id> --from current` copies the current screens as a starting point; then merge, move and rewrite. For anything structural or bold, start from a blank directory so the old structure does not anchor you.
 
@@ -59,8 +62,10 @@ Depart from a convention only when the proposal's idea needs it, and say so in `
 - `E_COVERAGE` — a feature is not placed: add it to a mockup (preferred) or drop it with a reason.
 - `E_UNREACHABLE` — a screen has no way in.
 - `E_GOTO` / `E_FEATURE_ID` — typo; see the suggestion.
-- `W_SAME_STRUCTURE`, `W_CONTRAST`, `W_DROP_CORE` — read and act on these; they are about quality, not syntax.
+- `E_TASTE_REVIEW` — blacklist entries are waiting for your verdict: `redesign taste review <id>`.
+- `E_TASTE` — the proposal is too close to the user's blacklist: rework the design (`redesign guide taste`), do not argue with the score.
+- `W_SAME_STRUCTURE`, `W_CONTRAST`, `W_DROP_CORE`, `W_TASTE` — read and act on these; they are about quality, not syntax.
 
 Look at the metrics line (screens, taps to core features) and compare with the current app: if the numbers did not improve, reconsider the structure before polishing. Then run `redesign status` for the next step.
 
-If your environment can run sub-agents in parallel, you may give each proposal to one, with: the path to `.redesign/inventory.json`, the brief, its assigned id and strategy, and the instruction to follow `redesign guide proposal` and finish with a clean `redesign check <id>`. Review their output yourself before presenting.
+If your environment can run sub-agents in parallel, you may give each proposal to one, with: the path to `.redesign/inventory.json`, the brief, its assigned id and strategy, and the instruction to follow `redesign guide proposal` and finish with a clean `redesign check <id>`. Review their output yourself before presenting — the taste review in particular is better done by someone other than the author.

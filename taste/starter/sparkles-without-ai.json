@@ -1,0 +1,19 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Sparkles and magic wands on ordinary features",
+    "ja": "ふつうの機能にキラキラや魔法の杖をつける"
+  },
+  "note": {
+    "en": "A sparkle icon, a magic wand or an \"AI\" badge on a feature that is plain search, sorting or a list of suggestions. Mark something as AI only when it is, and even then say what it does.",
+    "ja": "ただの検索・並べ替え・おすすめ一覧に、キラキラのアイコンや魔法の杖、「AI」バッジをつける。AI だと示すのは本当に AI のときだけにして、そのときも何をする機能かを書く。"
+  },
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "icons",
+    "copy"
+  ],
+  "weight": 2
+}

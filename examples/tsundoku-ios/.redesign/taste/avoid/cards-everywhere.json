@@ -1,0 +1,25 @@
+{
+  "schema": "redesign/taste-entry@1",
+  "title": "なんでもカードに入れる",
+  "note": "内容をひとつ残らず、同じ角丸・同じ影のカードに切り分ける。1 画面に 7 枚以上、あるいはカードの中にカード。リスト・セクション・余白で組み、カードは本当に目立たせたいものだけに使う。",
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "layout"
+  ],
+  "weight": 2,
+  "detect": [
+    {
+      "type": "class",
+      "name": "rd-card",
+      "min": 7
+    },
+    {
+      "type": "class",
+      "name": "rd-card",
+      "within": "rd-card"
+    }
+  ],
+  "added": "2026-11-14"
+}

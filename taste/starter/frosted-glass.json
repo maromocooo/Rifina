@@ -1,0 +1,25 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Frosted-glass panels",
+    "ja": "すりガラス風のパネル"
+  },
+  "note": {
+    "en": "Translucent, blurred cards floating over a colorful background (backdrop-filter: blur). On the web this reads as a template. Not applied to iOS and Android, where system materials are part of the platform.",
+    "ja": "カラフルな背景の上に浮かぶ、半透明でぼかしたカード（backdrop-filter: blur）。Web ではテンプレートに見える。システムのマテリアルが標準の iOS・Android には適用しない。"
+  },
+  "platforms": [
+    "web",
+    "desktop"
+  ],
+  "tags": [
+    "surface"
+  ],
+  "weight": 2,
+  "detect": [
+    {
+      "type": "css",
+      "pattern": "backdrop-filter\\s*:[^;}]*blur"
+    }
+  ]
+}

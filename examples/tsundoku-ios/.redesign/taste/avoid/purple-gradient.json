@@ -1,0 +1,26 @@
+{
+  "schema": "redesign/taste-entry@1",
+  "title": "紫・インディゴ・ピンク系のグラデーション",
+  "note": "ヘッダー・ボタン・背景に敷いた、紫／インディゴ／マゼンタ系のグラデーション。生成されたデザインだといちばん気づかれやすい特徴。アプリの題材から決めた単色を使う。",
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "color",
+    "gradient"
+  ],
+  "weight": 3,
+  "detect": [
+    {
+      "type": "gradient",
+      "hue": [
+        235,
+        335
+      ]
+    }
+  ],
+  "images": [
+    "generated-home.png"
+  ],
+  "added": "2026-11-14"
+}

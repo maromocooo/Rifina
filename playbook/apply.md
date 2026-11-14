@@ -16,6 +16,8 @@ It prints, for every new screen: its mockup file, which current screens it repla
 
 Read the mockup fragments for layout and content. They are reference renderings — implement with the project's own components and idioms, not by porting HTML.
 
+If the user keeps a taste dictionary (the project facts below say so), read it with `redesign taste` now. The mockups were reviewed against its blacklist; the real code can still bring a blacklisted look back, through a default component style, a library theme or a leftover asset. The dictionary holds for what you build, not only for what was drawn.
+
 ## 3. Plan, then build in small steps
 
 1. Check the working tree is clean and create a branch.
@@ -31,6 +33,7 @@ After each step: build, and run the tests if the project has them. Fix what you 
 When finished, go through the handoff's "Must host" lists and the system features one by one and confirm each is reachable in the running app. Report:
 
 - what was implemented, and anything that deviates from the mockups and why;
+- anything in the result that resembles an entry on the user's blacklist, if they keep a taste dictionary;
 - any feature you could not verify (for example because it needs a device capability);
 - follow-ups you recommend.
 

@@ -1,0 +1,30 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Indigo or violet accent chosen by default",
+    "ja": "とりあえず選んだインディゴ／バイオレットのアクセント色"
+  },
+  "note": {
+    "en": "An indigo or violet accent color picked because it is the usual default, not because it has anything to do with the app. Does not count when the app already uses that color today.",
+    "ja": "アプリとは関係なく、よくある初期値だからという理由で選ばれたインディゴやバイオレットのアクセント色。いまのアプリがすでにその色を使っている場合は数えない。"
+  },
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "color"
+  ],
+  "weight": 2,
+  "detect": [
+    {
+      "type": "theme",
+      "key": "accent",
+      "hue": [
+        235,
+        290
+      ],
+      "minSaturation": 0.4,
+      "unlessCurrent": true
+    }
+  ]
+}

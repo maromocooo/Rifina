@@ -1,0 +1,19 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Stat tiles as the default opening",
+    "ja": "とりあえず数字のタイルを並べる"
+  },
+  "note": {
+    "en": "A row of tiles with a big number, a small label and a trend arrow at the top of a screen, when nobody opened the app to read numbers. Show what the person came to do first. Numbers go where a decision depends on them.",
+    "ja": "画面のいちばん上に、大きな数字・小さなラベル・増減の矢印を載せたタイルを並べる。数字を見に来たわけではない画面でもそうしてしまう。まず、その人がやりに来たことを見せる。数字は、判断に必要な場所に置く。"
+  },
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "layout",
+    "dashboard"
+  ],
+  "weight": 2
+}

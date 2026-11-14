@@ -3,6 +3,7 @@ import { DIR_NAME } from '../util.mjs';
 import { SPECIAL_GOTO } from './project.mjs';
 import { contrastIssues } from './theme.mjs';
 import { kitClasses, kitIcons, closest } from './kit.mjs';
+import { displayPath } from './taste.mjs';
 
 /** @typedef {import('./project.mjs').Project} Project */
 /** @typedef {import('./project.mjs').Design} Design */
@@ -61,6 +62,10 @@ export function validateProject(project, diag) {
   }
   for (const ig of project.ignored) {
     if (!ig.reason) diag.warn('W_SCHEMA', 'inventory', `ignored entry "${ig.key}" has no "reason"`, { file: invFile });
+  }
+
+  for (const p of project.taste.problems) {
+    diag.warn('W_TASTE_ENTRY', 'project', `taste dictionary: ${p.message}`, { file: displayPath(p.file, project.root), fix: 'Fix the entry (format: `redesign guide taste`); until then it is ignored.' });
   }
 
   reconcileScan(project, diag);
@@ -130,6 +135,8 @@ export function validateProject(project, diag) {
       diag.warn('W_CONTRAST', scope, `theme contrast is low: ${c.pair} is ${c.ratio}:1 (needs ${c.min}:1)`, { file: jsonFile, fix: 'Adjust the theme colors.' });
     }
 
+    checkTaste(d, diag);
+
     const twin = [current, ...project.proposals].find((o) => o !== d && o.loaded && sameStructure(o, d));
     if (twin) {
       diag.warn('W_SAME_STRUCTURE', scope, `has the same screens, navigation and transitions as ${twin.kind === 'current' ? 'the current app' : `proposal "${twin.id}"`}`, {
@@ -137,6 +144,48 @@ export function validateProject(project, diag) {
         fix: 'A proposal should change structure (what lives where, how you get there), not only colors.',
       });
     }
+  }
+}
+
+/**
+ * How close a proposal is to what the user said they do not want to see
+ * (the avoid list of their taste dictionary).
+ */
+function checkTaste(/** @type {Design} */ d, /** @type {Diag} */ diag) {
+  const t = d.taste;
+  if (!t) return;
+  const jsonFile = `${d.relDir}/proposal.json`;
+  const where = (/** @type {import('./taste.mjs').TasteMatch} */ m) => {
+    const parts = [];
+    if (m.where.length) parts.push(`${m.where[0].screen ? `${m.where[0].screen}${m.where[0].line ? `:${m.where[0].line}` : ''} ` : ''}${m.where[0].detail}${m.where.length > 1 ? `, +${m.where.length - 1} more` : ''}`);
+    if (m.why) parts.push(`${m.screens.length ? `${m.screens.join(', ')}: ` : ''}${m.why}`);
+    return parts.length ? ` (${parts.join(' — ')})` : '';
+  };
+  const list = t.matches.map((m) => `"${m.title}" [${m.weight}]${where(m)}`).join('; ');
+
+  if (t.pending.length) {
+    diag.error('E_TASTE_REVIEW', d.scope, `${t.pending.length} blacklist entr${t.pending.length === 1 ? 'y has' : 'ies have'} not been judged for this proposal: ${t.pending.join(', ')}`, {
+      file: t.reviewFile,
+      fix: `Run \`redesign taste review ${d.id}\`, compare each entry with the mockups, and set its "match" to true or false with a "why" in ${t.reviewFile}. \`redesign guide taste\` explains how.`,
+    });
+  }
+  if (t.score >= t.limit) {
+    diag.error('E_TASTE', d.scope, `too close to the user's blacklist — score ${t.score}, limit ${t.limit}: ${list}`, {
+      file: jsonFile,
+      fix: 'Rework the design until these no longer apply: change the screens named here, or rethink the direction if the idea itself is the problem. Do not edit the dictionary or flip a verdict to get past this.',
+    });
+  } else if (t.matches.length) {
+    diag.warn('W_TASTE', d.scope, `resembles the user's blacklist — score ${t.score} of ${t.limit}: ${list}`, { file: jsonFile, fix: 'Remove these traits where you can; the user asked not to see them.' });
+  }
+  if (t.stale.length && !t.pending.length) {
+    diag.warn('W_TASTE_STALE', d.scope, `screens changed since the taste review: ${t.stale.join(', ')}`, {
+      file: t.reviewFile,
+      fix: `Look at them again against the blacklist, update the verdicts if anything changed, then run \`redesign taste review ${d.id}\` to record the new revisions.`,
+    });
+  }
+  for (const p of t.problems) diag.warn('W_TASTE_REVIEW', d.scope, p, { file: t.reviewFile });
+  for (const id of t.unknownInspiredBy) {
+    diag.warn('W_REF', d.scope, `"inspiredBy" names "${id}", which is not in the like list of the taste dictionary`, { file: jsonFile, fix: 'Use an id shown by `redesign taste`, or remove it.' });
   }
 }
 

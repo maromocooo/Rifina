@@ -79,6 +79,43 @@ export function parseHex(/** @type {string} */ hex) {
   return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 }
 
+const NAMED = /** @type {Record<string, string>} */ ({
+  black: '#000000', white: '#ffffff', gray: '#808080', grey: '#808080', silver: '#c0c0c0',
+  red: '#ff0000', crimson: '#dc143c', orange: '#ffa500', gold: '#ffd700', yellow: '#ffff00',
+  lime: '#00ff00', green: '#008000', teal: '#008080', cyan: '#00ffff', aqua: '#00ffff', turquoise: '#40e0d0',
+  skyblue: '#87ceeb', blue: '#0000ff', navy: '#000080', indigo: '#4b0082', violet: '#ee82ee', purple: '#800080',
+  rebeccapurple: '#663399', magenta: '#ff00ff', fuchsia: '#ff00ff', orchid: '#da70d6', pink: '#ffc0cb', hotpink: '#ff69b4', deeppink: '#ff1493',
+});
+
+/**
+ * Hue (0–360), saturation and lightness (0–1) of a CSS color written as hex,
+ * rgb(), hsl() or one of the common names. Null for anything else.
+ * @param {string} color
+ * @returns {{h: number, s: number, l: number} | null}
+ */
+export function toHsl(color) {
+  const v = color.trim().toLowerCase();
+  const hsl = /^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/.exec(v);
+  if (hsl) return { h: ((Number(hsl[1]) % 360) + 360) % 360, s: Math.min(1, Number(hsl[2]) / 100), l: Math.min(1, Number(hsl[3]) / 100) };
+  /** @type {[number, number, number] | null} */
+  let rgb = parseHex(NAMED[v] ?? v);
+  if (!rgb) {
+    const m = /^rgba?\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)/.exec(v);
+    if (!m) return null;
+    const ch = (/** @type {string} */ x) => Math.max(0, Math.min(255, x.endsWith('%') ? (parseFloat(x) / 100) * 255 : parseFloat(x)));
+    rgb = [ch(m[1]), ch(m[2]), ch(m[3])];
+  }
+  const [r, g, b] = rgb.map((x) => x / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) * 60 : max === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60;
+  return { h, s, l };
+}
+
 function luminance(/** @type {[number, number, number]} */ rgb) {
   const [r, g, b] = rgb.map((v) => {
     const c = v / 255;

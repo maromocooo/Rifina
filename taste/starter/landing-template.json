@@ -1,0 +1,19 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "The landing-page template",
+    "ja": "ランディングページの定型"
+  },
+  "note": {
+    "en": "A centered headline, one line of grey text, two buttons side by side, then three identical cards with an icon on top of each. The layout every generated site opens with. Start from whatever is most characteristic of this product.",
+    "ja": "中央寄せの見出し、グレーの一文、横並びのボタン 2 つ、その下に、アイコンを上に載せた同じ形のカードが 3 枚。生成されたサイトが決まって最初に出す構成。この製品ならではのものから始める。"
+  },
+  "platforms": [
+    "web"
+  ],
+  "tags": [
+    "layout",
+    "structure"
+  ],
+  "weight": 2
+}

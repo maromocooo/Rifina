@@ -9,10 +9,25 @@ export const BIN = path.join(ROOT, 'bin', 'redesign');
 export const FIXTURES = path.join(ROOT, 'test', 'fixtures');
 export const EXAMPLE = path.join(ROOT, 'examples', 'tsundoku-ios');
 
+// Tests must not read the taste dictionary of whoever runs them. Point the personal
+// dictionary at a path that does not exist; tests of the dictionary use `personalTaste`.
+process.env.REDESIGN_TASTE_DIR = path.join(os.tmpdir(), `redesign-no-taste-${process.pid}`);
+
 /** A temp directory that is removed when the test (or suite) finishes. */
 export function tmp(t) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'redesign-test-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+/** An empty personal taste dictionary for one test; the previous setting comes back afterwards. */
+export function personalTaste(t) {
+  const dir = path.join(tmp(t), 'taste');
+  const before = process.env.REDESIGN_TASTE_DIR;
+  process.env.REDESIGN_TASTE_DIR = dir;
+  t.after(() => {
+    process.env.REDESIGN_TASTE_DIR = before;
+  });
   return dir;
 }
 

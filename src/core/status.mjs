@@ -70,7 +70,15 @@ export function computeStatus(project) {
 
   if (broken.length) {
     st.phase = 'proposals-fix';
-    for (const id of broken) st.next.push(`Fix proposal "${id}": \`${TOOL} check ${id}\` lists ${plural(errorsIn(project, `proposal:${id}`).length, 'error')}.`);
+    for (const id of broken) {
+      const errs = errorsIn(project, `proposal:${id}`);
+      // taste comes last: there is no point judging the look of a proposal that is still incomplete
+      if (errs.every((e) => e.code === 'E_TASTE_REVIEW')) {
+        st.next.push(`Review proposal "${id}" against the user's taste dictionary: \`${TOOL} taste review ${id}\` (how: \`${TOOL} guide taste\`).`);
+      } else if (errs.every((e) => e.code === 'E_TASTE' || e.code === 'E_TASTE_REVIEW')) {
+        st.next.push(`Rework proposal "${id}": it is too close to the user's blacklist. \`${TOOL} check ${id}\` names what matches, \`${TOOL} guide taste\` says how to rework and review again.`);
+      } else st.next.push(`Fix proposal "${id}": \`${TOOL} check ${id}\` lists ${plural(errs.length, 'error')}.`);
+    }
     return st;
   }
 
@@ -84,6 +92,7 @@ export function computeStatus(project) {
     st.phase = 'proposals';
     const id = nextProposalId(project);
     st.next.push(`${done} of ${target} proposals are complete. Run \`${TOOL} guide proposal\` and create proposal "${id}" in ${DIR_NAME}/proposals/${id}/.`);
+    if (project.taste.active) st.next.push(`The user keeps a taste dictionary. Read it with \`${TOOL} taste\` before you design.`);
     if (done === 0) st.next.push(`Tip: \`${TOOL} open\` now, so the user can watch proposals appear.`);
     return st;
   }
@@ -120,6 +129,10 @@ export function formatStatus(project) {
     return `${p.id} ${mark(errs === 0)}${p.name ? ` ${p.name}` : ''}${errs ? c.red(` (${plural(errs, 'error')})`) : ''}`;
   });
   out.push(`  proposals  ${st.proposals.done} of ${st.proposals.target}${props.length ? `   ${props.join(' · ')}` : ''}`);
+  if (project.taste.active) {
+    const avoid = project.taste.entries.filter((e) => e.list === 'avoid').length;
+    out.push(`  taste      ${avoid} to avoid · ${project.taste.entries.length - avoid} liked · a proposal scoring ${project.taste.limit}+ against the blacklist is reworked`);
+  }
   if (st.openFeedback || project.feedback.selected) {
     out.push(`  feedback   ${st.openFeedback ? `${plural(st.openFeedback, 'open comment')}` : 'no open comments'}${project.feedback.selected ? ` · selected: ${project.feedback.selected}` : ''}`);
   }
@@ -166,7 +179,7 @@ export function formatCheck(project, opts = {}) {
     groups.push({
       scope: p.scope,
       title: `proposal ${p.id}`,
-      summary: p.loaded ? `${p.name || '(unnamed)'} — ${plural(m.screens, 'screen')} · ${plural(m.transitions, 'transition')} · features ${m.placed}/${m.total} placed${p.dropped.length ? `, ${p.dropped.length} dropped` : ''}${m.coreAvgTaps != null ? ` · core features in ${m.coreAvgTaps} taps avg` : ''}` : 'could not be loaded',
+      summary: p.loaded ? `${p.name || '(unnamed)'} — ${plural(m.screens, 'screen')} · ${plural(m.transitions, 'transition')} · features ${m.placed}/${m.total} placed${p.dropped.length ? `, ${p.dropped.length} dropped` : ''}${m.coreAvgTaps != null ? ` · core features in ${m.coreAvgTaps} taps avg` : ''}${p.taste?.considered ? ` · blacklist ${p.taste.score}/${p.taste.limit}` : ''}` : 'could not be loaded',
     });
   }
 

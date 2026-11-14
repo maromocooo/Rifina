@@ -13,6 +13,7 @@
     "手動入力を追加シートに畳み込んだぶん、シートが縦に長くなる",
     "ダーク基調なので、明るい場所での読みやすさは外観の設定に頼ることになる"
   ],
+  "inspiredBy": ["one-thing-first", "one-accent"],
   "theme": {
     "scheme": "dark",
     "colors": { "bg": "#14161c", "surface": "#20242d", "text": "#f3f0e8", "muted": "#a39e92", "accent": "#f0b24a", "onAccent": "#1b1405", "border": "#313744", "success": "#5fcf8f", "warning": "#f0b24a", "danger": "#ff7b6b" },

@@ -61,7 +61,7 @@ test('initialize negotiates the protocol version and returns instructions', asyn
 test('tools/list describes every tool with a JSON schema', async () => {
   const res = await handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { root: '/' });
   const names = res.result.tools.map((x) => x.name);
-  assert.deepEqual(names, ['redesign_status', 'redesign_guide', 'redesign_scan', 'redesign_check', 'redesign_kit', 'redesign_scaffold', 'redesign_open', 'redesign_feedback', 'redesign_handoff']);
+  assert.deepEqual(names, ['redesign_status', 'redesign_guide', 'redesign_scan', 'redesign_check', 'redesign_kit', 'redesign_scaffold', 'redesign_open', 'redesign_feedback', 'redesign_handoff', 'redesign_taste', 'redesign_shot']);
   for (const tool of res.result.tools) {
     assert.equal(tool.inputSchema.type, 'object', tool.name);
     assert.ok(tool.description.length > 40, tool.name);
@@ -93,6 +93,36 @@ test('tools mirror the CLI commands', async (t) => {
 
   const scaffold = await call(root, 'redesign_scaffold', { id: 'd', from: 'b' });
   assert.match(text(scaffold), /Created \.redesign\/proposals\/d\//);
+});
+
+test('the taste dictionary through tools: read, add, review, remove', async (t) => {
+  const root = copyExample(t);
+  const brief = text(await call(root, 'redesign_taste'));
+  assert.match(brief, /^# Taste dictionary — for Tsundoku \(ios \+ mobile\)/);
+  assert.match(brief, /`home-stat-tiles` ホームに数字のタイルを並べる/);
+  assert.match(text(await call(root, 'redesign_guide', { topic: 'taste' })), /^# redesign — the taste dictionary/);
+
+  const added = await call(root, 'redesign_taste', { action: 'add', list: 'avoid', title: 'Glass cards', note: 'Blurred translucent panels.', platforms: ['ios'], weight: 5, project: true, detect: [{ type: 'css', pattern: 'backdrop-filter' }] });
+  assert.equal(added.result.isError, false, text(added));
+  assert.match(text(added), /Added to the blacklist \(avoid\): `glass-cards`/);
+  assert.match(text(await call(root, 'redesign_taste', { action: 'show', id: 'glass-cards' })), /weight 5, project dictionary/);
+  assert.match(text(await call(root, 'redesign_taste', { action: 'list' })), /\[5\] glass-cards/);
+
+  // one screen now uses it: the proposal is over the limit, and the tool result is an error
+  fs.appendFileSync(path.join(root, '.redesign/proposals/a/screens/library.html'), '<div style="backdrop-filter: blur(12px)">x</div>\n');
+  const check = await call(root, 'redesign_check', { only: 'a' });
+  assert.equal(check.result.isError, true);
+  assert.match(text(check), /E_TASTE {2}too close to the user's blacklist — score 5, limit 5: "Glass cards" \[5\]/);
+  assert.match(text(await call(root, 'redesign_taste', { action: 'review', id: 'a' })), /`glass-cards` Glass cards — MATCH: library:\d+ backdrop-filter/);
+
+  const missing = await call(root, 'redesign_taste', { action: 'add', title: 'No list given' });
+  assert.equal(missing.result.isError, true);
+  assert.equal((await call(root, 'redesign_taste', { action: 'remove', id: 'glass-cards' })).result.isError, false);
+  assert.equal((await call(root, 'redesign_check', { only: 'a' })).result.isError, false);
+
+  const shot = await call(root, 'redesign_shot', { design: 'zz' });
+  assert.equal(shot.result.isError, true);
+  assert.match(text(shot), /no design "zz"/);
 });
 
 test('a failing command is a tool result with isError, not a protocol error', async (t) => {
@@ -157,7 +187,7 @@ test('stdio transport: one JSON message per line, in order, nothing else on stdo
   s.send('');
   s.send([{ jsonrpc: '2.0', id: 4, method: 'ping' }, { jsonrpc: '2.0', id: 5, method: 'tools/list' }]);
   assert.equal((await s.read()).id, 4);
-  assert.equal((await s.read()).result.tools.length, 9);
+  assert.equal((await s.read()).result.tools.length, 11);
 
   assert.equal(await s.close(), 0, 'exits cleanly when stdin closes');
 });
@@ -181,7 +211,7 @@ test('works with the official MCP client', async (t) => {
   assert.equal(client.getServerVersion().name, 'redesign');
   assert.match(client.getInstructions(), /Never change the app's source code/);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 9);
+  assert.equal(tools.length, 11);
   const status = await client.callTool({ name: 'redesign_status', arguments: {} });
   assert.match(status.content[0].text, /proposals {2}3 of 3/);
   await assert.rejects(client.callTool({ name: 'nope', arguments: {} }), /Unknown tool/);

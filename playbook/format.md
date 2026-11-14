@@ -10,6 +10,8 @@ Everything lives in `.redesign/` at the project root. You write the files with y
   proposals/<id>/proposal.json   one redesign proposal (ids: a, b, c, …)
   proposals/<id>/screens/<id>.html
   proposals/<id>/theme.css       optional extra CSS for that proposal
+  proposals/<id>/taste-review.json   your verdicts against the user's blacklist (see `redesign guide taste`)
+  taste/                         this project's part of the taste dictionary (the personal part is in ~/.redesign/taste/)
   feedback.json                  written by the viewer (read it with `redesign feedback`)
 ```
 
@@ -91,6 +93,7 @@ Every `[high]` candidate from `redesign scan` must be accounted for: as a screen
   "concept": "2–4 sentences: what changes structurally, and who benefits.",
   "addresses": ["p1", "p3"],                   // painPoints ids this proposal fixes
   "tradeoffs": ["An honest cost of this direction."],
+  "inspiredBy": ["calm-lists"],                // optional: ids of "like" entries in the taste dictionary this proposal follows
   "theme": { /* Theme */ },
   "navigation": { "type": "tabs", "items": [{ "screen": "home", "label": "ホーム", "icon": "home" }] },
   "entry": "home",

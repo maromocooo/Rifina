@@ -13,6 +13,7 @@
 - **見た目ではなく機能から始めます。** 最初の成果物は棚卸しです。ユーザーに何ができるか、それがどこにあるか、どこが使いにくいかを、ソースファイルへの参照つきで書き出します。各案は、その同じ機能を組み替えたものです。
 - **機能が黙って消えません。** モックアップ上の要素に印がついてはじめて、その機能は「配置済み」と数えられます。案から外す機能は、理由をつけて「廃止」に書く必要があります。すべての案がすべての機能を説明するまで `redesign check` は通りません。
 - **成果物は画面遷移です。** 案はどれも、画面と遷移（プッシュ・シート・全画面・ダイアログ・タブ）の地図で、各機能が起動から何タップ先にあるかも出ます。現状のアプリも同じ地図になるので、前後を比べられます。
+- **避けたい見た目を覚えています。** 「AI っぽい」と感じる見た目と、好きな見た目を、自分の言葉とスクリーンショットで「好みの辞書」に残せます。エージェントは案をつくる前にそれを読みます。できた案はブラックリストと照らし合わせて採点され、近すぎる案は作り直しになります。
 - **手元のエージェントとサブスクリプションで動きます。** API キーもホストされたサービスもありません。`redesign` は小さなローカル CLI（Node.js、依存パッケージなし）で、状態を持ち、次にやることをエージェントに伝え、書かれたものを検証します。読むのと設計するのはエージェントです。
 
 ## まず結果を見る
@@ -36,7 +37,7 @@ claude plugin marketplace add maromocooo/redesign
 claude plugin install redesign@maromocooo
 ```
 
-CLI はプラグインに同梱されています。スキルは `/redesign:start`、`/redesign:iterate`、`/redesign:apply` です。
+CLI はプラグインに同梱されています。スキルは `/redesign:start`、`/redesign:iterate`、`/redesign:apply`、`/redesign:taste` です。
 
 ### Claude Code / Codex（CLI とスキル）
 
@@ -79,11 +80,34 @@ codex mcp add redesign -- redesign mcp
 /redesign apply b        # 頼んだときだけ: 案 B を実際のコードに実装する
 ```
 
-プラグインの場合は `/redesign:iterate` と `/redesign:apply b` です。`apply` を頼むまで、`.redesign/` の外は変更されません。
+プラグインの場合は `/redesign:iterate` と `/redesign:apply b` です。`apply` を頼むまで、`.redesign/` の外は変更されません。例外は個人用の好みの辞書だけで、これも追加を頼んだときにしか変わりません。
 
 ![比較表。画面数、コア機能までの平均タップ数、解決する課題、各機能の置き場所を、現状と 3 案で比べる](docs/compare.png)
 
 ![選んだ画面を、遷移図の横でクリックできるプロトタイプとして開いたところ](docs/detail.png)
+
+## 好みの辞書
+
+エージェントに任せると、どの案も似た見た目に寄っていきます。好みの辞書は、もう見たくない見た目と、好きな見た目を書き留めておく場所です。エージェントはそれを踏まえて案をつくり、できた案は辞書と照らし合わせて確かめられます。
+
+```sh
+redesign taste init --lang ja   # 任意: 生成されたデザインによくある特徴を集めた、最初のブラックリスト
+redesign taste add --avoid "ホームに数字のタイルを並べる" --note "最初の画面に、連続日数や達成率のタイルが並んでいる。読みに来たのに、成績表を見せられている感じがする。" --platform ios --image ~/Desktop/shot.png --id home-stat-tiles
+redesign taste add --like "開いたら、やることが 1 つだけ大きくある" --note "最初の画面には、いまやることを 1 つだけ大きく置く。ほかは小さく、その下に。"
+redesign taste list
+```
+
+エージェントに「このスクリーンショットを redesign のブラックリストに入れて」と頼んでも、同じように登録されます。プラグインなら `/redesign:taste` です。`--id` は項目の呼び名で、省略すると英字のタイトルからつくられ、日本語のタイトルなら `avoid-1` のような連番になります。
+
+- **リストは 2 つ。** `avoid` がブラックリスト、`like` がホワイトリストです。1 件は、タイトル、自分の言葉で書いたメモ、プラットフォームのタグ（`ios`、`android`、`mobile`、`web`、`desktop`、`image`、`any`）、任意のスクリーンショットでできています。
+- **置き場所も 2 つ。** 個人用の辞書は `~/.redesign/taste/` にあり、どのプロジェクトでも使われます。`--project` をつけると、そのリポジトリの `.redesign/taste/` に入ります。中身は小さな JSON ファイルとスクリーンショットなので、ファイルを書けるツールならどれでも追加できます。
+- **つくる前に読む。** `redesign taste` は、そのプロジェクトのプラットフォームに当てはまる項目を出力します。手順書は、エージェントにまずこれを読むよう指示しています。好きな見た目は方向づけであって見本ではないので、ほかのアプリの画面を写さないようにも指示しています。
+- **つくったあとに採点する。** ブラックリストの項目には 1〜5 の重みがあります。`detect` ルールのある項目（特定の色相のグラデーション、アイコン代わりの絵文字、CSS のパターン、テーマの色など）は `redesign check` が自動で調べます。それ以外はエージェントが判定し、すべての案のすべての項目について、当てはまるかどうかと理由を記録します。`redesign shot <id>` でモックアップの画像を出せるので、エージェントは見た目で比べられます。当てはまった項目の重みの合計が、その案の点数です。
+- **近すぎれば作り直し。** 点数が上限（既定は 5。`taste.json` の `limit`）に達するとエラーになり、案を直して判定をやり直すまで完成扱いになりません。上限未満なら警告です。ビューアでは、案ごとの点数と、当てはまった項目・理由を、案のパネルと比較表で確認でき、辞書そのものを見るページもあります。
+
+![ビューアの好みの辞書。ブラックリストの項目が、重み・メモ・スクリーンショット・当てはまる案とともに並ぶ](docs/taste.ja.png)
+
+弱点は、エージェントが自分の仕事を自分で判定することです。手順書では、サブエージェントを使えるなら案を書いた本人以外に判定させるよう求めています。判定は理由つきで残るので、あとから読めます。自動で検出されたものを、判定で取り消すことはできません。
 
 ## 書き出されるもの
 
@@ -96,8 +120,12 @@ codex mcp add redesign -- redesign mcp
   current/screens/<id>.html      現状の各画面のワイヤーフレーム
   proposals/<id>/proposal.json   案 1 つ分: 考え方、引き換えになるもの、テーマ、ナビゲーション、画面
   proposals/<id>/screens/*.html  その案のモックアップ
+  proposals/<id>/taste-review.json   ブラックリストに対するエージェントの判定
+  taste/                         好みの辞書のうち、このプロジェクト用の部分
   feedback.json                  コメントと、選んだ案
 ```
+
+リポジトリの外に置かれるのは、個人用の好みの辞書（`~/.redesign/taste/`）だけです。
 
 モックアップは、テーマを差し替えられる小さなキット（`redesign kit`）で組んだ HTML の断片です。意味を持つ属性は 2 つで、`data-feature="<id>"` が「ここでこの機能を使う」、`data-goto="<画面>"` が「ここからこの画面へ進む」を表します。画面遷移図、クリックできるプロトタイプ、機能の抜け漏れチェック、タップ数は、すべてこの 2 つから導かれます。
 
@@ -110,6 +138,7 @@ codex mcp add redesign -- redesign mcp
 - `data-goto` と `data-feature` が実在するものを指している。書き間違いには候補を出す。
 - 現状と画面も遷移も同じで、見た目だけ変えた案は警告になる。
 - テーマの文字のコントラスト比（WCAG）を測る。
+- 好みの辞書があれば、すべての案について、ブラックリストの全項目が検出または判定されている。点数が上限に達した案は通らない。
 
 エラーにはファイル名・行番号・直し方がつき、エージェントがそのまま対応できる書き方になっています。
 
@@ -119,18 +148,24 @@ codex mcp add redesign -- redesign mcp
 | --- | --- |
 | `redesign status` | いまの段階と、次にやること |
 | `redesign scan` | コードから読み取った画面の候補・遷移・ヒント |
-| `redesign guide [topic]` | エージェント向けの手順書: `start`、`inventory`、`proposal`、`iterate`、`apply`、`format` |
+| `redesign guide [topic]` | エージェント向けの手順書: `start`、`inventory`、`proposal`、`iterate`、`apply`、`format`、`taste` |
 | `redesign kit` | モックアップ用キットのクラスとアイコン名 |
 | `redesign scaffold [id]` | 既存のデザインを写して案の下書きをつくる（`--from current` または案の id） |
 | `redesign check [inventory\|<id>]` | 検証。エラーがあれば終了コード 1 |
 | `redesign open` / `redesign stop` | バックグラウンドのビューアを起動・停止 |
 | `redesign feedback` | ビューアに残したコメント。`redesign feedback done <id> --note "…"` で対応済みにする |
 | `redesign handoff [id]` | 案の実装指示書（`--out FILE`） |
+| `redesign taste` | エージェントが読む形の好みの辞書（`--all`、`--platform web`） |
+| `redesign taste init` | 最初のブラックリストつきで辞書をつくる（`--empty`、`--lang ja`、`--project`） |
+| `redesign taste add` | 見た目を登録する: `--avoid` か `--like`、タイトル、`--note`、`--platform`、`--tag`、`--weight`、`--image`、`--source`、`--id`、`--detect`、`--project` |
+| `redesign taste list` / `show <id>` / `remove <id>` | 辞書を確認・整理する |
+| `redesign taste review <id>` | 案をブラックリストと照らし合わせる判定を始める |
+| `redesign shot <design>` | 各画面を PNG に書き出し、見た目で確認できるようにする（`--screen ID`、`--scale 2`）。Chrome、Edge、Brave、Chromium のいずれかが必要 |
 | `redesign install <claude\|codex>` | エージェント用スキルを入れる（`--project` でこのリポジトリだけ） |
 | `redesign mcp` | stdio の MCP サーバーとして動かす |
 | `redesign demo` | 同梱サンプルでビューアを開く |
 
-`--root DIR` で対象のプロジェクトを指定できます。`scan`、`status`、`check`、`feedback` は `--json` で機械可読の出力になります。
+`--root DIR` で対象のプロジェクトを指定できます。`scan`、`status`、`check`、`feedback`、`taste` は `--json` で機械可読の出力になります。
 
 ## スキャンが読み取れるもの
 
@@ -156,15 +191,19 @@ codex mcp add redesign -- redesign mcp
 - モックアップは、スクリプトもネットワークアクセスも許可しない Content Security Policy つきで配信されます。エージェントが書いた HTML が、ブラウザでコードを実行したり外部から何かを読み込んだりすることはありません。
 - どこにも何も送りません。このツールはネットワークリクエストをしません。
 - ソースコードを変えるのは `apply` の段階だけで、頼んだときに限ります。
+- `redesign shot` は、すでに入っているブラウザをヘッドレスで、使い捨てのプロファイルで起動し、ローカルのビューアの画面ページだけを開きます。
 
 ## 現状と制限
 
-バージョン 0.1 です。
+バージョン 0.2 です。
 
 - スキャンは、上の各スタックの小さなフィクスチャでテストしています。大きな実プロジェクトでは試していません。抜けはあるはずなので、`redesign scan` の出力は出発点として扱ってください。
 - ワークフローは同梱の SwiftUI サンプルで作り込みました。Claude Code のプラグインは `claude plugin validate` を通り、`--plugin-dir` で読み込めることを確認しています。Codex 用のスキルと MCP の設定は Codex のドキュメントに沿っていますが、Codex ではまだ動かしていません。
 - モックアップは、実機と同じ寸法の、忠実度の低い HTML です。構造・内容・流れを見るためのもので、ネイティブの部品をピクセル単位で再現するものではありません。
-- 出来はエージェントとモデルに左右されます。チェックが保証するのは抜け漏れのなさと整合性で、センスではありません。
+- 出来はエージェントとモデルに左右されます。チェックが保証するのは抜け漏れのなさと整合性です。センスについては、辞書に書いたことしか確かめられません。
+- 好みの辞書は 0.2 で入った新しい機能で、エージェントに最初から最後まで通して使わせる確認は、まだしていません。自動の検出は、モックアップの HTML と CSS に対するパターンの照合で、描画された画像を見ているわけではありません。それ以外はエージェントの判定に頼ります。
+- 項目の追加は CLI かエージェント経由です。ブラウザ拡張やスマホのショートカットから取り込む仕組みは、まだありません。
+- `redesign shot` は Linux の Chrome でテストしています。macOS と Windows では Chrome、Edge、Brave、Chromium を標準の場所から探しますが、実際に動かしてはいません。
 - Linux の Node.js 20 と 22 でテストしています。macOS でも同じように動くはずですが、Windows は未確認です。
 - `examples/tsundoku-ios` は、スキャンとデモのために切り詰めたサンプルです。ビルドできる Xcode プロジェクトではありません。
 
@@ -172,7 +211,7 @@ codex mcp add redesign -- redesign mcp
 
 ```sh
 npm install        # 開発用ツールだけ。実行時の依存パッケージはありません
-npm test           # node:test、約 100 件
+npm test           # node:test、約 120 件（REDESIGN_TEST_SHOT=1 で、ブラウザが必要な 1 件も実行）
 npm run typecheck  # src/ に tsc --checkJs
 npm run build:icons
 ```
@@ -186,6 +225,7 @@ npm run build:icons
 | `viewer/` | ビューア（素の ES モジュール。ビルドなし） |
 | `kit/` | モックアップ用のスタイルシートとアイコン |
 | `playbook/` | `redesign guide` が出す手順書 |
+| `taste/starter/` | `redesign taste init` が入れる最初のブラックリスト |
 | `skills/`、`agent/skill/` | Claude Code プラグインのスキルと、インストール用のスキル |
 
 ## ライセンス

@@ -1,0 +1,24 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Blurred color blobs behind the content",
+    "ja": "背景に浮かぶ、ぼかした色のかたまり"
+  },
+  "note": {
+    "en": "Soft, heavily blurred color shapes or mesh gradients floating behind the content as decoration. They carry no information. Leave the background plain or use the app's own imagery.",
+    "ja": "内容のうしろに飾りとして浮かべた、強くぼかした色の図形やメッシュグラデーション。情報を持たない。背景は無地にするか、アプリ自身の画像を使う。"
+  },
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "background"
+  ],
+  "weight": 2,
+  "detect": [
+    {
+      "type": "css",
+      "pattern": "(?<![-\\w])filter\\s*:[^;}]*blur\\(\\s*(?:[2-9]\\d|\\d{3,})"
+    }
+  ]
+}

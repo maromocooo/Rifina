@@ -1,0 +1,30 @@
+{
+  "schema": "redesign/taste-review@1",
+  "screens": {
+    "library": "c6a196f5ac",
+    "book-detail": "91da0208a4",
+    "reading-timer": "8744a8379e",
+    "add-log": "6993b68ddc",
+    "note-editor": "c96ca75dfb",
+    "add-book": "e99de49683",
+    "barcode-scanner": "f4d5fa1a7e",
+    "manual-entry": "b5616b4404",
+    "backlog": "7b6edaed5a",
+    "shuffle-result": "210429cfb9",
+    "stats": "2c33dabb5f",
+    "goal-editor": "2280b19ecf",
+    "settings": "bf03ba1642",
+    "notification-settings": "ad79a8f821",
+    "onboarding": "332e18fcc8"
+  },
+  "verdicts": {
+    "web-in-native": {
+      "match": false,
+      "why": "タブバー、プッシュ、シート、確認ダイアログで組んでいる。ヒーローバナーやハンバーガーメニューはない。"
+    },
+    "home-stat-tiles": {
+      "match": false,
+      "why": "最初の画面は本棚で、数字のタイルはない。数字は「統計」タブにまとめてある。"
+    }
+  }
+}

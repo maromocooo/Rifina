@@ -17,11 +17,13 @@ You inventory every feature and screen of the app as it is, then write several s
 
 How to work:
 1. Call redesign_status. It reports the current phase and the next step.
-2. Call redesign_guide with the topic it names (start, inventory, proposal, iterate, apply, format) and follow that guide. Guides mention shell commands such as \`${TOOL} check\`; each one is available here as the tool ${TOOL}_<command> with the same behavior.
+2. Call redesign_guide with the topic it names (start, inventory, proposal, iterate, apply, format, taste) and follow that guide. Guides mention shell commands such as \`${TOOL} check\`; each one is available here as the tool ${TOOL}_<command> with the same behavior.
 3. Write the files under .redesign/ with your own file tools, then call redesign_check and fix every error it reports.
 4. When status says the proposals are ready, call redesign_open and give the user the URL.
 
-Never change the app's source code unless the user explicitly asks you to apply a proposal. No feature may silently disappear: every feature is placed in every proposal or listed as dropped with a reason.`;
+Never change the app's source code unless the user explicitly asks you to apply a proposal. No feature may silently disappear: every feature is placed in every proposal or listed as dropped with a reason.
+
+The user may keep a taste dictionary: looks their designs should avoid (a blacklist) and looks they like. When status shows a "taste" line, read it with redesign_taste before designing, and review each proposal against the blacklist as the taste guide describes. A proposal that comes too close is reworked; never edit the dictionary or a verdict to pass the check.`;
 
 const rootProp = { root: { type: 'string', description: 'Absolute path of the app\'s repository. Defaults to the directory the server was started in.' } };
 
@@ -38,7 +40,7 @@ const TOOLS = [
   {
     name: 'redesign_guide',
     title: 'Redesign guide',
-    description: 'Step-by-step instructions for one phase, plus live facts about this project. Topics: start (overview and rules), inventory, proposal, iterate, apply, format (file formats and HTML annotations).',
+    description: 'Step-by-step instructions for one phase, plus live facts about this project. Topics: start (overview and rules), inventory, proposal, iterate, apply, format (file formats and HTML annotations), taste (the user\'s taste dictionary and how proposals are reviewed against it).',
     inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: Object.keys(cmd.GUIDE_TOPICS), description: 'Which guide to print. Default: start.' }, ...rootProp } },
     readOnly: true,
     run: (root, a) => cmd.cmdGuide(root, a.topic),
@@ -54,7 +56,7 @@ const TOOLS = [
   {
     name: 'redesign_check',
     title: 'Validate inventory and proposals',
-    description: 'Validates .redesign/: schema, references, scan coverage, feature coverage of every proposal, reachability of every screen, theme contrast. Each problem comes with a fix. Call after writing or changing files.',
+    description: 'Validates .redesign/: schema, references, scan coverage, feature coverage of every proposal, reachability of every screen, theme contrast, and how close each proposal comes to the blacklist of the user\'s taste dictionary. Each problem comes with a fix. Call after writing or changing files.',
     inputSchema: { type: 'object', properties: { only: { type: 'string', description: '"inventory", or a proposal id such as "a", to check just that part.' }, ...rootProp } },
     readOnly: true,
     run: (root, a) => cmd.cmdCheck(root, { only: typeof a.only === 'string' ? a.only : null }),
@@ -107,6 +109,75 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Proposal id. Default: the proposal the user selected in the viewer.' }, ...rootProp } },
     readOnly: true,
     run: (root, a) => cmd.cmdHandoff(root, typeof a.id === 'string' ? a.id : undefined),
+  },
+  {
+    name: 'redesign_taste',
+    title: 'Taste dictionary',
+    description:
+      'The user\'s taste dictionary: looks their designs should avoid (a blacklist, e.g. "this looks AI-generated") and looks they like (a whitelist), with descriptions, platform tags and screenshots. Actions: "brief" (default) prints the entries that apply to this project — read it before designing; "list" and "show" inspect entries; "add" records one; "remove" deletes one; "init" creates a dictionary with a starter blacklist; "review" starts the review of one proposal against the blacklist. Details: redesign_guide with topic "taste".',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['brief', 'list', 'show', 'add', 'remove', 'init', 'review', 'path'], description: 'Default: brief.' },
+        id: { type: 'string', description: 'show / remove: the entry id. review: the proposal id. add: optional id for the new entry (default: derived from the title).' },
+        list: { type: 'string', enum: ['avoid', 'like'], description: 'add: "avoid" for the blacklist, "like" for the whitelist.' },
+        title: { type: 'string', description: 'add: a short name for the look.' },
+        note: { type: 'string', description: 'add: what exactly to avoid (or what is liked), in observable terms.' },
+        platforms: { type: 'array', items: { type: 'string' }, description: 'add: where the look applies — any (default), ios, android, mobile, web, desktop, image. brief: show the entries for these platforms instead of this project\'s.' },
+        tags: { type: 'array', items: { type: 'string' } },
+        weight: { type: 'integer', minimum: 1, maximum: 5, description: 'add, blacklist only: 1 mild … 5 never (default 2).' },
+        images: { type: 'array', items: { type: 'string' }, description: 'add: paths of screenshots to copy into the dictionary.' },
+        source: { type: 'string', description: 'add: where the look comes from.' },
+        detect: { type: 'array', items: { type: 'object' }, description: 'add, blacklist only: rules that let the check recognize the look by itself (see the taste guide).' },
+        project: { type: 'boolean', description: 'add / init / remove: use this repository\'s dictionary (.redesign/taste/) instead of the personal one.' },
+        force: { type: 'boolean', description: 'add: replace an existing entry with the same id.' },
+        empty: { type: 'boolean', description: 'init: create the dictionary without the starter blacklist.' },
+        lang: { type: 'string', description: 'init: language of the starter entries, "en" or "ja".' },
+        all: { type: 'boolean', description: 'brief: include entries for other platforms.' },
+        ...rootProp,
+      },
+    },
+    readOnly: false,
+    run: (root, a) => {
+      const strings = (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : undefined);
+      const text = (/** @type {unknown} */ v) => (typeof v === 'string' ? v : undefined);
+      const action = text(a.action) ?? 'brief';
+      return cmd.cmdTaste(root, action, {
+        args: text(a.id) && ['show', 'remove', 'review'].includes(action) ? [a.id] : [],
+        id: text(a.id),
+        list: a.list === 'avoid' || a.list === 'like' ? a.list : undefined,
+        title: text(a.title),
+        note: text(a.note),
+        platforms: strings(a.platforms),
+        tags: strings(a.tags),
+        weight: typeof a.weight === 'number' ? a.weight : undefined,
+        images: strings(a.images),
+        source: text(a.source),
+        detect: Array.isArray(a.detect) ? a.detect : undefined,
+        scope: a.project === true ? 'project' : undefined,
+        force: a.force === true,
+        empty: a.empty === true,
+        lang: text(a.lang),
+        all: a.all === true,
+      });
+    },
+  },
+  {
+    name: 'redesign_shot',
+    title: 'Picture the mockups',
+    description: 'Renders every screen of one design to a PNG file under .redesign/.shots/ and returns the paths, so you can look at a proposal the way the user will (for the taste review, or to check your own work). Needs Chrome, Edge, Brave or Chromium on the machine.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        design: { type: 'string', description: 'A proposal id such as "a", or "current".' },
+        screens: { type: 'array', items: { type: 'string' }, description: 'Only these screen ids (default: all).' },
+        scale: { type: 'integer', minimum: 1, maximum: 3, description: 'Pixel density (default 1).' },
+        ...rootProp,
+      },
+      required: ['design'],
+    },
+    readOnly: false,
+    run: (root, a) => cmd.cmdShot(root, typeof a.design === 'string' ? a.design : undefined, { screens: Array.isArray(a.screens) ? a.screens.filter((/** @type {unknown} */ x) => typeof x === 'string') : undefined, scale: typeof a.scale === 'number' ? a.scale : undefined }),
   },
 ];
 

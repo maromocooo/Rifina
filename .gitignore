@@ -4,3 +4,4 @@ node_modules/
 /.redesign/
 examples/*/.redesign/scan.json
 examples/*/.redesign/.server.*
+examples/*/.redesign/.shots/

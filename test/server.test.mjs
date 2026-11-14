@@ -5,7 +5,7 @@ import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { startServer } from '../src/server/server.mjs';
-import { copyExample, tmp, write } from './helpers.mjs';
+import { copyExample, personalTaste, tmp, write } from './helpers.mjs';
 
 /**
  * Raw HTTP request so tests control every header (fetch refuses to set Host).
@@ -134,6 +134,53 @@ test('files are confined to their directories', async (t) => {
   }
   assert.equal(await get('/%E0%A4%A'), 400, 'malformed escapes are a bad request, not a crash');
   assert.equal((await request(port, { method: 'DELETE', path: '/api/state' })).status, 405);
+});
+
+test('taste: state carries the dictionary and scores; entry screenshots are served, nothing else is', async (t) => {
+  const root = copyExample(t);
+  const personal = personalTaste(t);
+  write(personal, { 'avoid/mine.json': { title: 'Mine', images: ['mine.png'] }, 'avoid/stray.png': 'not listed by any entry', 'secret.png': 'x' });
+  fs.writeFileSync(path.join(personal, 'avoid/mine.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
+  // a picture that is really a link to something else is never followed out of the dictionary
+  write(root, { 'secret.txt': 'top secret' });
+  fs.symlinkSync(path.join(root, 'secret.txt'), path.join(root, '.redesign/taste/avoid/leak.png'));
+  write(root, { '.redesign/taste/avoid/leaky.json': { title: 'Leaky', images: ['leak.png'], detect: [{ type: 'class', name: 'never-used' }] } });
+  const { port } = await serve(t, root);
+  const state = async () => JSON.parse((await request(port, { path: '/api/state' })).body);
+
+  let s = await state();
+  assert.equal(s.taste.active, true);
+  assert.equal(s.taste.limit, 5);
+  assert.ok(!s.taste.entries.some((e) => e.id === 'mine'), 'the example ignores the personal dictionary');
+  assert.deepEqual(s.designs.map((d) => [d.id, d.taste?.score ?? null]), [['current', null], ['a', 0], ['b', 3], ['c', 0]]);
+  const shot = s.taste.entries.find((e) => e.id === 'purple-gradient').images[0];
+  assert.equal(shot, '/taste/project/avoid/generated-home.png');
+
+  const img = await request(port, { path: shot });
+  assert.equal(img.status, 200);
+  assert.equal(img.headers['content-type'], 'image/png');
+  assert.equal(img.headers['content-security-policy'], "default-src 'none'");
+  assert.equal(img.headers['x-content-type-options'], 'nosniff');
+  const get = async (p) => (await request(port, { path: p })).status;
+  assert.equal(await get('/taste/project/avoid/leak.png'), 403, 'symlinks out of the dictionary are not followed');
+  for (const p of ['/taste/project/avoid/purple-gradient.json', '/taste/project/avoid/nope.png', '/taste/project/like/generated-home.png', '/taste/personal/avoid/mine.png', '/taste/personal/avoid/stray.png', '/taste/project/avoid/..%2f..%2fsecret.png', '/taste/project/avoid/%2e%2e/taste.json', '/taste/other/avoid/generated-home.png', '/taste/project/avoid/', '/taste/']) {
+    assert.equal(await get(p), 404, p);
+  }
+
+  // once the project stops ignoring it, the personal dictionary shows up — and changes to it are noticed
+  fs.writeFileSync(path.join(root, '.redesign/taste/taste.json'), JSON.stringify({ limit: 5 }));
+  s = await state();
+  assert.deepEqual(s.taste.entries.find((e) => e.id === 'mine').images, ['/taste/personal/avoid/mine.png']);
+  assert.equal(await get('/taste/personal/avoid/mine.png'), 200);
+  assert.equal(await get('/taste/personal/avoid/stray.png'), 404, 'only pictures an entry lists');
+  assert.equal(await get('/taste/personal/secret.png'), 404);
+  const before = s.version;
+  await new Promise((r) => setTimeout(r, 20));
+  write(personal, { 'like/later.json': { title: 'Added while the viewer runs' } });
+  s = await state();
+  assert.notEqual(s.version, before);
+  assert.ok(s.taste.entries.some((e) => e.id === 'later'));
+  assert.equal(s.designs.find((d) => d.id === 'a').taste.pending.length, 1, 'the new personal entry "mine" has no detect rule and awaits a verdict');
 });
 
 test('feedback needs the custom header and a same-origin Origin', async (t) => {

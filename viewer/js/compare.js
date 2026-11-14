@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { t, tv } from './i18n.js';
 import { bullet, designLabel } from './panels.js';
+import { tasteCell } from './taste.js';
 
 const fmt = (n) => (n == null ? '–' : String(Math.round(n * 100) / 100)); // same two decimals `redesign check` prints
 
@@ -57,6 +58,7 @@ export function renderCompare(app, actions) {
       format: (_, d) => h('span', { class: 'cmp-nav' }, d.navigation.items.length ? d.navigation.items.map((i) => i.label).join(' / ') : t('noNavigation')),
     }),
     metricRow(t('droppedCount'), (d) => d.dropped.length, { format: (v, d) => (d.kind === 'current' ? '–' : String(v)) }),
+    designs.some((d) => d.taste?.considered) ? metricRow(t('tasteCloseness'), () => null, { neutral: true, format: (_, d) => tasteCell(d) }) : null,
   );
 
   const pains = data.painPoints.length

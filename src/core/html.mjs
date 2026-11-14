@@ -149,6 +149,95 @@ export function scanHtml(html) {
   };
 }
 
+/**
+ * @typedef {object} HtmlElement
+ * @property {string} tag
+ * @property {string[]} classes
+ * @property {string} style      the inline style attribute, or ''
+ * @property {Record<string, string>} attrs   every attribute, names in lower case
+ * @property {number} line
+ * @property {number} parent     index of the enclosing element, -1 at the top level
+ */
+
+/**
+ * @typedef {object} HtmlWalk
+ * @property {HtmlElement[]} elements
+ * @property {{text: string, line: number, el: number}[]} texts   visible text, with the index of its element
+ * @property {{css: string, line: number}[]} styles              contents of <style> blocks
+ */
+
+/**
+ * Elements, text and styles of a fragment in document order, with enough
+ * structure (parent links) to ask "is this text inside a heading?".
+ * Tolerant in the same way as `scanHtml`.
+ * @param {string} html
+ * @returns {HtmlWalk}
+ */
+export function walkHtml(html) {
+  /** @type {HtmlElement[]} */
+  const elements = [];
+  /** @type {HtmlWalk['texts']} */
+  const texts = [];
+  /** @type {HtmlWalk['styles']} */
+  const styles = [];
+  /** @type {number[]} */
+  const stack = [];
+  /** @type {number[]} */
+  const lineStarts = [0];
+  for (let i = 0; i < html.length; i++) if (html.charCodeAt(i) === 10) lineStarts.push(i + 1);
+  const lineAt = (/** @type {number} */ i) => {
+    let lo = 0;
+    let hi = lineStarts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (lineStarts[mid] <= i) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
+  };
+  const addText = (/** @type {number} */ from, /** @type {number} */ to) => {
+    const raw = html.slice(from, to);
+    const clean = decodeEntities(raw).replace(/\s+/g, ' ').trim();
+    if (clean) texts.push({ text: clean, line: lineAt(from + (raw.length - raw.trimStart().length)), el: stack.length ? stack[stack.length - 1] : -1 });
+  };
+
+  let last = 0;
+  const re = new RegExp(TAG_RE.source, 'g');
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    addText(last, m.index);
+    last = re.lastIndex;
+    if (m[0].startsWith('<!--')) continue;
+    const tag = m[2].toLowerCase();
+    if (m[1] === '/') {
+      for (let i = stack.length - 1; i >= 0; i--) {
+        if (elements[stack[i]].tag === tag) {
+          stack.length = i;
+          break;
+        }
+      }
+      continue;
+    }
+    /** @type {Record<string, string>} */
+    const attrs = {};
+    const attrRe = new RegExp(ATTR_RE.source, 'g');
+    for (let a = attrRe.exec(m[3]); a; a = attrRe.exec(m[3])) attrs[a[1].toLowerCase()] = decodeEntities(a[2] ?? a[3] ?? a[4] ?? '');
+    const index = elements.length;
+    elements.push({ tag, classes: (attrs.class ?? '').split(/\s+/).filter(Boolean), style: attrs.style ?? '', attrs, line: lineAt(m.index), parent: stack.length ? stack[stack.length - 1] : -1 });
+
+    if (tag === 'script' || tag === 'style') {
+      const rest = html.slice(re.lastIndex);
+      const cm = new RegExp(`</${tag}\\s*>`, 'i').exec(rest);
+      if (tag === 'style') styles.push({ css: cm ? rest.slice(0, cm.index) : rest, line: lineAt(m.index) });
+      re.lastIndex += cm ? cm.index + cm[0].length : rest.length;
+      last = re.lastIndex;
+      continue;
+    }
+    if (m[4] !== '/' && !VOID.has(tag)) stack.push(index);
+  }
+  addText(last, html.length);
+  return { elements, texts, styles };
+}
+
 const ENTITIES = /** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' });
 
 export function decodeEntities(/** @type {string} */ s) {

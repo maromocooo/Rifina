@@ -3,6 +3,7 @@ import { t, toggleLang } from './i18n.js';
 import { FlowView } from './flow.js';
 import { renderSide, detailParts, bullet, designLabel, markFeature } from './panels.js';
 import { renderCompare } from './compare.js';
+import { renderTaste } from './taste.js';
 
 const SPECIAL_BACK = new Set(['back', 'close', 'dismiss']);
 
@@ -178,7 +179,7 @@ function render() {
   const data = app.data;
   if (data) {
     const ids = new Set(data.designs.map((d) => d.id));
-    if (app.view !== 'compare' && !ids.has(app.view)) app.view = ids.has('current') ? 'current' : (data.designs[0]?.id ?? 'current');
+    if (app.view !== 'compare' && app.view !== 'taste' && !ids.has(app.view)) app.view = ids.has('current') ? 'current' : (data.designs[0]?.id ?? 'current');
     if (app.view === 'compare' && data.designs.length < 2) app.view = 'current';
     for (const [id, flow] of app.flows) {
       if (!ids.has(id)) {
@@ -219,6 +220,7 @@ function renderHeader() {
         return tab(d.id, designLabel(d), bullet(d), [data.feedback.selected === d.id ? h('span', { class: 'dot is-good', title: t('chosen') }) : null, errs ? h('span', { class: 'dot is-bad', title: t('errors', errs) }) : null]);
       }),
       designs.length > 1 ? tab('compare', t('compare'), h('i', { class: 'icon-compare' })) : null,
+      data ? tab('taste', t('taste'), h('i', { class: 'icon-taste' })) : null,
     ),
     h(
       'div',
@@ -241,6 +243,17 @@ function toggleSide() {
 function renderStage() {
   const data = app.data;
   main.classList.toggle('side-closed', !app.sideOpen);
+  // the taste dictionary belongs to the user, not to this project: it shows even before there is an inventory
+  if (data && app.view === 'taste') {
+    for (const f of app.flows.values()) f.el.hidden = true;
+    const scroll = els.stage.querySelector('.taste-view')?.scrollTop ?? 0;
+    els.stage.querySelector('.compare, .empty, .taste-view')?.remove();
+    main.classList.remove('is-empty');
+    main.classList.add('is-compare');
+    els.stage.append(renderTaste(app, actions));
+    els.stage.querySelector('.taste-view').scrollTop = scroll;
+    return;
+  }
   if (!data || !data.hasInventory || data.designs.length === 0) {
     for (const f of app.flows.values()) f.el.remove();
     mount(els.stage, emptyState());
@@ -252,11 +265,11 @@ function renderStage() {
 
   if (app.view === 'compare') {
     for (const f of app.flows.values()) f.el.hidden = true;
-    els.stage.querySelector('.compare, .empty')?.remove();
+    els.stage.querySelector('.compare, .empty, .taste-view')?.remove();
     els.stage.append(renderCompare(app, actions));
     return;
   }
-  els.stage.querySelector('.compare, .empty')?.remove();
+  els.stage.querySelector('.compare, .empty, .taste-view')?.remove();
   const d = design();
   let flow = app.flows.get(d.id);
   if (!flow) {
@@ -297,7 +310,7 @@ function codeSpans(text) {
 }
 
 function renderSideSlot() {
-  if (!app.data?.hasInventory || app.view === 'compare') return mount(els.side);
+  if (!app.data?.hasInventory || app.view === 'compare' || app.view === 'taste') return mount(els.side);
   const prev = els.side.querySelector('.side-scroll');
   const scroll = prev?.scrollTop ?? 0;
   const key = els.side.dataset.view;

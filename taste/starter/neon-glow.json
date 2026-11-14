@@ -1,0 +1,25 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Neon glow",
+    "ja": "ネオンのように光らせる"
+  },
+  "note": {
+    "en": "Colored glows around buttons, cards or text: a shadow with no offset and a large blur. Common in generated dark themes. If something has to lift off the surface, use an ordinary shadow or a border.",
+    "ja": "ボタン・カード・文字のまわりを色つきで光らせる（ずらさずに大きくぼかした影）。生成されたダークテーマによくある。浮かせたいなら、ふつうの影か枠線で。"
+  },
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "surface",
+    "dark"
+  ],
+  "weight": 1,
+  "detect": [
+    {
+      "type": "css",
+      "pattern": "(?:(?:box|text)-shadow\\s*:|drop-shadow\\()[^;}]*(?<![\\d.])0(?:px)?\\s+0(?:px)?\\s+[1-9]\\d+(?:\\.\\d+)?px"
+    }
+  ]
+}

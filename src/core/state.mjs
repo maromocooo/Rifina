@@ -2,6 +2,7 @@
 import { pkg } from '../util.mjs';
 import { computeStatus } from './status.mjs';
 import { navOwner } from './compose.mjs';
+import { applies, projectPlatforms } from './taste.mjs';
 
 /** @typedef {import('./project.mjs').Project} Project */
 /** @typedef {import('./project.mjs').Design} Design */
@@ -27,6 +28,33 @@ export function buildState(project) {
     diagnostics: project.diagnostics,
     status: computeStatus(project),
     feedback: project.feedback,
+    taste: tasteState(project),
+  };
+}
+
+/** The dictionary as the viewer shows it. Images are addressed by scope, list and file name, never by path. */
+function tasteState(/** @type {Project} */ project) {
+  const t = project.taste;
+  const platforms = projectPlatforms(project);
+  return {
+    active: t.active,
+    limit: t.limit,
+    usesPersonal: t.usesPersonal,
+    platforms: [...platforms],
+    entries: t.entries.map((e) => ({
+      id: e.id,
+      list: e.list,
+      scope: e.scope,
+      title: e.title,
+      note: e.note,
+      platforms: e.platforms,
+      tags: e.tags,
+      weight: e.weight,
+      auto: e.detect.length > 0,
+      applies: applies(e, platforms),
+      source: e.source,
+      images: e.images.map((i) => `/taste/${e.scope}/${e.list}/${encodeURIComponent(i.name)}`),
+    })),
   };
 }
 
@@ -67,5 +95,6 @@ function designState(d) {
     added: d.added,
     featureNotes: d.featureNotes,
     metrics: d.metrics,
+    taste: d.taste,
   };
 }

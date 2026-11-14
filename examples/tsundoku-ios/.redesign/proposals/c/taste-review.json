@@ -1,0 +1,29 @@
+{
+  "schema": "redesign/taste-review@1",
+  "screens": {
+    "desk": "00f3088ba5",
+    "reading-timer": "c43dd50356",
+    "session-done": "7b809b107d",
+    "add-log": "7729828647",
+    "next-pick": "e2debb65aa",
+    "shelf": "095c8b34fb",
+    "book-detail": "063878e669",
+    "book-menu": "c967a31cf1",
+    "note-editor": "5430e0fa13",
+    "add-book": "99d2901d2b",
+    "barcode-scanner": "728d1e5e0b",
+    "review": "6b576ff28c",
+    "settings": "ed53721526",
+    "onboarding": "a20931c025"
+  },
+  "verdicts": {
+    "web-in-native": {
+      "match": false,
+      "why": "最初の画面は本 1 冊とボタン 1 つ。移動はプッシュとシートで、Web 由来の部品はない。"
+    },
+    "home-stat-tiles": {
+      "match": false,
+      "why": "最初の画面にあるのは「9 日連続」の小さなチップ 1 つで、タイルは並べていない。読み終えたあとに出る数字は、その回の結果。"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "redesign/taste-review@1",
+  "screens": {
+    "home": "97d0cb7701",
+    "books": "37d59cdb7c",
+    "book-detail": "41091b3396",
+    "book-menu": "9b1143af4a",
+    "reading-timer": "6c010216f3",
+    "add-log": "5b1b0dcfb4",
+    "note-editor": "342c3bfba6",
+    "add-book": "c9949d787c",
+    "barcode-scanner": "860c40e2ca",
+    "manual-entry": "478ee5e217",
+    "review": "d9f8370fa7",
+    "settings": "d913cda089",
+    "onboarding": "950f93d958"
+  },
+  "verdicts": {
+    "web-in-native": {
+      "match": false,
+      "why": "3 つのタブとプッシュ、シートで組んでいる。「今日」の大きなカードは宣伝用のバナーではなく、読みかけの本そのもの。"
+    },
+    "home-stat-tiles": {
+      "match": true,
+      "why": "「今日」の読みかけの本のすぐ下に、連続読書と年間目標のタイルが 2 枚並んでいる。",
+      "screens": [
+        "home"
+      ]
+    }
+  }
+}

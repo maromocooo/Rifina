@@ -7,6 +7,7 @@ import { scanHtml } from './html.mjs';
 import { normalizeTheme } from './theme.mjs';
 import { normalizeDevice } from './devices.mjs';
 import { validateProject } from './validate.mjs';
+import { loadTaste, evaluateDesign } from './taste.mjs';
 
 /** `data-goto` values that are valid but do not lead to another screen. */
 export const SPECIAL_GOTO = new Set(['back', 'close', 'dismiss', 'external', 'none']);
@@ -118,6 +119,8 @@ const IMPORTANCE = /** @type {Record<string, string>} */ ({
  * @property {Record<string, string>} featureNotes
  * @property {Metrics} metrics
  * @property {boolean} loaded           false when its JSON could not be read
+ * @property {string[]} inspiredBy      like-entries of the taste dictionary this proposal draws on
+ * @property {import('./taste.mjs').DesignTaste | null} taste   score against the avoid list (proposals only, when a dictionary exists)
  */
 
 /**
@@ -150,6 +153,7 @@ const IMPORTANCE = /** @type {Record<string, string>} */ ({
  * @property {Design[]} proposals
  * @property {Diagnostic[]} diagnostics
  * @property {any} feedback
+ * @property {import('./taste.mjs').Taste} taste   the user's taste dictionary (personal + project)
  * @property {string} version   changes whenever anything under .redesign changes
  */
 
@@ -208,6 +212,7 @@ export function loadProject(root) {
     proposals: [],
     diagnostics: diag.items,
     feedback: { selected: null, items: [] },
+    taste: loadTaste(root),
     version: '',
   };
   if (!project.exists) return finish(project);
@@ -242,6 +247,9 @@ export function loadProject(root) {
   }
 
   for (const d of [project.current, ...project.proposals]) if (d) derive(d, project);
+  if (project.taste.active && project.hasInventory) {
+    for (const d of project.proposals) if (d.loaded) d.taste = evaluateDesign(project, d, project.taste, d.inspiredBy);
+  }
   validateProject(project, diag);
   return finish(project);
 }
@@ -255,7 +263,9 @@ function finish(/** @type {Project} */ project) {
     if (!d) continue;
     h.update(JSON.stringify([d.id, d.name, d.tagline, d.concept, d.theme, d.navigation, d.entry, d.dropped, d.added, d.tradeoffs, d.addresses]));
     for (const s of d.screens) h.update(`${s.id}:${s.rev}:${s.title}:${s.kind}:${s.notes}`);
+    if (d.taste) h.update(JSON.stringify(d.taste));
   }
+  h.update(JSON.stringify(project.taste.entries.map((e) => [e.id, e.list, e.title, e.note, e.weight, e.platforms, e.tags, e.images.length])));
   h.update(String(project.diagnostics.length));
   project.version = h.digest('hex').slice(0, 12);
   return project;
@@ -386,6 +396,7 @@ function readProposal(project, id, diag) {
   design.concept = str(raw.concept);
   design.addresses = strs(raw.addresses);
   design.tradeoffs = strs(raw.tradeoffs);
+  design.inspiredBy = strs(raw.inspiredBy);
   if (!str(raw.name)) diag.error('E_SCHEMA', scope, '"name" is missing', { file: jsonFile, fix: 'Give the proposal a short, descriptive name.' });
   if (!str(raw.concept)) diag.error('E_SCHEMA', scope, '"concept" is missing', { file: jsonFile, fix: 'Explain the idea in 2–4 sentences: what changes structurally and who benefits.' });
   if (design.tradeoffs.length === 0) diag.warn('W_SCHEMA', scope, '"tradeoffs" is empty', { file: jsonFile, fix: 'Every redesign costs something. Name at least one honest downside.' });
@@ -436,6 +447,8 @@ function readDesign(o) {
     featureNotes: {},
     metrics: { screens: 0, transitions: 0, maxDepth: 0, unreachable: [], taps: {}, coreAvgTaps: null, placed: 0, total: 0 },
     loaded: o.loaded,
+    inspiredBy: [],
+    taste: null,
   };
 
   // screens
@@ -508,7 +521,7 @@ function readDesign(o) {
       }
     }
     screen.hasVisual = Boolean((fragment != null && screen.html && screen.html.elements > 0) || screen.image);
-    screen.rev = crypto.createHash('sha1').update(fragment ?? '').update(img).digest('hex');
+    screen.rev = crypto.createHash('sha1').update((fragment ?? '').replace(/\r\n/g, '\n')).update(img).digest('hex');
     design.screens.push(screen);
   }
   if (design.loaded && design.screens.length === 0) {

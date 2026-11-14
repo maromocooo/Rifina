@@ -9,6 +9,7 @@ import { buildState } from '../core/state.mjs';
 import { composeScreen, SCREEN_CSP } from '../core/compose.mjs';
 import { addFeedback, selectProposal, updateFeedback } from '../core/feedback.mjs';
 import { KIT_DIR } from '../core/kit.mjs';
+import { personalDir } from '../core/taste.mjs';
 
 const VIEWER_DIR = path.join(PKG_ROOT, 'viewer');
 
@@ -31,6 +32,9 @@ const MIME = /** @type {Record<string, string>} */ ({
 
 /** What a design directory may serve to its mockups. */
 const DESIGN_FILE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg', '.css', '.woff2']);
+
+/** Screenshots attached to taste-dictionary entries. */
+const TASTE_IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);
 
 /** The viewer shell: only same-origin resources, no inline script. */
 const VIEWER_CSP = [
@@ -93,6 +97,7 @@ export async function startServer(opts) {
   const root = path.resolve(opts.root);
   const dir = path.join(root, DIR_NAME);
   const host = opts.host ?? '127.0.0.1';
+  const tasteDir = personalDir();
   /** @type {Set<http.ServerResponse>} */
   const clients = new Set();
   let lastPrint = '';
@@ -102,7 +107,8 @@ export async function startServer(opts) {
   let port = 0;
 
   const project = () => {
-    const fp = isDir(dir) ? fingerprint(dir) : 'none';
+    // the personal taste dictionary lives outside the project; changes there count too
+    const fp = `${isDir(dir) ? fingerprint(dir) : 'none'}-${isDir(tasteDir) && tasteDir !== path.join(dir, 'taste') ? fingerprint(tasteDir) : 'none'}`;
     if (!cached || fp !== lastPrint) {
       cached = loadProject(root);
       lastPrint = fp;
@@ -113,7 +119,7 @@ export async function startServer(opts) {
   /** State for the viewer. Its version is the directory fingerprint, so any file change is visible. */
   const state = () => {
     const pr = project();
-    return { ...buildState(pr), version: lastPrint.slice(0, 12) };
+    return { ...buildState(pr), version: crypto.createHash('sha1').update(lastPrint).digest('hex').slice(0, 12) };
   };
 
   /** @param {http.ServerResponse} res @param {number} status @param {string | Buffer} body @param {Record<string, string>} [headers] */
@@ -194,6 +200,14 @@ export async function startServer(opts) {
         const screen = design?.screens.find((s) => s.id === sm[2]);
         if (!design || !screen) return send(res, 404, 'Unknown screen');
         return send(res, 200, composeScreen(pr, design, screen), { 'Content-Type': MIME['.html'], 'Content-Security-Policy': SCREEN_CSP });
+      }
+
+      // screenshots of taste-dictionary entries: only files an entry actually lists
+      const tm = /^\/taste\/(personal|project)\/(avoid|like)\/([^/]+)$/.exec(p);
+      if (tm) {
+        const entry = project().taste.entries.find((e) => e.scope === tm[1] && e.list === tm[2] && e.images.some((i) => i.name === tm[3]));
+        if (!entry || !TASTE_IMAGE_EXT.has(path.extname(tm[3]).toLowerCase())) return send(res, 404, 'Not found');
+        return sendFile(res, path.dirname(entry.file), tm[3], { 'Content-Security-Policy': "default-src 'none'" });
       }
 
       if (p.startsWith(`/file/${DIR_NAME}/`)) {

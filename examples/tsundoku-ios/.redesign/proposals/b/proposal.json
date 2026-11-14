@@ -12,6 +12,7 @@
     "年間目標の変更がシートではなくその場のステッパーになり、誤操作しやすくなる",
     "「今日」は読書中の本が 1 冊もないと主役が空く。空の状態の設計が別途いる"
   ],
+  "inspiredBy": ["one-thing-first"],
   "theme": {
     "scheme": "light",
     "colors": { "bg": "#eef2ef", "surface": "#ffffff", "text": "#16211c", "muted": "#5f6f67", "accent": "#1f6f5c", "onAccent": "#ffffff", "border": "#d5ddd8", "success": "#1f8a4c", "warning": "#a86a12", "danger": "#c53030" },

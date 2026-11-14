@@ -18,6 +18,15 @@ Workflow
   feedback               Comments left in the viewer (feedback done <id…|all> --note "…")
   handoff [id]           Implementation brief for a proposal (--out FILE)
 
+Taste
+  taste                  Your taste dictionary as agents read it: looks to avoid, looks you like
+  taste init             Start one with a blacklist of common signs of generated design (--empty)
+  taste add --avoid|--like "Title" --note "…" [--image FILE] [--platform ios] [--weight 1-5]
+  taste list | show <id> | remove <id> | path
+  taste review <id>      Judge a proposal against the blacklist
+  shot <design>          Write a PNG of every screen for review by eye (--screen ID, --scale 2;
+                         needs Chrome, Edge, Brave or Chromium)
+
 Setup
   install <claude|codex> Install the agent skill (--project for this repository only)
   uninstall <claude|codex>
@@ -30,7 +39,8 @@ Viewer
 
 Options
   --root DIR             Project directory (default: current directory)
-  --json                 Machine-readable output (scan, status, check, feedback)
+  --json                 Machine-readable output (scan, status, check, feedback, taste)
+  --project              install, taste: this repository instead of your home directory
   --port N               Viewer port (default 4747, next free port if taken)
   --no-browser           Do not open a browser window
   -h, --help · -v, --version
@@ -42,10 +52,12 @@ Files are written to ${DIR_NAME}/ in your project. Docs: ${pkg().homepage ?? ''}
  * @returns {Promise<number | void>}
  */
 export async function main(argv) {
-  const { flags, positionals } = parseArgs(argv, {
-    booleans: ['json', 'help', 'version', 'quiet', 'force', 'project', 'no-browser', 'no-write', 'all', 'daemon'],
+  const { flags, positionals, lists } = parseArgs(argv, {
+    booleans: ['json', 'help', 'version', 'quiet', 'force', 'project', 'personal', 'no-browser', 'no-write', 'all', 'daemon', 'avoid', 'like', 'blacklist', 'whitelist', 'empty'],
     aliases: { h: 'help', v: 'version', q: 'quiet', f: 'force' },
+    multi: ['image', 'tag', 'platform', 'screen'],
   });
+  const text = (/** @type {string} */ key) => (typeof flags[key] === 'string' ? /** @type {string} */ (flags[key]) : undefined);
   const [command, ...rest] = positionals;
   if (flags.version) return print({ text: pkg().version, code: 0 });
   if (!command || flags.help || command === 'help') return print({ text: HELP, code: 0 });
@@ -78,6 +90,34 @@ export async function main(argv) {
       return print(cmd.cmdFeedback(root, { action: 'list', all: flags.all === true, json }));
     case 'handoff':
       return print(cmd.cmdHandoff(root, rest[0], { out: typeof flags.out === 'string' ? flags.out : undefined }));
+    case 'taste': {
+      const avoid = flags.avoid === true || flags.blacklist === true;
+      const like = flags.like === true || flags.whitelist === true;
+      if (avoid && like) return print({ text: `${TOOL} taste: --avoid and --like are two different lists; pick one`, code: 1 });
+      if (flags.project === true && flags.personal === true) return print({ text: `${TOOL} taste: --project and --personal are two different dictionaries; pick one`, code: 1 });
+      return print(
+        cmd.cmdTaste(root, rest[0], {
+          args: rest.slice(1),
+          list: avoid ? 'avoid' : like ? 'like' : undefined,
+          note: text('note'),
+          platforms: lists.platform,
+          tags: lists.tag,
+          weight: flags.weight != null ? Number(flags.weight) : undefined,
+          images: lists.image,
+          source: text('source'),
+          id: text('id'),
+          detect: text('detect'),
+          scope: flags.project === true ? 'project' : flags.personal === true ? 'personal' : undefined,
+          force: flags.force === true,
+          empty: flags.empty === true,
+          lang: text('lang'),
+          all: flags.all === true,
+          json,
+        }),
+      );
+    }
+    case 'shot':
+      return print(await cmd.cmdShot(root, rest[0], { screens: lists.screen, scale: flags.scale != null ? Number(flags.scale) : undefined }));
     case 'install':
       return print(cmd.cmdInstall(root, rest[0], { project: flags.project === true, force: flags.force === true }));
     case 'uninstall':

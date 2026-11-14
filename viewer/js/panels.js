@@ -1,5 +1,6 @@
 import { h, add } from './dom.js';
 import { t, tv } from './i18n.js';
+import { tasteBlock } from './taste.js';
 
 /** Round badge with a proposal's letter (or a ring for the current app). */
 export function bullet(design, extra = '') {
@@ -70,7 +71,7 @@ function commentForm(actions, design, screenId, placeholder) {
   return h('div', { class: 'comment-form' }, area, h('div', { class: 'comment-form-row' }, h('span', { class: 'hint' }, t('commentHint')), btn));
 }
 
-function copyBlock(text) {
+export function copyBlock(text) {
   const btn = h('button', { class: 'link' }, t('copy'));
   btn.addEventListener('click', async () => {
     try {
@@ -165,6 +166,7 @@ export function renderSide(app, actions) {
         ['bg', 'surface', 'text', 'muted', 'accent'].map((k) => h('i', { style: { background: c[k] }, title: `${k} ${c[k]}` })),
         h('span', {}, `${design.theme.font}, ${design.theme.radius}px`),
       ),
+      tasteBlock(app, actions, design),
     );
 
     const chosen = data.feedback.selected === design.id;

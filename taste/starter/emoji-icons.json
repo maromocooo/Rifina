@@ -1,0 +1,28 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Emoji used as icons",
+    "ja": "絵文字をアイコン代わりに使う"
+  },
+  "note": {
+    "en": "Emoji in headings, buttons, tabs or section labels, standing in for icons. Use the platform's icon set or no icon at all. Emoji belong in content that people typed.",
+    "ja": "見出し・ボタン・タブ・セクション名に、アイコンの代わりに絵文字を置く。プラットフォームのアイコンを使うか、アイコンなしにする。絵文字は、人が入力した内容の中だけ。"
+  },
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "icons"
+  ],
+  "weight": 2,
+  "detect": [
+    {
+      "type": "emoji",
+      "in": [
+        "headings",
+        "buttons",
+        "nav"
+      ]
+    }
+  ]
+}

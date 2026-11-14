@@ -1,0 +1,20 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "A website squeezed into a phone",
+    "ja": "Web サイトをそのままスマホに詰め込んだ画面"
+  },
+  "note": {
+    "en": "Web habits in a native app: hamburger menus, hero banners with a headline and a button, breadcrumb trails, footers with columns of links, \"Learn more\" links, cards arranged like a landing page. Use what the platform provides: tab bar, navigation stack, lists, sheets, menus.",
+    "ja": "ネイティブアプリに Web の癖を持ち込む。ハンバーガーメニュー、見出しとボタンのヒーローバナー、パンくずリスト、リンクが並ぶフッター、「詳しく見る」リンク、ランディングページのようなカードの並び。タブバー、ナビゲーションスタック、リスト、シート、メニューなど、プラットフォームが用意しているものを使う。"
+  },
+  "platforms": [
+    "ios",
+    "android"
+  ],
+  "tags": [
+    "native",
+    "structure"
+  ],
+  "weight": 3
+}

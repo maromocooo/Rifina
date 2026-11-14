@@ -221,17 +221,25 @@ export function plural(/** @type {number} */ n, /** @type {string} */ word) {
 
 /**
  * Minimal argv parser: `--flag`, `--key value`, `--key=value`, `-k`, positionals.
- * `booleans` lists flags that never take a value.
+ * `booleans` lists flags that never take a value. Flags named in `multi` may be
+ * repeated; all their values are collected in `lists` (`flags` keeps the last).
  * @param {string[]} argv
- * @param {{booleans?: string[], aliases?: Record<string, string>}} [spec]
+ * @param {{booleans?: string[], aliases?: Record<string, string>, multi?: string[]}} [spec]
  */
 export function parseArgs(argv, spec = {}) {
   const booleans = new Set(spec.booleans ?? []);
   const aliases = spec.aliases ?? {};
+  const multi = new Set(spec.multi ?? []);
   /** @type {Record<string, string | boolean>} */
   const flags = {};
+  /** @type {Record<string, string[]>} */
+  const lists = {};
   /** @type {string[]} */
   const positionals = [];
+  const set = (/** @type {string} */ key, /** @type {string | boolean} */ value) => {
+    flags[key] = value;
+    if (multi.has(key) && typeof value === 'string') (lists[key] ??= []).push(value);
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--') {
@@ -241,16 +249,16 @@ export function parseArgs(argv, spec = {}) {
     if (a.startsWith('--')) {
       const eq = a.indexOf('=');
       const key = eq === -1 ? a.slice(2) : a.slice(2, eq);
-      if (eq !== -1) flags[key] = a.slice(eq + 1);
-      else if (booleans.has(key) || i + 1 >= argv.length || argv[i + 1].startsWith('--')) flags[key] = true;
-      else flags[key] = argv[++i];
+      if (eq !== -1) set(key, a.slice(eq + 1));
+      else if (booleans.has(key) || i + 1 >= argv.length || argv[i + 1].startsWith('--')) set(key, true);
+      else set(key, argv[++i]);
     } else if (a.length === 2 && a[0] === '-' && aliases[a[1]]) {
       const key = aliases[a[1]];
-      if (booleans.has(key) || i + 1 >= argv.length) flags[key] = true;
-      else flags[key] = argv[++i];
+      if (booleans.has(key) || i + 1 >= argv.length) set(key, true);
+      else set(key, argv[++i]);
     } else {
       positionals.push(a);
     }
   }
-  return { flags, positionals };
+  return { flags, positionals, lists };
 }

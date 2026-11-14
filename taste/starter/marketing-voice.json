@@ -1,0 +1,18 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Marketing voice inside the product",
+    "ja": "アプリの中で宣伝文句を使う"
+  },
+  "note": {
+    "en": "Interface text that sells instead of naming things: \"Unlock your potential\", \"Supercharge your reading\", \"Welcome back! Ready to crush your goals?\", \"seamless\", \"effortless\". A label says what the thing is. A button says what happens.",
+    "ja": "ものの名前を言わずに売り込む文言。「可能性を解き放とう」「読書をもっと加速」「おかえりなさい！今日も目標を達成しましょう」「シームレスに」「かんたん・スマートに」。ラベルにはそれが何かを、ボタンには押すと何が起きるかを書く。"
+  },
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "copy"
+  ],
+  "weight": 2
+}

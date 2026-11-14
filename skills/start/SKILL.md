@@ -1,6 +1,6 @@
 ---
 name: start
-description: Redesign the app in this repository, feature-first. Scans the code, inventories every feature and screen, writes several structurally different redesign proposals as mockups, and opens a localhost viewer with a screen-flow diagram per proposal. Use when the user asks to redesign, rethink or restructure the UI, navigation or screen flow of an existing web, iOS or Android app (for example "redesign this app", "show me alternative layouts", "リデザインして", "画面遷移図で案を出して"), or to continue, revise or build an earlier redesign.
+description: Redesign the app in this repository, feature-first. Scans the code, inventories every feature and screen, writes several structurally different redesign proposals as mockups, and opens a localhost viewer with a screen-flow diagram per proposal. Use when the user asks to redesign, rethink or restructure the UI, navigation or screen flow of an existing web, iOS or Android app (for example "redesign this app", "show me alternative layouts", "リデザインして", "画面遷移図で案を出して"), or to continue, revise or build an earlier redesign. Also use it when the user wants to record a look their designs should avoid or a look they like, in their taste dictionary (for example "put this on my blacklist", "これ AI っぽいのでブラックリストに入れて").
 argument-hint: "[what you want from the redesign]"
 allowed-tools: Bash(redesign *)
 ---
@@ -35,6 +35,8 @@ If `redesign open` cannot start the viewer because the environment does not allo
 | changes to proposals, or they left comments in the viewer | `redesign feedback`, then `redesign guide iterate` |
 | one more proposal | `redesign guide proposal` (ids continue with the next free letter) |
 | to build a proposal in the real code | only on an explicit request: `redesign guide apply`, then `redesign handoff <id>` |
+| to record a look they never want to see, or one they like, often with a screenshot | `redesign guide taste`, then `redesign taste add` as it describes |
+| to see or prune what they recorded | `redesign taste list`, `redesign taste show <id>`, `redesign taste remove <id>` |
 
 Whatever the user wrote when invoking this skill is their request. Record it in the inventory's brief; the inventory guide says how, and when a question to the user is worth asking.
 
@@ -43,6 +45,7 @@ Whatever the user wrote when invoking this skill is their request. Record it in 
 - No feature may silently disappear. Every feature of the current app is placed in every proposal, or listed as dropped with a reason. Never mark a feature on a screen that does not really offer it just to make `redesign check` pass.
 - The inventory describes the code as it is. Do not invent features, and do not leave out dull ones.
 - Proposals differ in structure (what lives on which screen, how many taps things take, what the navigation is), not only in color.
-- Until the user explicitly asks you to build a proposal, change nothing outside `.redesign/`.
+- The user may keep a taste dictionary: looks to avoid (their blacklist) and looks they like. When `redesign status` shows a `taste` line, read it with `redesign taste` before designing, and review every proposal against the blacklist as `redesign guide taste` describes. A proposal that comes too close is reworked. Never edit the dictionary or a verdict to get past `redesign check`.
+- Until the user explicitly asks you to build a proposal, change nothing outside `.redesign/`. The one exception is their taste dictionary in the home directory, and only when they ask you to record something.
 - Write mockup copy in the app's own UI language. Talk to the user in theirs.
 - Be honest about trade-offs, and say which proposal you would pick and why.

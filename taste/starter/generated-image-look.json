@@ -1,0 +1,18 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "The stock generated-image look",
+    "ja": "いかにも生成画像という見た目"
+  },
+  "note": {
+    "en": "For generated images: glossy 3D clay figures, purple and teal rim lighting, abstract shapes floating in space, faces that are too smooth and symmetrical, lettering that is not real text. Ask for a specific medium, a believable light source and one clear subject.",
+    "ja": "生成画像について。つやつやした 3D クレイ風のキャラクター、紫とティールの逆光、宙に浮く抽象図形、なめらかすぎて左右対称な顔、文字になっていない文字。画材、実在しそうな光源、はっきりした主題を 1 つ指定する。"
+  },
+  "platforms": [
+    "image"
+  ],
+  "tags": [
+    "illustration"
+  ],
+  "weight": 2
+}

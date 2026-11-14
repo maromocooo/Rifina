@@ -1,0 +1,25 @@
+{
+  "list": "avoid",
+  "title": {
+    "en": "Gradient-filled headline text",
+    "ja": "グラデーションで塗った見出し文字"
+  },
+  "note": {
+    "en": "Headings whose letters are filled with a gradient (background-clip: text). Decoration that says nothing. Set headings in one solid color.",
+    "ja": "文字そのものをグラデーションで塗った見出し（background-clip: text）。何も伝えない飾りなので、見出しは単色にする。"
+  },
+  "platforms": [
+    "any"
+  ],
+  "tags": [
+    "type",
+    "gradient"
+  ],
+  "weight": 2,
+  "detect": [
+    {
+      "type": "css",
+      "pattern": "background-clip\\s*:\\s*text"
+    }
+  ]
+}
