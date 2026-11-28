@@ -682,7 +682,9 @@ test('shot: finds a browser, and fails with a useful message when it cannot', as
   const mac = tmp(t);
   const app = path.join(mac, 'Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge');
   write(mac, { 'Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge': '' });
-  assert.deepEqual(findBrowser({ env: {}, platform: 'darwin', home: mac }).path ?? app, app, 'a browser in ~/Applications is found (unless one is installed system-wide)');
+  // a browser in /Applications comes first, so on a machine that has one (GitHub's macOS runners do) that one is expected
+  const systemWide = findBrowser({ env: {}, platform: 'darwin', home: '/nonexistent' }).path;
+  assert.equal(findBrowser({ env: {}, platform: 'darwin', home: mac }).path, systemWide ?? app, 'a browser in ~/Applications is found (unless one is installed system-wide)');
 
   assert.match((await cmdShot(tmp(t), 'a')).text, /nothing to picture yet/);
   assert.match((await cmdShot(dir)).text, /which design\? e\.g\. `rifina shot a` \(designs: current, a\)/);
