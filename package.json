@@ -1,18 +1,19 @@
 {
-  "name": "@maromocooo/redesign",
-  "version": "0.4.1",
+  "name": "rifina",
+  "version": "0.5.0",
   "description": "Feature-first app redesign for coding agents: scan an existing web / iOS / Android codebase, inventory every feature, and review multiple redesign proposals as screen-flow diagrams on localhost.",
   "license": "Apache-2.0",
   "author": "maromocooo",
-  "homepage": "https://github.com/maromocooo/redesign#readme",
+  "homepage": "https://github.com/maromocooo/rifina#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/maromocooo/redesign.git"
+    "url": "git+https://github.com/maromocooo/rifina.git"
   },
   "bugs": {
-    "url": "https://github.com/maromocooo/redesign/issues"
+    "url": "https://github.com/maromocooo/rifina/issues"
   },
   "keywords": [
+    "rifina",
     "redesign",
     "design",
     "ui",
@@ -27,7 +28,7 @@
     "flutter"
   ],
   "bin": {
-    "redesign": "bin/redesign"
+    "rifina": "bin/rifina"
   },
   "files": [
     "bin/",
@@ -51,7 +52,7 @@
     "test": "node --test test/*.test.mjs",
     "typecheck": "tsc -p jsconfig.json",
     "build:icons": "node scripts/build-icons.mjs",
-    "demo": "node bin/redesign demo"
+    "demo": "node bin/rifina demo"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

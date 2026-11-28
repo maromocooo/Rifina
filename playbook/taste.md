@@ -1,12 +1,12 @@
-# redesign — the taste dictionary
+# rifina — the taste dictionary
 
 The user keeps a dictionary of looks: the ones they do not want to see (`avoid`, their blacklist — typically "this looks AI-generated") and the ones they like (`like`, their whitelist). Each entry is a short description in their own words, tagged by platform, often with a screenshot. You design with it in mind, and you report honestly how close a proposal comes to the blacklist.
 
 ## Read it before you design
 
-`redesign taste` prints the entries that apply to this project. Read it before the first proposal, and again when you pick the work up in a later session.
+`rifina taste` prints the entries that apply to this project. Read it before the first proposal, and again when you pick the work up in a later session.
 
-- **Avoid** entries are constraints. Each has a weight from 1 to 5. `redesign check` adds up the weights of the entries a proposal matches. At the limit (5 unless the user changed it) the proposal fails with `E_TASTE` and has to be reworked.
+- **Avoid** entries are constraints. Each has a weight from 1 to 5. `rifina check` adds up the weights of the entries a proposal matches. At the limit (5 unless the user changed it) the proposal fails with `E_TASTE` and has to be reworked.
 - **Like** entries are direction, not templates. Take the principle behind them (rhythm, density, restraint, hierarchy, tone) and apply it to this app's own content. Never reproduce a specific app's screens, name, logo or artwork. When a proposal follows some of them, list their ids in `"inspiredBy"` in `proposal.json`.
 - Entries with screenshots print `image:` paths. Open the images; the words tell you what to look at in them.
 
@@ -14,16 +14,16 @@ The dictionary is the user's taste, not a style guide for this app. The platform
 
 ## Review every proposal against the blacklist
 
-`redesign check` tests some entries on its own ("checked automatically": gradients, emoji used as icons and the like). The rest only a reader can judge, and that reader is you:
+`rifina check` tests some entries on its own ("checked automatically": gradients, emoji used as icons and the like). The rest only a reader can judge, and that reader is you:
 
-1. `redesign taste review <id>` lists the entries to judge and creates `.redesign/proposals/<id>/taste-review.json` with a slot for each.
-2. Look at the proposal the way the user will. `redesign shot <id>` writes a PNG of every screen (it needs Chrome, Edge, Brave or Chromium on the machine); without one, read the fragments. Compare with each entry's words and screenshots.
+1. `rifina taste review <id>` lists the entries to judge and creates `.rifina/proposals/<id>/taste-review.json` with a slot for each.
+2. Look at the proposal the way the user will. `rifina shot <id>` writes a PNG of every screen (it needs Chrome, Edge, Brave or Chromium on the machine); without one, read the fragments. Compare with each entry's words and screenshots.
 3. For every entry, set `"match"` to `true` or `false` and write the reason in `"why"`: one concrete sentence, what on which screen. When it matches, list the `"screens"`.
-4. `redesign check <id>`.
+4. `rifina check <id>`.
 
 ```jsonc
 {
-  "schema": "redesign/taste-review@1",
+  "schema": "rifina/taste-review@1",
   "screens": { "home": "3f9a1c02de" },          // written by the tool: the revision of each screen you looked at
   "verdicts": {
     "web-in-native": { "match": false, "why": "Tab bar, push navigation and sheets throughout; no hero banner or hamburger menu." },
@@ -39,7 +39,7 @@ Judge what is on the screens, not what you meant. You wrote these mockups, which
 | `E_TASTE_REVIEW` | entries without a verdict | judge them (the steps above) |
 | `E_TASTE` | the score reached the limit | rework the proposal (below) |
 | `W_TASTE` | some entries match, below the limit | remove those traits where you can |
-| `W_TASTE_STALE` | screens changed after the review | look again, update the verdicts, then run `redesign taste review <id>` to record the new revisions |
+| `W_TASTE_STALE` | screens changed after the review | look again, update the verdicts, then run `rifina taste review <id>` to record the new revisions |
 | `W_TASTE_REVIEW` | the review file is malformed | fix the JSON |
 | `W_TASTE_ENTRY` | a dictionary file is malformed | tell the user; change it only if they ask |
 
@@ -56,8 +56,8 @@ A verdict cannot overrule an automatic match. It can add one: if you see a black
 "I hate this", "put this on my blacklist", "I like how this looks", usually with a screenshot. Add an entry:
 
 ```
-redesign taste add --avoid "Short title" --note "What exactly, in observable terms" --platform ios --tag layout --image path/to/shot.png
-redesign taste add --like "Short title" --note "What they like about it" --platform web --image path/to/shot.png --source "where it is from"
+rifina taste add --avoid "Short title" --note "What exactly, in observable terms" --platform ios --tag layout --image path/to/shot.png
+rifina taste add --like "Short title" --note "What they like about it" --platform web --image path/to/shot.png --source "where it is from"
 ```
 
 - **Look at the image first**, then write the note from what is visible: the specific traits (colors, shapes, layout, type, copy), not a verdict. "Three stat tiles with a trend arrow above the list" is useful. "Looks generic" is not. Keep the user's own words when they gave a reason.
@@ -69,20 +69,20 @@ redesign taste add --like "Short title" --note "What they like about it" --platf
 - A trait that can be recognized mechanically may carry a `--detect` rule, so `check` finds it without a reviewer (format below). When unsure, leave it out: a judged entry is better than a wrong rule.
 - Afterwards, show the user what you recorded (title, note, tags) so they can correct it.
 
-Also: `redesign taste list`, `redesign taste show <id>`, `redesign taste edit <id>` (the same options as `add`, plus `--title` and `--remove-image`), `redesign taste remove <id>`, and `redesign taste init` for a starter blacklist of common signs of generated design (`--empty` for an empty dictionary).
+Also: `rifina taste list`, `rifina taste show <id>`, `rifina taste edit <id>` (the same options as `add`, plus `--title` and `--remove-image`), `rifina taste remove <id>`, and `rifina taste init` for a starter blacklist of common signs of generated design (`--empty` for an empty dictionary).
 
 ### Entries that only have a picture
 
-The user can also add entries without you: in the dictionary manager (`redesign taste open`, a page in their browser) and with the Chrome extension, which saves the page they are looking at. Such an entry often has a screenshot and a title but no description. `redesign taste list` marks it "no description", and the brief tells you to go by the picture.
+The user can also add entries without you: in the dictionary manager (`rifina taste open`, a page in their browser) and with the Chrome extension, which saves the page they are looking at. Such an entry often has a screenshot and a title but no description. `rifina taste list` marks it "no description", and the brief tells you to go by the picture.
 
-When the user asks you to describe them, or when you meet one during a review: open the image (`redesign taste show <id>` prints its path), write what is visible in it as the note, in the user's language, and save it with `redesign taste edit <id> --note "…"`. Then tell the user what you wrote. The title may be a web page's title rather than a name for the look; offer a better one (`--title`).
+When the user asks you to describe them, or when you meet one during a review: open the image (`rifina taste show <id>` prints its path), write what is visible in it as the note, in the user's language, and save it with `rifina taste edit <id> --note "…"`. Then tell the user what you wrote. The title may be a web page's title rather than a name for the look; offer a better one (`--title`).
 
 ## Files
 
 ```
-~/.redesign/taste/              the personal dictionary (REDESIGN_TASTE_DIR moves it; REDESIGN_HOME moves all of ~/.redesign)
-<project>/.redesign/taste/      the project dictionary; an entry here replaces the personal entry with the same id
-  taste.json                    { "schema": "redesign/taste@1", "limit": 5 }
+~/.rifina/taste/              the personal dictionary (RIFINA_TASTE_DIR moves it; RIFINA_HOME moves all of ~/.rifina)
+<project>/.rifina/taste/      the project dictionary; an entry here replaces the personal entry with the same id
+  taste.json                    { "schema": "rifina/taste@1", "limit": 5 }
   avoid/<id>.json  avoid/<id>.png
   like/<id>.json   like/<id>.png
 ```
@@ -91,7 +91,7 @@ When the user asks you to describe them, or when you meet one during a review: o
 
 ```jsonc
 {
-  "schema": "redesign/taste-entry@1",
+  "schema": "rifina/taste-entry@1",
   "title": "Purple, indigo or pink gradients",
   "note": "What exactly to avoid (or what is liked), in observable terms.",
   "platforms": ["any"],

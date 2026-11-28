@@ -66,7 +66,7 @@ export function validateProject(project, diag) {
   }
 
   for (const p of project.taste.problems) {
-    diag.warn('W_TASTE_ENTRY', 'project', `taste dictionary: ${p.message}`, { file: displayPath(p.file, project.root), fix: 'Fix the entry (format: `redesign guide taste`); until then it is ignored.' });
+    diag.warn('W_TASTE_ENTRY', 'project', `taste dictionary: ${p.message}`, { file: displayPath(p.file, project.root), fix: 'Fix the entry (format: `rifina guide taste`); until then it is ignored.' });
   }
 
   // the viewer calls app.language the original and translates from it: it has to be right
@@ -82,13 +82,13 @@ export function validateProject(project, diag) {
       const other = doubt.looks ? `"${doubt.looks}"` : 'that language';
       diag.warn('W_LANGUAGE', 'inventory', `app.language is "${doubt.source}", but ${doubt.off} of ${doubt.total} descriptions are written in another script${doubt.looks ? ` (they look like "${doubt.looks}")` : ''}`, {
         file: invFile,
-        fix: `The viewer treats "${doubt.source}" as the original and offers no translation into it. If the descriptions are to stay as they are, set "app.language" to ${other}; \`redesign translate ${doubt.source}\` then gives the rest. Otherwise rewrite them in "${doubt.source}".`,
+        fix: `The viewer treats "${doubt.source}" as the original and offers no translation into it. If the descriptions are to stay as they are, set "app.language" to ${other}; \`rifina translate ${doubt.source}\` then gives the rest. Otherwise rewrite them in "${doubt.source}".`,
       });
     }
   }
 
   for (const p of project.translations.problems) {
-    diag.warn('W_I18N_FILE', 'project', `translations: ${displayPath(p.file, project.root)} — ${p.message}`, { file: displayPath(p.file, project.root), fix: 'Fix the file (format: `redesign guide translate`); until then that language is not shown.' });
+    diag.warn('W_I18N_FILE', 'project', `translations: ${displayPath(p.file, project.root)} — ${p.message}`, { file: displayPath(p.file, project.root), fix: 'Fix the file (format: `rifina guide translate`); until then that language is not shown.' });
   }
 
   reconcileScan(project, diag);
@@ -189,7 +189,7 @@ function checkTaste(/** @type {Design} */ d, /** @type {Diag} */ diag) {
   if (t.pending.length) {
     diag.error('E_TASTE_REVIEW', d.scope, `${t.pending.length} blacklist entr${t.pending.length === 1 ? 'y has' : 'ies have'} not been judged for this proposal: ${t.pending.join(', ')}`, {
       file: t.reviewFile,
-      fix: `Run \`redesign taste review ${d.id}\`, compare each entry with the mockups, and set its "match" to true or false with a "why" in ${t.reviewFile}. \`redesign guide taste\` explains how.`,
+      fix: `Run \`rifina taste review ${d.id}\`, compare each entry with the mockups, and set its "match" to true or false with a "why" in ${t.reviewFile}. \`rifina guide taste\` explains how.`,
     });
   }
   if (t.score >= t.limit) {
@@ -203,12 +203,12 @@ function checkTaste(/** @type {Design} */ d, /** @type {Diag} */ diag) {
   if (t.stale.length && !t.pending.length) {
     diag.warn('W_TASTE_STALE', d.scope, `screens changed since the taste review: ${t.stale.join(', ')}`, {
       file: t.reviewFile,
-      fix: `Look at them again against the blacklist, update the verdicts if anything changed, then run \`redesign taste review ${d.id}\` to record the new revisions.`,
+      fix: `Look at them again against the blacklist, update the verdicts if anything changed, then run \`rifina taste review ${d.id}\` to record the new revisions.`,
     });
   }
   for (const p of t.problems) diag.warn('W_TASTE_REVIEW', d.scope, p, { file: t.reviewFile });
   for (const id of t.unknownInspiredBy) {
-    diag.warn('W_REF', d.scope, `"inspiredBy" names "${id}", which is not in the like list of the taste dictionary`, { file: jsonFile, fix: 'Use an id shown by `redesign taste`, or remove it.' });
+    diag.warn('W_REF', d.scope, `"inspiredBy" names "${id}", which is not in the like list of the taste dictionary`, { file: jsonFile, fix: 'Use an id shown by `rifina taste`, or remove it.' });
   }
 }
 
@@ -306,7 +306,7 @@ function checkHtml(/** @type {Design} */ design, /** @type {Project} */ project,
         });
         diag.warn('W_KIT_CLASS', design.scope, `screen "${s.id}": not in the kit: ${parts.join(', ')}${unknown.length > 8 ? ` … +${unknown.length - 8}` : ''}`, {
           file,
-          fix: 'Run `redesign kit` for the available classes and icons. Custom classes are fine but must not use the rd- prefix.',
+          fix: 'Run `rifina kit` for the available classes and icons. Custom classes are fine but must not use the rd- prefix.',
         });
       }
     }

@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign: kamus selera"
+    "message": "rifina: kamus selera"
   },
   "extDescription": {
-    "message": "Simpan tampilan halaman yang sedang Anda buka ke kamus selera redesign: tampilan yang ingin dihindari, atau yang Anda sukai."
+    "message": "Simpan tampilan halaman yang sedang Anda buka ke kamus selera rifina: tampilan yang ingin dihindari, atau yang Anda sukai."
   },
   "actionTitle": {
-    "message": "Simpan tampilan ini ke redesign"
+    "message": "Simpan tampilan ini ke rifina"
   },
   "listAvoid": {
     "message": "Hindari"
@@ -48,7 +48,7 @@
     "message": "Tersimpan di kamus Anda."
   },
   "queuedOffline": {
-    "message": "redesign tidak sedang berjalan, jadi ini disimpan di ekstensi. Akan dikirim setelah `redesign taste open` berjalan."
+    "message": "rifina tidak sedang berjalan, jadi ini disimpan di ekstensi. Akan dikirim setelah `rifina taste open` berjalan."
   },
   "queuedUnpaired": {
     "message": "Ekstensi ini belum terhubung, jadi ini disimpan di sini. Buka opsi dan tempel kodenya."
@@ -63,7 +63,7 @@
     "message": "Terhubung"
   },
   "statusOffline": {
-    "message": "redesign tidak sedang berjalan"
+    "message": "rifina tidak sedang berjalan"
   },
   "statusUnpaired": {
     "message": "Belum terhubung"
@@ -89,10 +89,10 @@
     "message": "Opsi"
   },
   "optionsTitle": {
-    "message": "redesign kamus selera: koneksi"
+    "message": "rifina kamus selera: koneksi"
   },
   "optionsIntro": {
-    "message": "Jalankan `redesign taste open`, pilih \"Hubungkan ekstensi Chrome\" di halaman yang terbuka, lalu tempel kode yang ditampilkan di sana. Semuanya tetap di komputer ini."
+    "message": "Jalankan `rifina taste open`, pilih \"Hubungkan ekstensi Chrome\" di halaman yang terbuka, lalu tempel kode yang ditampilkan di sana. Semuanya tetap di komputer ini."
   },
   "fieldCode": {
     "message": "Kode"
@@ -104,10 +104,10 @@
     "message": "Simpan dan periksa"
   },
   "helpOffline": {
-    "message": "Tidak ada yang merespons di port itu. Jalankan `redesign taste open`, lalu periksa port yang ditampilkan."
+    "message": "Tidak ada yang merespons di port itu. Jalankan `rifina taste open`, lalu periksa port yang ditampilkan."
   },
   "helpUnpaired": {
-    "message": "redesign merespons, tetapi tidak menerima kodenya. Salin lagi dari \"Hubungkan ekstensi Chrome\"."
+    "message": "rifina merespons, tetapi tidak menerima kodenya. Salin lagi dari \"Hubungkan ekstensi Chrome\"."
   },
   "platform_any": {
     "message": "Semua"

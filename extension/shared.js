@@ -1,5 +1,5 @@
 // Shared by the popup, the options page and the service worker.
-// Everything the extension sends goes to the redesign server on this computer
+// Everything the extension sends goes to the rifina server on this computer
 // (127.0.0.1); nothing leaves the machine.
 
 export const PLATFORMS = ['any', 'ios', 'android', 'mobile', 'web', 'desktop', 'image'];
@@ -23,7 +23,7 @@ export async function settings() {
 export const address = (port) => `http://127.0.0.1:${port}`;
 
 /**
- * One request to the local redesign server.
+ * One request to the local rifina server.
  * @returns {Promise<{ok: boolean, status?: number, body?: any, offline?: boolean}>}
  */
 export async function call(body, { port, code }, timeoutMs = 20000) {
@@ -32,7 +32,7 @@ export async function call(body, { port, code }, timeoutMs = 20000) {
   try {
     const res = await fetch(`${address(port)}/api/taste`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Redesign-Token': code },
+      headers: { 'Content-Type': 'application/json', 'X-Rifina-Token': code },
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
@@ -55,7 +55,7 @@ export async function status() {
   const s = await settings();
   const res = await call({ action: 'hello' }, s, 2500);
   if (res.ok) return { state: 'ready', version: res.body.version, ...s };
-  if (res.offline || (res.status !== 403 && res.body?.tool !== 'redesign')) return { state: 'offline', ...s };
+  if (res.offline || (res.status !== 403 && res.body?.tool !== 'rifina')) return { state: 'offline', ...s };
   return { state: 'unpaired', ...s };
 }
 
@@ -72,7 +72,7 @@ async function setWaiting(queue) {
 }
 
 /**
- * Save one entry: straight to the dictionary when redesign answers, otherwise
+ * Save one entry: straight to the dictionary when rifina answers, otherwise
  * into the waiting list. A rejected entry (400) is reported, not kept.
  * @returns {Promise<{saved?: true, queued?: 'offline' | 'unpaired', error?: string}>}
  */

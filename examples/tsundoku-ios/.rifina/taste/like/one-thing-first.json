@@ -1,5 +1,5 @@
 {
-  "schema": "redesign/taste-entry@1",
+  "schema": "rifina/taste-entry@1",
   "title": "開いたら、やることが 1 つだけ大きくある",
   "note": "最初の画面には、いまやることを 1 つだけ大きく置く。ほかのものは小さく、その下に。何から始めるか迷わない画面が好き。",
   "platforms": [

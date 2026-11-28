@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Tolerant scanner for the screen fragments agents write. It does not build a
- * DOM; it walks tags to collect the annotations redesign cares about
+ * DOM; it walks tags to collect the annotations rifina cares about
  * (`data-feature`, `data-goto`, …) plus a few lint facts.
  */
 

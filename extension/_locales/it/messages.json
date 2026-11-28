@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign: dizionario del gusto"
+    "message": "rifina: dizionario del gusto"
   },
   "extDescription": {
-    "message": "Salva l'aspetto della pagina che stai guardando nel tuo dizionario del gusto di redesign: da evitare, oppure che ti piace."
+    "message": "Salva l'aspetto della pagina che stai guardando nel tuo dizionario del gusto di rifina: da evitare, oppure che ti piace."
   },
   "actionTitle": {
-    "message": "Salva questo aspetto in redesign"
+    "message": "Salva questo aspetto in rifina"
   },
   "listAvoid": {
     "message": "Da evitare"
@@ -48,7 +48,7 @@
     "message": "Salvato nel tuo dizionario."
   },
   "queuedOffline": {
-    "message": "redesign non è in esecuzione, quindi questo resta nell'estensione. Verrà inviato quando `redesign taste open` sarà in esecuzione."
+    "message": "rifina non è in esecuzione, quindi questo resta nell'estensione. Verrà inviato quando `rifina taste open` sarà in esecuzione."
   },
   "queuedUnpaired": {
     "message": "L'estensione non è ancora collegata, quindi questo resta qui. Apri le opzioni e incolla il codice."
@@ -63,7 +63,7 @@
     "message": "Collegata"
   },
   "statusOffline": {
-    "message": "redesign non è in esecuzione"
+    "message": "rifina non è in esecuzione"
   },
   "statusUnpaired": {
     "message": "Non collegata"
@@ -89,10 +89,10 @@
     "message": "Opzioni"
   },
   "optionsTitle": {
-    "message": "redesign, dizionario del gusto: collegamento"
+    "message": "rifina, dizionario del gusto: collegamento"
   },
   "optionsIntro": {
-    "message": "Esegui `redesign taste open`, scegli «Collega l'estensione di Chrome» nella pagina che si apre e incolla il codice mostrato lì. Tutto resta su questo computer."
+    "message": "Esegui `rifina taste open`, scegli «Collega l'estensione di Chrome» nella pagina che si apre e incolla il codice mostrato lì. Tutto resta su questo computer."
   },
   "fieldCode": {
     "message": "Codice"
@@ -104,10 +104,10 @@
     "message": "Salva e verifica"
   },
   "helpOffline": {
-    "message": "Nessuna risposta su quella porta. Avvialo con `redesign taste open` e controlla la porta indicata."
+    "message": "Nessuna risposta su quella porta. Avvialo con `rifina taste open` e controlla la porta indicata."
   },
   "helpUnpaired": {
-    "message": "redesign ha risposto, ma non ha accettato il codice. Copialo di nuovo da «Collega l'estensione di Chrome»."
+    "message": "rifina ha risposto, ma non ha accettato il codice. Copialo di nuovo da «Collega l'estensione di Chrome»."
   },
   "platform_any": {
     "message": "Qualsiasi"

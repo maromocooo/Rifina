@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign 好みの辞書"
+    "message": "rifina 好みの辞書"
   },
   "extDescription": {
-    "message": "いま見ているページの見た目を、redesign の好みの辞書に保存します。避けたい見た目にも、好きな見た目にも。"
+    "message": "いま見ているページの見た目を、rifina の好みの辞書に保存します。避けたい見た目にも、好きな見た目にも。"
   },
   "actionTitle": {
-    "message": "この見た目を redesign に保存"
+    "message": "この見た目を rifina に保存"
   },
   "listAvoid": {
     "message": "避けたい"
@@ -48,7 +48,7 @@
     "message": "辞書に保存しました。"
   },
   "queuedOffline": {
-    "message": "redesign が起動していないので、拡張機能で預かりました。`redesign taste open` を起動すると送られます。"
+    "message": "rifina が起動していないので、拡張機能で預かりました。`rifina taste open` を起動すると送られます。"
   },
   "queuedUnpaired": {
     "message": "まだ接続していないので、拡張機能で預かりました。オプションを開いて接続コードを貼り付けてください。"
@@ -63,7 +63,7 @@
     "message": "接続済み"
   },
   "statusOffline": {
-    "message": "redesign は起動していません"
+    "message": "rifina は起動していません"
   },
   "statusUnpaired": {
     "message": "未接続"
@@ -89,10 +89,10 @@
     "message": "オプション"
   },
   "optionsTitle": {
-    "message": "redesign 好みの辞書: 接続"
+    "message": "rifina 好みの辞書: 接続"
   },
   "optionsIntro": {
-    "message": "`redesign taste open` を実行し、開いた画面の「Chrome 拡張を接続」に表示されるコードを貼り付けます。データはこのコンピュータの外に出ません。"
+    "message": "`rifina taste open` を実行し、開いた画面の「Chrome 拡張を接続」に表示されるコードを貼り付けます。データはこのコンピュータの外に出ません。"
   },
   "fieldCode": {
     "message": "接続コード"
@@ -104,10 +104,10 @@
     "message": "保存して確認"
   },
   "helpOffline": {
-    "message": "そのポートから応答がありません。`redesign taste open` で起動し、表示されたポートを確認してください。"
+    "message": "そのポートから応答がありません。`rifina taste open` で起動し、表示されたポートを確認してください。"
   },
   "helpUnpaired": {
-    "message": "redesign は応答しましたが、コードが合いません。「Chrome 拡張を接続」からコピーし直してください。"
+    "message": "rifina は応答しましたが、コードが合いません。「Chrome 拡張を接続」からコピーし直してください。"
   },
   "platform_any": {
     "message": "すべて"

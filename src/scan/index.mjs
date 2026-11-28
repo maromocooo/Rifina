@@ -147,7 +147,7 @@ export function scan(root, opts = {}) {
   candidates.sort((a, b) => RANK[a.likelihood] - RANK[b.likelihood] || (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line));
 
   return {
-    schema: 'redesign/scan@1',
+    schema: 'rifina/scan@1',
     tool: { name: pkg().name, version: pkg().version },
     generatedAt: new Date().toISOString(),
     stacks,
@@ -184,7 +184,7 @@ export function formatScan(result, opts = {}) {
   /** @type {string[]} */
   const out = [];
   const { app } = result;
-  out.push(`redesign scan — ${app.name ?? '(app name not found)'}${app.device ? ` [${app.device}]` : ''}`);
+  out.push(`rifina scan — ${app.name ?? '(app name not found)'}${app.device ? ` [${app.device}]` : ''}`);
   if (result.stacks.length === 0) {
     out.push('', 'No supported UI stack was detected (SwiftUI, UIKit, Jetpack Compose, Android views, Flutter,');
     out.push('React Native, Next.js, React Router, Vue/Nuxt, SvelteKit, Astro, Remix, Angular, plain HTML).');
@@ -238,5 +238,5 @@ export function formatScan(result, opts = {}) {
 
 /** @param {string} root */
 export function projectDir(root) {
-  return path.join(root, '.redesign');
+  return path.join(root, '.rifina');
 }

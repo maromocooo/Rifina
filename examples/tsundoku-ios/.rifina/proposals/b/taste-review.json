@@ -1,5 +1,5 @@
 {
-  "schema": "redesign/taste-review@1",
+  "schema": "rifina/taste-review@1",
   "screens": {
     "home": "97d0cb7701",
     "books": "37d59cdb7c",

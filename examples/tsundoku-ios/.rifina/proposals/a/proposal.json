@@ -1,5 +1,5 @@
 {
-  "schema": "redesign/proposal@1",
+  "schema": "rifina/proposal@1",
   "id": "a",
   "name": "続きから読む",
   "tagline": "タブはそのまま。本棚の先頭に「いま読んでいる本」と記録ボタンを置く。",

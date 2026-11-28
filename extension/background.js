@@ -8,7 +8,7 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     const image = await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'jpeg', quality: 92 });
     await chrome.storage.session.set({ pending: { image, rect: message.rect, viewport: message.viewport, title: message.title ?? '', url: message.url ?? '' } });
     await chrome.windows.create({ url: chrome.runtime.getURL('popup.html?pending=1'), type: 'popup', width: 420, height: 740 });
-  })().catch((e) => console.warn('redesign taste: area capture failed', e));
+  })().catch((e) => console.warn('rifina taste: area capture failed', e));
 });
 
 const retry = async () => {

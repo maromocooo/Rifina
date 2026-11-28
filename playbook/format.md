@@ -1,19 +1,19 @@
-# redesign — file format reference
+# rifina — file format reference
 
-Everything lives in `.redesign/` at the project root. You write the files with your normal file tools; `redesign check` validates them and tells you exactly what to fix.
+Everything lives in `.rifina/` at the project root. You write the files with your normal file tools; `rifina check` validates them and tells you exactly what to fix.
 
 ```
-.redesign/
-  scan.json                      written by `redesign scan` (do not edit)
+.rifina/
+  scan.json                      written by `rifina scan` (do not edit)
   inventory.json                 the app as it is today: features, screens, transitions, pain points
   current/screens/<id>.html      wireframe of each current screen
   proposals/<id>/proposal.json   one redesign proposal (ids: a, b, c, …)
   proposals/<id>/screens/<id>.html
   proposals/<id>/theme.css       optional extra CSS for that proposal
-  proposals/<id>/taste-review.json   your verdicts against the user's blacklist (see `redesign guide taste`)
-  taste/                         this project's part of the taste dictionary (the personal part is in ~/.redesign/taste/)
-  i18n/<lang>.json               translations of the content into another language (see `redesign guide translate`)
-  feedback.json                  written by the viewer (read it with `redesign feedback`)
+  proposals/<id>/taste-review.json   your verdicts against the user's blacklist (see `rifina guide taste`)
+  taste/                         this project's part of the taste dictionary (the personal part is in ~/.rifina/taste/)
+  i18n/<lang>.json               translations of the content into another language (see `rifina guide translate`)
+  feedback.json                  written by the viewer (read it with `rifina feedback`)
 ```
 
 Ids (features, screens, proposals) are lower-case letters, digits and hyphens: `book-detail`, `add-log`, `a`.
@@ -22,7 +22,7 @@ Ids (features, screens, proposals) are lower-case letters, digits and hyphens: `
 
 ```jsonc
 {
-  "schema": "redesign/inventory@1",
+  "schema": "rifina/inventory@1",
   "app": {
     "name": "Tsundoku",
     "summary": "One sentence: what the app is for.",
@@ -63,7 +63,7 @@ Ids (features, screens, proposals) are lower-case letters, digits and hyphens: `
       "size": "large",                         // sheets only: large | medium | small
       "source": { "file": "App/Views/BookDetailView.swift", "symbol": "BookDetailView", "line": 3 },   // web: "route": "/books/[id]" · several views: "symbols": ["A", "B"]
       "summary": "What the screen is for.",
-      "file": "screens/book-detail.html",      // optional; this is the default path, relative to .redesign/current/
+      "file": "screens/book-detail.html",      // optional; this is the default path, relative to .rifina/current/
       "image": "screenshots/book-detail.png",  // optional alternative to a wireframe
       "features": ["rating"]                   // only needed for features you could not mark in the wireframe
     }
@@ -80,13 +80,13 @@ Ids (features, screens, proposals) are lower-case letters, digits and hyphens: `
 }
 ```
 
-Every `[high]` candidate from `redesign scan` must be accounted for: as a screen's `source.symbol` (or `source.route` for web routes), in `components`, or in `ignored`.
+Every `[high]` candidate from `rifina scan` must be accounted for: as a screen's `source.symbol` (or `source.route` for web routes), in `components`, or in `ignored`.
 
 ## proposal.json
 
 ```jsonc
 {
-  "schema": "redesign/proposal@1",
+  "schema": "rifina/proposal@1",
   "id": "b",                                   // must equal the directory name
   "name": "いま読む本が主役",                   // short, descriptive
   "tagline": "One line a user would understand.",
@@ -129,7 +129,7 @@ A proposal is valid when every `ui` feature of the inventory is either **visible
 }
 ```
 
-Omitted values fall back to sensible defaults for the scheme. Extra color keys become CSS variables (`"accent2"` → `--rd-accent2`). `redesign check` warns when text contrast is too low.
+Omitted values fall back to sensible defaults for the scheme. Extra color keys become CSS variables (`"accent2"` → `--rd-accent2`). `rifina check` warns when text contrast is too low.
 
 ## Screen fragments
 
@@ -152,7 +152,7 @@ A screen file is an **HTML fragment** — only what is inside the screen. The to
 </main>
 ```
 
-Styling comes from the mockup kit — run `redesign kit` for the classes and icon names. Your own classes and inline styles are fine (not with the `rd-` prefix); put shared custom CSS in the design's `theme.css`. Mockups are static and offline: scripts, event handlers and remote URLs are blocked. Use kit placeholders (`rd-img`, `rd-thumb`, `rd-map`, `rd-chart`) or inline SVG for imagery.
+Styling comes from the mockup kit — run `rifina kit` for the classes and icon names. Your own classes and inline styles are fine (not with the `rd-` prefix); put shared custom CSS in the design's `theme.css`. Mockups are static and offline: scripts, event handlers and remote URLs are blocked. Use kit placeholders (`rd-img`, `rd-thumb`, `rd-map`, `rd-chart`) or inline SVG for imagery.
 
 ### Annotations
 

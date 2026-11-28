@@ -1,4 +1,4 @@
-# redesign — mockup kit
+# rifina — mockup kit
 
 A screen is an HTML fragment built from these classes. Colors, fonts and corner radius come from the design's `theme`, so the same markup looks different per proposal. Sizes are CSS px at the device's real width (iPhone: 390 wide).
 

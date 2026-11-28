@@ -148,7 +148,7 @@ test('every class and icon named in the kit reference exists in the stylesheets'
 
 // ---- project loading ----------------------------------------------------------------
 
-test('a directory without .redesign is an empty project in the start phase', (t) => {
+test('a directory without .rifina is an empty project in the start phase', (t) => {
   const p = loadProject(tmp(t));
   assert.equal(p.exists, false);
   assert.equal(p.hasInventory, false);
@@ -184,7 +184,7 @@ test('status walks through the phases', (t) => {
   const phase = () => computeStatus(loadProject(dir)).phase;
   assert.equal(phase(), 'review');
 
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => (inv.brief.proposalCount = 2));
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => (inv.brief.proposalCount = 2));
   assert.equal(phase(), 'proposals');
   assert.equal(nextProposalId(loadProject(dir)), 'b');
 
@@ -192,26 +192,26 @@ test('status walks through the phases', (t) => {
   assert.equal(phase(), 'feedback', 'open comments come before writing more proposals');
   resolveFeedback(dir, ['all'], 'done');
 
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => (inv.brief.proposalCount = 1));
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => (inv.brief.proposalCount = 1));
   selectProposal(dir, 'a');
   assert.equal(phase(), 'selected');
 
-  fs.writeFileSync(path.join(dir, '.redesign/proposals/a/screens/add.html'), '<button data-goto="nowhere">x</button>');
+  fs.writeFileSync(path.join(dir, '.rifina/proposals/a/screens/add.html'), '<button data-goto="nowhere">x</button>');
   assert.equal(phase(), 'proposals-fix');
 
-  fs.writeFileSync(path.join(dir, '.redesign/current/screens/detail.html'), '<p>no annotations</p>');
+  fs.writeFileSync(path.join(dir, '.rifina/current/screens/detail.html'), '<p>no annotations</p>');
   assert.equal(phase(), 'inventory-fix');
 
-  fs.rmSync(path.join(dir, '.redesign/inventory.json'));
+  fs.rmSync(path.join(dir, '.rifina/inventory.json'));
   assert.equal(phase(), 'start');
-  write(dir, { '.redesign/scan.json': { schema: 'redesign/scan@1', candidates: [] } });
+  write(dir, { '.rifina/scan.json': { schema: 'rifina/scan@1', candidates: [] } });
   assert.equal(phase(), 'inventory');
 });
 
 // ---- validation rules ---------------------------------------------------------------
 
 test('E_JSON reports where the syntax error is', (t) => {
-  const dir = minimal(t, { '.redesign/inventory.json': '{\n  "app": {\n    "name": "x",\n  }\n}' });
+  const dir = minimal(t, { '.rifina/inventory.json': '{\n  "app": {\n    "name": "x",\n  }\n}' });
   const p = loadProject(dir);
   assert.equal(p.hasInventory, false);
   const d = diag(p, 'E_JSON');
@@ -221,7 +221,7 @@ test('E_JSON reports where the syntax error is', (t) => {
 });
 
 test('E_COVERAGE: a feature that is not on any mockup fails the proposal', (t) => {
-  const dir = minimal(t, { '.redesign/proposals/a/screens/add.html': '<main class="rd-body"><button class="rd-btn" data-goto="close">Save</button></main>' });
+  const dir = minimal(t, { '.rifina/proposals/a/screens/add.html': '<main class="rd-body"><button class="rd-btn" data-goto="close">Save</button></main>' });
   const p = loadProject(dir);
   const d = diag(p, 'E_COVERAGE');
   assert.equal(d.scope, 'proposal:a');
@@ -233,8 +233,8 @@ test('E_COVERAGE: a feature that is not on any mockup fails the proposal', (t) =
 });
 
 test('dropping a feature needs a reason; dropping a core feature is called out', (t) => {
-  const dir = minimal(t, { '.redesign/proposals/a/screens/add.html': '<main class="rd-body"><button class="rd-btn" data-goto="close">Save</button></main>' });
-  const file = path.join(dir, '.redesign/proposals/a/proposal.json');
+  const dir = minimal(t, { '.rifina/proposals/a/screens/add.html': '<main class="rd-body"><button class="rd-btn" data-goto="close">Save</button></main>' });
+  const file = path.join(dir, '.rifina/proposals/a/proposal.json');
 
   editJson(file, (pr) => (pr.features.dropped = ['add-item']));
   assert.deepEqual(codes(loadProject(dir), 'error'), ['E_DROP_REASON']);
@@ -254,11 +254,11 @@ test('dropping a feature needs a reason; dropping a core feature is called out',
 
 test('E_GOTO and E_FEATURE_ID point at the line and suggest the nearest id', (t) => {
   const dir = minimal(t, {
-    '.redesign/proposals/a/screens/home.html': '<main class="rd-body">\n<div data-feature="item-lst">x</div>\n<div data-feature="item-list">y</div>\n<button data-goto="ad">Add</button>\n<button data-goto="add">Add</button>\n</main>',
+    '.rifina/proposals/a/screens/home.html': '<main class="rd-body">\n<div data-feature="item-lst">x</div>\n<div data-feature="item-list">y</div>\n<button data-goto="ad">Add</button>\n<button data-goto="add">Add</button>\n</main>',
   });
   const p = loadProject(dir);
   const g = diag(p, 'E_GOTO');
-  assert.deepEqual([g.file, g.line], ['.redesign/proposals/a/screens/home.html', 4]);
+  assert.deepEqual([g.file, g.line], ['.rifina/proposals/a/screens/home.html', 4]);
   assert.match(g.fix, /Did you mean "add"\?/);
   const f = diag(p, 'E_FEATURE_ID');
   assert.equal(f.line, 2);
@@ -267,23 +267,23 @@ test('E_GOTO and E_FEATURE_ID point at the line and suggest the nearest id', (t)
 
 test('special data-goto values are not screens; features.added extends the vocabulary', (t) => {
   const dir = minimal(t, {
-    '.redesign/proposals/a/screens/home.html':
+    '.rifina/proposals/a/screens/home.html':
       '<main class="rd-body"><div data-feature="item-list">x</div><div data-feature="weekly-recap">new</div><a data-goto="external">site</a><a data-goto="none">nothing</a><button data-goto="add">Add</button></main>',
   });
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (pr) => (pr.features.added = [{ id: 'weekly-recap', name: 'Weekly recap', description: 'A summary.' }]));
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (pr) => (pr.features.added = [{ id: 'weekly-recap', name: 'Weekly recap', description: 'A summary.' }]));
   const p = loadProject(dir);
   assert.deepEqual(codes(p), []);
   assert.deepEqual(p.proposals[0].edges.map((e) => e.to), ['add']);
 
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (pr) => (pr.features.added = [{ id: 'item-list', name: 'dup' }]));
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (pr) => (pr.features.added = [{ id: 'item-list', name: 'dup' }]));
   assert.ok(codes(loadProject(dir), 'error').includes('E_ID'), 'an added feature may not shadow an inventory feature');
 });
 
 test('E_UNREACHABLE: every proposal screen needs a way in; transitions without a tap count', (t) => {
   const dir = minimal(t);
-  const file = path.join(dir, '.redesign/proposals/a/proposal.json');
+  const file = path.join(dir, '.rifina/proposals/a/proposal.json');
   editJson(file, (pr) => pr.screens.push({ id: 'onboarding', title: 'Welcome', kind: 'cover', replaces: [] }));
-  write(dir, { '.redesign/proposals/a/screens/onboarding.html': '<main class="rd-body"><button data-goto="close">Start</button></main>' });
+  write(dir, { '.rifina/proposals/a/screens/onboarding.html': '<main class="rd-body"><button data-goto="close">Start</button></main>' });
   const p = loadProject(dir);
   const d = diag(p, 'E_UNREACHABLE');
   assert.match(d.message, /no path from "home" reaches: onboarding/);
@@ -296,12 +296,12 @@ test('E_UNREACHABLE: every proposal screen needs a way in; transitions without a
 });
 
 test('inventory rules: unplaced features, missing wireframes, unreachable current screens', (t) => {
-  const dir = minimal(t, { '.redesign/current/screens/detail.html': '<main class="rd-body"><a data-goto="back">Back</a></main>' });
+  const dir = minimal(t, { '.rifina/current/screens/detail.html': '<main class="rd-body"><a data-goto="back">Back</a></main>' });
   let p = loadProject(dir);
   assert.match(diag(p, 'E_FEATURE_UNPLACED').message, /"add-item"/);
   assert.equal(computeStatus(p).phase, 'inventory-fix');
 
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => {
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => {
     inv.screens.push({ id: 'about', title: 'About', kind: 'screen', source: { file: 'App/About.swift', symbol: 'AboutView' }, features: ['add-item'] });
     inv.painPoints = [];
   });
@@ -316,8 +316,8 @@ test('inventory rules: unplaced features, missing wireframes, unreachable curren
 test('scan reconciliation: every high candidate is a screen, a component or ignored', (t) => {
   const candidate = (key, likelihood, extra = {}) => ({ key, stack: 'swiftui', file: `App/${key}.swift`, line: 1, role: 'screen', likelihood, signals: [], texts: [], links: [], reasons: [], ...extra });
   const dir = minimal(t, {
-    '.redesign/scan.json': {
-      schema: 'redesign/scan@1',
+    '.rifina/scan.json': {
+      schema: 'rifina/scan@1',
       stacks: [{ id: 'swiftui', platform: 'apple', evidence: [] }],
       app: {},
       entry: 'ListView',
@@ -329,7 +329,7 @@ test('scan reconciliation: every high candidate is a screen, a component or igno
   assert.match(diag(p, 'E_SCAN_UNACCOUNTED').message, /^2 screen candidates .*SettingsView \(App\/SettingsView\.swift:1\), DebugMenu/);
   assert.match(diag(p, 'W_SCAN_UNACCOUNTED').message, /RootTabs/);
 
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => {
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => {
     inv.components = ['RootTabs', 'SettingsView'];
     inv.ignored = [{ symbol: 'DebugMenu', reason: 'DEBUG builds only' }];
   });
@@ -339,8 +339,8 @@ test('scan reconciliation: every high candidate is a screen, a component or igno
 
 test('web routes are accounted for by route or by source file', (t) => {
   const route = (key, file) => ({ key, route: key, stack: 'nextjs-app', file, line: 1, role: 'screen', likelihood: 'high', signals: [], texts: [], links: [], reasons: [] });
-  const dir = minimal(t, { '.redesign/scan.json': { schema: 'redesign/scan@1', stacks: [], app: {}, entry: '/', candidates: [route('/', 'app/page.tsx'), route('/items/[id]', 'app/items/[id]/page.tsx')], hints: [] } });
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => {
+  const dir = minimal(t, { '.rifina/scan.json': { schema: 'rifina/scan@1', stacks: [], app: {}, entry: '/', candidates: [route('/', 'app/page.tsx'), route('/items/[id]', 'app/items/[id]/page.tsx')], hints: [] } });
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => {
     inv.screens[0].source = { route: '/' };
     inv.screens[1].source = { file: 'app/items/[id]/page.tsx' };
   });
@@ -349,18 +349,18 @@ test('web routes are accounted for by route or by source file', (t) => {
 
 test('quality warnings: same structure, low contrast, unknown kit class, unsafe markup', (t) => {
   const base = minimalProject();
-  const inv = base['.redesign/inventory.json'];
+  const inv = base['.rifina/inventory.json'];
   const twin = {
-    ...base['.redesign/proposals/a/proposal.json'],
+    ...base['.rifina/proposals/a/proposal.json'],
     entry: 'list',
     screens: inv.screens.map((s) => ({ id: s.id, title: s.title, kind: s.kind, replaces: [s.id] })),
     theme: { scheme: 'light', colors: { text: '#cccccc' } },
   };
   const dir = write(tmp(t), {
     ...base,
-    '.redesign/proposals/a/proposal.json': twin,
-    '.redesign/proposals/a/screens/list.html': '<main class="rd-body rd-bodi"><div class="rd-list" data-feature="item-list"><a class="rd-row" data-goto="detail" onclick="go()">Milk <i class="rd-i rd-i-serch"></i></a></div></main>',
-    '.redesign/proposals/a/screens/detail.html': '<main class="rd-body"><img src="https://example.com/a.png"><button class="rd-btn" data-feature="add-item">Add</button></main>',
+    '.rifina/proposals/a/proposal.json': twin,
+    '.rifina/proposals/a/screens/list.html': '<main class="rd-body rd-bodi"><div class="rd-list" data-feature="item-list"><a class="rd-row" data-goto="detail" onclick="go()">Milk <i class="rd-i rd-i-serch"></i></a></div></main>',
+    '.rifina/proposals/a/screens/detail.html': '<main class="rd-body"><img src="https://example.com/a.png"><button class="rd-btn" data-feature="add-item">Add</button></main>',
   });
   const p = loadProject(dir);
   assert.deepEqual(codes(p, 'error'), []);
@@ -371,10 +371,10 @@ test('quality warnings: same structure, low contrast, unknown kit class, unsafe 
 
 test('schema problems are reported with fixes, not thrown', (t) => {
   const dir = write(tmp(t), {
-    '.redesign/inventory.json': { app: 'nope', features: [{ id: 'Bad Id', name: 'x' }, { id: 'a' }, { id: 'a', name: 'dup' }, 7], screens: [{ id: 'back' }, { id: 'home', kind: 'page' }], entry: 'missing', navigation: { type: 'carousel', items: [{ screen: 'ghost' }] } },
-    '.redesign/proposals/B!/proposal.json': '[]',
-    '.redesign/proposals/c/readme.txt': 'no proposal.json here',
-    '.redesign/proposals/d/proposal.json': { id: 'x', screens: [] },
+    '.rifina/inventory.json': { app: 'nope', features: [{ id: 'Bad Id', name: 'x' }, { id: 'a' }, { id: 'a', name: 'dup' }, 7], screens: [{ id: 'back' }, { id: 'home', kind: 'page' }], entry: 'missing', navigation: { type: 'carousel', items: [{ screen: 'ghost' }] } },
+    '.rifina/proposals/B!/proposal.json': '[]',
+    '.rifina/proposals/c/readme.txt': 'no proposal.json here',
+    '.rifina/proposals/d/proposal.json': { id: 'x', screens: [] },
   });
   const p = loadProject(dir);
   const all = codes(p);
@@ -398,14 +398,14 @@ test('formatCheck narrows to one scope and reports unknown proposals', (t) => {
 test('tab navigation: items own their pushed screens; taps count a tab switch as one tap', (t) => {
   const base = minimalProject();
   const dir = write(tmp(t), base);
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (pr) => {
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (pr) => {
     pr.navigation = { type: 'tabs', items: [{ screen: 'home', label: 'Items', icon: 'list' }, { screen: 'more', label: 'More', icon: 'settings' }] };
     pr.screens.push({ id: 'more', title: 'More', kind: 'screen', replaces: [] }, { id: 'about', title: 'About', kind: 'screen', replaces: [] });
   });
   write(dir, {
-    '.redesign/proposals/a/screens/more.html': '<main class="rd-body"><a class="rd-row" data-goto="about">About</a></main>',
-    '.redesign/proposals/a/screens/about.html': '<main class="rd-body"><div data-feature="add-item">moved here</div></main>',
-    '.redesign/proposals/a/screens/add.html': '<main class="rd-body"><button data-goto="close">Close</button></main>',
+    '.rifina/proposals/a/screens/more.html': '<main class="rd-body"><a class="rd-row" data-goto="about">About</a></main>',
+    '.rifina/proposals/a/screens/about.html': '<main class="rd-body"><div data-feature="add-item">moved here</div></main>',
+    '.rifina/proposals/a/screens/add.html': '<main class="rd-body"><button data-goto="close">Close</button></main>',
   });
   const p = loadProject(dir);
   assert.deepEqual(codes(p, 'error'), []);
@@ -447,9 +447,9 @@ test('composeScreen builds a self-contained, script-free document', () => {
 
 test('composeScreen neutralizes active content and escapes titles', (t) => {
   const dir = minimal(t, {
-    '.redesign/proposals/a/screens/home.html': '<main class="rd-body"><div data-feature="item-list" onclick="x()">a</div><script>alert(1)</script><button data-goto="add">Add</button></main>',
+    '.rifina/proposals/a/screens/home.html': '<main class="rd-body"><div data-feature="item-list" onclick="x()">a</div><script>alert(1)</script><button data-goto="add">Add</button></main>',
   });
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (pr) => (pr.screens[0].title = '"><img src=x onerror=alert(1)>'));
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (pr) => (pr.screens[0].title = '"><img src=x onerror=alert(1)>'));
   const p = loadProject(dir);
   const doc = composeScreen(p, p.proposals[0], p.proposals[0].screens[0]);
   assert.ok(!doc.includes('<script'));
@@ -493,7 +493,7 @@ test('feedback: add, resolve, reopen, remove, select', (t) => {
   assert.equal(selectProposal(dir, 'a').selected, 'a');
   assert.equal(selectProposal(dir, null).selected, null);
 
-  fs.writeFileSync(path.join(dir, '.redesign/feedback.json'), '{ broken');
+  fs.writeFileSync(path.join(dir, '.rifina/feedback.json'), '{ broken');
   assert.deepEqual(readFeedback(dir), { selected: null, items: [] }, 'a damaged file is treated as empty');
 });
 
@@ -526,7 +526,7 @@ test('parseArgs and readJson', (t) => {
 test('the example project is valid and its numbers add up', (t) => {
   const dir = copyExample(t);
   // with a fresh scan in place, the inventory accounts for every candidate the scanner reports
-  write(dir, { '.redesign/scan.json': scan(dir) });
+  write(dir, { '.rifina/scan.json': scan(dir) });
   const p = loadProject(dir);
   assert.ok(p.scan && p.scan.candidates.length >= 15);
   // one deliberate warning: proposal B shows what a match with the taste dictionary looks like

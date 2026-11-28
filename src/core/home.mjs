@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * What redesign keeps for the user outside any project: `~/.redesign/`.
+ * What rifina keeps for the user outside any project: `~/.rifina/`.
  * The personal taste dictionary lives there, and so do the dictionary manager's
  * runtime files and the code that pairs the browser extension with this machine.
  */
@@ -8,16 +8,24 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { DIR_NAME } from '../util.mjs';
+import { DIR_NAME, adoptLegacyDir } from '../util.mjs';
 
-/** `REDESIGN_HOME` moves it (tests, a synced folder). */
+let adopted = false;
+
+/** `RIFINA_HOME` moves it (tests, a synced folder). The `~/.rifina/` of earlier versions is taken over once. */
 export function homeDir() {
-  const env = process.env.REDESIGN_HOME;
-  return env && env.trim() ? path.resolve(env.trim()) : path.join(os.homedir(), DIR_NAME);
+  const env = process.env.RIFINA_HOME;
+  if (env && env.trim()) return path.resolve(env.trim());
+  if (!adopted) {
+    adopted = true;
+    const moved = adoptLegacyDir(os.homedir());
+    if (moved) process.stderr.write(`${moved}\n`);
+  }
+  return path.join(os.homedir(), DIR_NAME);
 }
 
 /**
- * The directory the dictionary manager (`redesign taste open`) runs in. It is
+ * The directory the dictionary manager (`rifina taste open`) runs in. It is
  * never a real project: its only job is to give that server a place for its
  * runtime files, so no project directory is touched.
  */

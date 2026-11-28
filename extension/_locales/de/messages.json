@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign Geschmackswörterbuch"
+    "message": "rifina Geschmackswörterbuch"
   },
   "extDescription": {
-    "message": "Speichere das Aussehen der aktuellen Seite in deinem redesign-Geschmackswörterbuch: als etwas, das du meidest oder das dir gefällt."
+    "message": "Speichere das Aussehen der aktuellen Seite in deinem rifina-Geschmackswörterbuch: als etwas, das du meidest oder das dir gefällt."
   },
   "actionTitle": {
-    "message": "Dieses Aussehen in redesign speichern"
+    "message": "Dieses Aussehen in rifina speichern"
   },
   "listAvoid": {
     "message": "Vermeiden"
@@ -48,7 +48,7 @@
     "message": "In deinem Wörterbuch gespeichert."
   },
   "queuedOffline": {
-    "message": "redesign läuft nicht, deshalb bleibt das in der Erweiterung. Es wird gesendet, sobald `redesign taste open` läuft."
+    "message": "rifina läuft nicht, deshalb bleibt das in der Erweiterung. Es wird gesendet, sobald `rifina taste open` läuft."
   },
   "queuedUnpaired": {
     "message": "Die Erweiterung ist noch nicht verbunden, deshalb bleibt das hier. Öffne die Optionen und füge den Code ein."
@@ -63,7 +63,7 @@
     "message": "Verbunden"
   },
   "statusOffline": {
-    "message": "redesign läuft nicht"
+    "message": "rifina läuft nicht"
   },
   "statusUnpaired": {
     "message": "Nicht verbunden"
@@ -89,10 +89,10 @@
     "message": "Optionen"
   },
   "optionsTitle": {
-    "message": "redesign Geschmackswörterbuch: Verbindung"
+    "message": "rifina Geschmackswörterbuch: Verbindung"
   },
   "optionsIntro": {
-    "message": "Starte `redesign taste open`, wähle auf der geöffneten Seite „Chrome-Erweiterung verbinden“ und füge den dort angezeigten Code ein. Alles bleibt auf diesem Computer."
+    "message": "Starte `rifina taste open`, wähle auf der geöffneten Seite „Chrome-Erweiterung verbinden“ und füge den dort angezeigten Code ein. Alles bleibt auf diesem Computer."
   },
   "fieldCode": {
     "message": "Code"
@@ -104,10 +104,10 @@
     "message": "Speichern und prüfen"
   },
   "helpOffline": {
-    "message": "Auf diesem Port antwortet nichts. Starte es mit `redesign taste open` und prüfe den angezeigten Port."
+    "message": "Auf diesem Port antwortet nichts. Starte es mit `rifina taste open` und prüfe den angezeigten Port."
   },
   "helpUnpaired": {
-    "message": "redesign hat geantwortet, aber den Code nicht angenommen. Kopiere ihn erneut aus „Chrome-Erweiterung verbinden“."
+    "message": "rifina hat geantwortet, aber den Code nicht angenommen. Kopiere ihn erneut aus „Chrome-Erweiterung verbinden“."
   },
   "platform_any": {
     "message": "Alle"

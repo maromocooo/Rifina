@@ -1,6 +1,6 @@
 // @ts-check
 import path from 'node:path';
-import { parseArgs, pkg, c, TOOL, DIR_NAME, isDir } from './util.mjs';
+import { parseArgs, pkg, c, TOOL, DIR_NAME, isDir, adoptLegacyDir } from './util.mjs';
 import * as cmd from './commands.mjs';
 
 const HELP = `${c.bold(TOOL)} — feature-first app redesign for coding agents
@@ -68,6 +68,8 @@ export async function main(argv) {
   if (!command || flags.help || command === 'help') return print({ text: HELP, code: 0 });
 
   const root = path.resolve(typeof flags.root === 'string' ? flags.root : process.cwd());
+  const moved = adoptLegacyDir(root);
+  if (moved) process.stderr.write(`${moved}\n`);
   const json = flags.json === true;
   const port = flags.port != null ? Number(flags.port) : undefined;
   if (port !== undefined && !(Number.isInteger(port) && port >= 0 && port < 65536)) return print({ text: `${TOOL}: --port must be a number between 0 and 65535`, code: 1 });

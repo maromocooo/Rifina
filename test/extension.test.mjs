@@ -40,8 +40,8 @@ test('extension scripts parse, load nothing remote and never build markup from s
     assert.ok(!/\son[a-z]+=/.test(html), `${page} has no inline handlers`);
     for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(fs.existsSync(path.join(EXT, m[1])), `${page}: ${m[1]} exists`);
   }
-  assert.match(read('shared.js'), new RegExp(`DEFAULT_PORT = ${STUDIO_PORT}\\b`), 'the extension looks where `redesign taste open` listens');
-  assert.match(read('shared.js'), /'X-Redesign-Token': code/);
+  assert.match(read('shared.js'), new RegExp(`DEFAULT_PORT = ${STUDIO_PORT}\\b`), 'the extension looks where `rifina taste open` listens');
+  assert.match(read('shared.js'), /'X-Rifina-Token': code/);
 });
 
 /** Chrome's folder for a language of the viewer: it names Chinese by region and writes `_` for `-`. */

@@ -124,7 +124,7 @@ export function sentence(text) {
   return upperFirst(text, locale.code);
 }
 
-/** A number the way the current language writes it, with at most two decimals (what `redesign check` prints). */
+/** A number the way the current language writes it, with at most two decimals (what `rifina check` prints). */
 export function num(n) {
   if (n == null) return '–';
   try {

@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign\u00a0: dictionnaire de goût"
+    "message": "rifina\u00a0: dictionnaire de goût"
   },
   "extDescription": {
-    "message": "Enregistrez l'apparence de la page affichée dans votre dictionnaire de goût redesign\u00a0: un style à éviter ou que vous aimez."
+    "message": "Enregistrez l'apparence de la page affichée dans votre dictionnaire de goût rifina\u00a0: un style à éviter ou que vous aimez."
   },
   "actionTitle": {
-    "message": "Enregistrer cette apparence dans redesign"
+    "message": "Enregistrer cette apparence dans rifina"
   },
   "listAvoid": {
     "message": "À éviter"
@@ -48,7 +48,7 @@
     "message": "Enregistré dans votre dictionnaire."
   },
   "queuedOffline": {
-    "message": "redesign n'est pas lancé\u00a0: l'extension garde cet élément et l'enverra dès que `redesign taste open` tournera."
+    "message": "rifina n'est pas lancé\u00a0: l'extension garde cet élément et l'enverra dès que `rifina taste open` tournera."
   },
   "queuedUnpaired": {
     "message": "L'extension n'est pas encore connectée\u00a0: cet élément reste ici. Ouvrez les options et collez le code."
@@ -63,7 +63,7 @@
     "message": "Connectée"
   },
   "statusOffline": {
-    "message": "redesign n'est pas lancé"
+    "message": "rifina n'est pas lancé"
   },
   "statusUnpaired": {
     "message": "Non connectée"
@@ -89,10 +89,10 @@
     "message": "Options"
   },
   "optionsTitle": {
-    "message": "redesign, dictionnaire de goût\u00a0: connexion"
+    "message": "rifina, dictionnaire de goût\u00a0: connexion"
   },
   "optionsIntro": {
-    "message": "Lancez `redesign taste open`, choisissez «\u00a0Connecter l'extension Chrome\u00a0» sur la page qui s'ouvre, puis collez le code affiché. Tout reste sur cet ordinateur."
+    "message": "Lancez `rifina taste open`, choisissez «\u00a0Connecter l'extension Chrome\u00a0» sur la page qui s'ouvre, puis collez le code affiché. Tout reste sur cet ordinateur."
   },
   "fieldCode": {
     "message": "Code"
@@ -104,10 +104,10 @@
     "message": "Enregistrer et vérifier"
   },
   "helpOffline": {
-    "message": "Rien ne répond sur ce port. Lancez `redesign taste open` et vérifiez le port indiqué."
+    "message": "Rien ne répond sur ce port. Lancez `rifina taste open` et vérifiez le port indiqué."
   },
   "helpUnpaired": {
-    "message": "redesign a répondu, mais n'a pas accepté le code. Copiez-le à nouveau depuis «\u00a0Connecter l'extension Chrome\u00a0»."
+    "message": "rifina a répondu, mais n'a pas accepté le code. Copiez-le à nouveau depuis «\u00a0Connecter l'extension Chrome\u00a0»."
   },
   "platform_any": {
     "message": "Toutes"

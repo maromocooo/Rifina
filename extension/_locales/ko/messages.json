@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign 취향 사전"
+    "message": "rifina 취향 사전"
   },
   "extDescription": {
-    "message": "지금 보고 있는 페이지의 모습을 redesign 취향 사전에 저장합니다. 피하고 싶은 모습으로도, 좋아하는 모습으로도."
+    "message": "지금 보고 있는 페이지의 모습을 rifina 취향 사전에 저장합니다. 피하고 싶은 모습으로도, 좋아하는 모습으로도."
   },
   "actionTitle": {
-    "message": "이 모습을 redesign에 저장"
+    "message": "이 모습을 rifina에 저장"
   },
   "listAvoid": {
     "message": "피하고 싶은"
@@ -48,7 +48,7 @@
     "message": "사전에 저장했습니다."
   },
   "queuedOffline": {
-    "message": "redesign이 실행 중이 아니어서 확장 프로그램에 보관했습니다. `redesign taste open`을 실행하면 전송됩니다."
+    "message": "rifina가 실행 중이 아니어서 확장 프로그램에 보관했습니다. `rifina taste open`을 실행하면 전송됩니다."
   },
   "queuedUnpaired": {
     "message": "아직 연결되지 않아 여기에 보관했습니다. 옵션을 열고 코드를 붙여 넣으세요."
@@ -63,7 +63,7 @@
     "message": "연결됨"
   },
   "statusOffline": {
-    "message": "redesign이 실행 중이 아닙니다"
+    "message": "rifina가 실행 중이 아닙니다"
   },
   "statusUnpaired": {
     "message": "연결 안 됨"
@@ -89,10 +89,10 @@
     "message": "옵션"
   },
   "optionsTitle": {
-    "message": "redesign 취향 사전: 연결"
+    "message": "rifina 취향 사전: 연결"
   },
   "optionsIntro": {
-    "message": "`redesign taste open`을 실행하고, 열린 페이지에서 \"Chrome 확장 프로그램 연결\"을 선택한 다음 거기에 표시된 코드를 붙여 넣으세요. 모든 데이터는 이 컴퓨터에만 남습니다."
+    "message": "`rifina taste open`을 실행하고, 열린 페이지에서 \"Chrome 확장 프로그램 연결\"을 선택한 다음 거기에 표시된 코드를 붙여 넣으세요. 모든 데이터는 이 컴퓨터에만 남습니다."
   },
   "fieldCode": {
     "message": "코드"
@@ -104,10 +104,10 @@
     "message": "저장하고 확인"
   },
   "helpOffline": {
-    "message": "그 포트에서 응답이 없습니다. `redesign taste open`으로 시작하고, 표시되는 포트를 확인하세요."
+    "message": "그 포트에서 응답이 없습니다. `rifina taste open`으로 시작하고, 표시되는 포트를 확인하세요."
   },
   "helpUnpaired": {
-    "message": "redesign이 응답했지만 코드를 받아들이지 않았습니다. \"Chrome 확장 프로그램 연결\"에서 다시 복사하세요."
+    "message": "rifina가 응답했지만 코드를 받아들이지 않았습니다. \"Chrome 확장 프로그램 연결\"에서 다시 복사하세요."
   },
   "platform_any": {
     "message": "전체"

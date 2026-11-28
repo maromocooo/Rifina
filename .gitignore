@@ -1,8 +1,8 @@
 node_modules/
 *.log
 .DS_Store
-/.redesign/
-examples/*/.redesign/scan.json
-examples/*/.redesign/.server.*
-examples/*/.redesign/.shots/
-examples/*/.redesign/i18n/*.todo.json
+/.rifina/
+examples/*/.rifina/scan.json
+examples/*/.rifina/.server.*
+examples/*/.rifina/.shots/
+examples/*/.rifina/i18n/*.todo.json

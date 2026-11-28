@@ -4,8 +4,30 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const DIR_NAME = '.redesign';
-export const TOOL = 'redesign';
+export const DIR_NAME = '.rifina';
+export const TOOL = 'rifina';
+/** The name this tool had before 0.5.0. Its folders are taken over, see `adoptLegacyDir`. */
+export const LEGACY_DIR_NAME = '.redesign';
+
+/**
+ * Until 0.5.0 this tool was called redesign and kept its files in `.rifina/`.
+ * When `<parent>/.rifina/` exists and `<parent>/.rifina/` does not, the old
+ * folder is renamed, so a project (or the personal dictionary) carries on as it
+ * was. Returns a line to show when it moved something, otherwise null.
+ * @param {string} parent
+ * @returns {string | null}
+ */
+export function adoptLegacyDir(parent) {
+  const from = path.join(parent, LEGACY_DIR_NAME);
+  const to = path.join(parent, DIR_NAME);
+  try {
+    if (!fs.statSync(from).isDirectory() || fs.existsSync(to)) return null;
+    fs.renameSync(from, to);
+    return `rifina: moved ${from} to ${to} (redesign is now called rifina)`;
+  } catch {
+    return null;
+  }
+}
 
 /** @type {{name: string, version: string, homepage?: string} | null} */
 let pkgCache = null;

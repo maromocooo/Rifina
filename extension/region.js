@@ -1,8 +1,8 @@
 // Injected into the page when "Select an area" is chosen: drag a rectangle,
 // then the service worker pictures the tab and the form opens in its own window.
 (() => {
-  if (window.__redesignRegion) return;
-  window.__redesignRegion = true;
+  if (window.__rifinaRegion) return;
+  window.__rifinaRegion = true;
 
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;cursor:crosshair;background:rgba(15,20,25,.28);user-select:none;';
@@ -22,7 +22,7 @@
   const close = () => {
     overlay.remove();
     window.removeEventListener('keydown', onKey, true);
-    window.__redesignRegion = false;
+    window.__rifinaRegion = false;
   };
   const onKey = (ev) => {
     if (ev.key !== 'Escape') return;

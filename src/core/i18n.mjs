@@ -4,11 +4,11 @@
  *
  * An agent writes the inventory, the proposals and the mockups once, in the
  * app's own language. Every other language is a translation kept beside them:
- * `.redesign/i18n/<lang>.json` maps a source string to its translation. The
+ * `.rifina/i18n/<lang>.json` maps a source string to its translation. The
  * same string has the same translation wherever it appears, so a label that
  * sits on forty screens is translated once.
  *
- * Nothing here calls a model. `redesign translate <lang>` hands the agent the
+ * Nothing here calls a model. `rifina translate <lang>` hands the agent the
  * strings that are still missing, a batch at a time, and saves what it filled in.
  */
 import fs from 'node:fs';
@@ -19,8 +19,8 @@ import { DIR_NAME, readJson, writeJson, isDir } from '../util.mjs';
 /** @typedef {import('./project.mjs').Project} Project */
 /** @typedef {import('./project.mjs').Design} Design */
 
-export const CATALOG_SCHEMA = 'redesign/translation@1';
-export const TODO_SCHEMA = 'redesign/translation-todo@1';
+export const CATALOG_SCHEMA = 'rifina/translation@1';
+export const TODO_SCHEMA = 'rifina/translation-todo@1';
 const TODO_SUFFIX = '.todo.json';
 /** Strategy words the viewer has its own labels for; anything else is the agent's wording. */
 const STRATEGIES = new Set(['conservative', 'structural', 'bold']);
@@ -123,7 +123,7 @@ function stringMap(/** @type {unknown} */ value) {
 }
 
 /**
- * Every catalog under `.redesign/i18n/`.
+ * Every catalog under `.rifina/i18n/`.
  * @param {string} root
  * @param {string | null} source
  * @returns {Translations}
@@ -520,7 +520,7 @@ export function writeTodo(root, cat, batch, terms) {
   writeJson(todoFile(root, cat.lang), value);
   // a batch is a working file: it is gone once the language is complete, and it is not for the repository
   const ignore = path.join(i18nDir(root), '.gitignore');
-  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, '# working files of `redesign translate`\n*.todo.json\n');
+  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, '# working files of `rifina translate`\n*.todo.json\n');
 }
 
 /**
@@ -595,7 +595,7 @@ export function removeCatalog(/** @type {string} */ root, /** @type {string} */ 
 
 /**
  * The user asked for a language in the viewer: an empty catalog that
- * `redesign status` turns into the agent's next step.
+ * `rifina status` turns into the agent's next step.
  * @param {string} root
  * @param {Translations} tr
  * @param {string} lang
@@ -615,7 +615,7 @@ export function requestTranslation(root, tr, lang) {
 
 /**
  * Take a request back. Only a language nothing has been translated into yet:
- * finished work is removed on purpose, with `redesign translate <lang> --remove`.
+ * finished work is removed on purpose, with `rifina translate <lang> --remove`.
  * @param {string} root
  * @param {Translations} tr
  * @param {string} lang

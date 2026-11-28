@@ -82,7 +82,8 @@ export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 export const store = {
   get(key, fallback = null) {
     try {
-      const v = localStorage.getItem(`redesign:${key}`);
+      // before 0.5.0 the tool was called redesign: a setting saved under that name still counts
+      const v = localStorage.getItem(`rifina:${key}`) ?? localStorage.getItem(`redesign:${key}`);
       return v == null ? fallback : JSON.parse(v);
     } catch {
       return fallback;
@@ -90,7 +91,7 @@ export const store = {
   },
   set(key, value) {
     try {
-      localStorage.setItem(`redesign:${key}`, JSON.stringify(value));
+      localStorage.setItem(`rifina:${key}`, JSON.stringify(value));
     } catch {
       /* storage unavailable: the preference just does not persist */
     }

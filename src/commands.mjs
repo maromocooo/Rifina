@@ -37,12 +37,12 @@ export const GUIDE_TOPICS = /** @type {Record<string, string>} */ ({
   translate: 'Other languages: translate the content so the viewer can show it in the language the user picks',
 });
 
-/** Create `.redesign/` with a .gitignore for runtime files. */
+/** Create `.rifina/` with a .gitignore for runtime files. */
 function ensureDir(/** @type {string} */ root) {
   const dir = path.join(root, DIR_NAME);
   fs.mkdirSync(dir, { recursive: true });
   const gi = path.join(dir, '.gitignore');
-  if (!exists(gi)) fs.writeFileSync(gi, '# redesign runtime files\n.server.json\n.server.log\n.shots/\nscan.json\n');
+  if (!exists(gi)) fs.writeFileSync(gi, '# rifina runtime files\n.server.json\n.server.log\n.shots/\nscan.json\n');
   return dir;
 }
 
@@ -246,7 +246,7 @@ export function cmdHandoff(root, id, opts = {}) {
   if (opts.out) {
     const file = path.resolve(root, opts.out);
     const relOut = path.relative(root, file);
-    // the brief is the only thing this tool writes outside .redesign/; keep it inside the project
+    // the brief is the only thing this tool writes outside .rifina/; keep it inside the project
     if (!relOut || relOut.startsWith('..') || path.isAbsolute(relOut)) return fail(`${TOOL} handoff: --out must be a file inside the project (got "${opts.out}")`);
     if (isDir(file)) return fail(`${TOOL} handoff: ${relOut} is a directory`);
     writeFileAtomic(file, md);
@@ -296,7 +296,7 @@ export function cmdScaffold(root, id, opts = {}) {
   });
   const t = source.theme;
   const proposal = {
-    schema: 'redesign/proposal@1',
+    schema: 'rifina/proposal@1',
     id: newId,
     name: '',
     tagline: '',
@@ -800,7 +800,7 @@ function tasteBrief(root, opts) {
   }
   if (!t.active) {
     const lines = ['No taste dictionary yet.', ''];
-    lines.push('It records the looks you want your designs to avoid (a blacklist) and the looks you like (a whitelist), in your own words and with screenshots. Agents read it before designing, and `redesign check` scores every proposal against the blacklist.', '');
+    lines.push('It records the looks you want your designs to avoid (a blacklist) and the looks you like (a whitelist), in your own words and with screenshots. Agents read it before designing, and `rifina check` scores every proposal against the blacklist.', '');
     lines.push(TASTE_USAGE, '');
     lines.push(`Personal dictionary: ${displayPath(t.dirs.personal, root)} · add --project to keep an entry in this repository (${displayPath(t.dirs.project, root)}).`);
     for (const p of t.problems) lines.push(`Problem: ${p.message} (${displayPath(p.file, root)})`);
@@ -947,45 +947,59 @@ export function renderSkill(agent, opts = {}) {
  */
 export function cmdInstall(root, agent, opts = {}) {
   const targets = /** @type {Record<string, {dir: string, label: string, invoke: string}>} */ ({
-    claude: { dir: path.join('.claude', 'skills'), label: 'Claude Code', invoke: '/redesign' },
-    codex: { dir: path.join('.agents', 'skills'), label: 'Codex', invoke: '$redesign' },
+    claude: { dir: path.join('.claude', 'skills'), label: 'Claude Code', invoke: `/${TOOL}` },
+    codex: { dir: path.join('.agents', 'skills'), label: 'Codex', invoke: `$${TOOL}` },
   });
   const key = /** @type {'claude' | 'codex'} */ ((agent ?? '').toLowerCase().replace(/^claude-code$/, 'claude'));
   const t = targets[key];
   const verb = opts.uninstall ? 'uninstall' : 'install';
   if (!t) return fail(`${TOOL} ${verb}: choose an agent — \`${TOOL} ${verb} claude\` or \`${TOOL} ${verb} codex\` (add --project for this repository only)`);
   const home = opts.home ?? os.homedir();
-  const dest = path.join(opts.project ? root : home, t.dir, 'redesign');
-  const shown = opts.project ? path.relative(root, dest) : dest.replace(home, '~');
+  const base = path.join(opts.project ? root : home, t.dir);
+  const show = (/** @type {string} */ dir) => (opts.project ? path.relative(root, dir) : dir.replace(home, '~'));
+  const dest = path.join(base, TOOL);
+  const shown = show(dest);
   const file = path.join(dest, 'SKILL.md');
   const current = readText(file);
-  const isOurs = current != null && /^name:\s*redesign\s*$/m.test(current);
+  const isOurs = current != null && new RegExp(`^name:\\s*${TOOL}\\s*$`, 'm').test(current);
+
+  // The skill of the versions before 0.5.0, when this tool was called redesign: it runs a command that is gone.
+  const legacy = path.join(base, 'redesign');
+  const legacyText = readText(path.join(legacy, 'SKILL.md'));
+  const legacyOurs = legacyText != null && /^name:\s*redesign\s*$/m.test(legacyText) && /redesign (status|guide)/.test(legacyText);
+  const dropLegacy = () => {
+    if (!legacyOurs) return [];
+    fs.rmSync(legacy, { recursive: true, force: true });
+    return [`Removed the skill of the earlier name: ${show(legacy)}`];
+  };
 
   if (opts.uninstall) {
-    if (!exists(dest)) return ok(`Nothing to remove at ${shown}.`);
-    if (!isOurs) return fail(`${TOOL} uninstall: ${shown} does not look like the redesign skill; not touching it.`);
+    const gone = dropLegacy();
+    if (!exists(dest)) return ok([...gone, `Nothing to remove at ${shown}.`].join('\n'));
+    if (!isOurs) return fail(`${TOOL} uninstall: ${shown} does not look like the ${TOOL} skill; not touching it.`);
     fs.rmSync(dest, { recursive: true, force: true });
-    return ok(`Removed ${shown}.`);
+    return ok([...gone, `Removed ${shown}.`].join('\n'));
   }
 
   const next = renderSkill(key, { project: opts.project });
   if (next == null) return fail(`${TOOL} install: agent/skill/SKILL.md is missing from the installation`);
-  if (current === next) return ok(`Already installed and up to date: ${shown}`);
-  if (exists(dest) && !isOurs && !opts.force) return fail(`${TOOL} install: ${shown} exists but is not the redesign skill. Move it away or pass --force.`);
+  if (exists(dest) && !isOurs && !opts.force) return fail(`${TOOL} install: ${shown} exists but is not the ${TOOL} skill. Move it away or pass --force.`);
+  const gone = dropLegacy();
+  if (current === next) return ok([...gone, `Already installed and up to date: ${shown}`].join('\n'));
   const updated = isOurs;
   fs.mkdirSync(dest, { recursive: true });
   writeFileAtomic(file, next);
-  const lines = [`${updated ? 'Updated' : 'Installed'} the redesign skill for ${t.label}: ${shown}`, ''];
+  const lines = [...gone, `${updated ? 'Updated' : 'Installed'} the ${TOOL} skill for ${t.label}: ${shown}`, ''];
   lines.push(`Start a new ${t.label} session in your app's directory and run:  ${t.invoke}`);
   lines.push(`The skill runs the \`${TOOL}\` command (this install: ${pkg().name}@${pkg().version}), so keep it installed.`);
-  if (key === 'codex') lines.push(`Optional, tools instead of shell commands:  codex mcp add redesign -- ${TOOL} mcp`);
+  if (key === 'codex') lines.push(`Optional, tools instead of shell commands:  codex mcp add ${TOOL} -- ${TOOL} mcp`);
   return ok(lines.join('\n'));
 }
 
 /** Copy the bundled example to a temp directory so the demo never writes into the package. */
 export function prepareDemo() {
   const src = path.join(PKG_ROOT, 'examples', 'tsundoku-ios');
-  const dest = path.join(os.tmpdir(), `redesign-demo-${pkg().version}`);
+  const dest = path.join(os.tmpdir(), `rifina-demo-${pkg().version}`);
   fs.rmSync(dest, { recursive: true, force: true });
   fs.cpSync(src, dest, { recursive: true });
   return dest;

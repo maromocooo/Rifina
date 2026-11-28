@@ -17,14 +17,14 @@ const HOME = (inner) => `<main class="rd-body">${inner}<div class="rd-list" data
 /** A minimal project plus a personal dictionary for this test. `home` replaces the entry screen of proposal a. */
 function setup(t, { home, files = {} } = {}) {
   const personal = personalTaste(t);
-  const dir = write(tmp(t), { ...minimalProject(), ...(home != null ? { '.redesign/proposals/a/screens/home.html': HOME(home) } : {}), ...files });
+  const dir = write(tmp(t), { ...minimalProject(), ...(home != null ? { '.rifina/proposals/a/screens/home.html': HOME(home) } : {}), ...files });
   return { dir, personal };
 }
-const entry = (base, list, id, value) => write(base, { [`${list}/${id}.json`]: { schema: 'redesign/taste-entry@1', ...value } });
+const entry = (base, list, id, value) => write(base, { [`${list}/${id}.json`]: { schema: 'rifina/taste-entry@1', ...value } });
 const proposal = (dir) => loadProject(dir).proposals[0];
 const codes = (project, scope = 'proposal:a') => project.diagnostics.filter((d) => d.scope === scope).map((d) => d.code);
 const matched = (dir) => proposal(dir).taste.matches.map((m) => m.id);
-const verdicts = (dir, value) => editJson(path.join(dir, '.redesign/proposals/a/taste-review.json'), (r) => Object.assign(r.verdicts, value));
+const verdicts = (dir, value) => editJson(path.join(dir, '.rifina/proposals/a/taste-review.json'), (r) => Object.assign(r.verdicts, value));
 
 test('without a dictionary nothing changes', (t) => {
   const { dir } = setup(t);
@@ -34,7 +34,7 @@ test('without a dictionary nothing changes', (t) => {
   assert.deepEqual(p.diagnostics, []);
   const out = cli(['taste', '--root', dir]).out;
   assert.match(out, /No taste dictionary yet/);
-  assert.match(out, /redesign taste init/);
+  assert.match(out, /rifina taste init/);
   assert.ok(!cli(['status', '--root', dir]).out.includes('taste '));
 });
 
@@ -60,9 +60,9 @@ test('the starter entries are valid in both languages', (t) => {
     const taste = loadTaste(tmp(t));
     assert.deepEqual(taste.problems, []);
     assert.equal(taste.entries.length, files.length);
-    assert.ok(taste.entries.every((e) => e.list === 'avoid' && e.scope === 'personal' && e.source === 'redesign starter'));
+    assert.ok(taste.entries.every((e) => e.list === 'avoid' && e.scope === 'personal' && e.source === 'rifina starter'));
     assert.ok(taste.entries.find((e) => e.id === 'purple-gradient').title.includes(word));
-    assert.deepEqual(readJsonFile(path.join(personal, 'taste.json')), { schema: 'redesign/taste@1', limit: 5 });
+    assert.deepEqual(readJsonFile(path.join(personal, 'taste.json')), { schema: 'rifina/taste@1', limit: 5 });
   }
 });
 
@@ -76,8 +76,8 @@ test('init never overwrites, and --empty adds nothing', (t) => {
   const dir = tmp(t);
   const res = cli(['taste', 'init', '--empty', '--project', '--root', dir]);
   assert.equal(res.code, 0, res.err);
-  assert.deepEqual(fs.readdirSync(path.join(dir, '.redesign/taste')).sort(), ['avoid', 'like', 'taste.json']);
-  assert.deepEqual(fs.readdirSync(path.join(dir, '.redesign/taste/avoid')), []);
+  assert.deepEqual(fs.readdirSync(path.join(dir, '.rifina/taste')).sort(), ['avoid', 'like', 'taste.json']);
+  assert.deepEqual(fs.readdirSync(path.join(dir, '.rifina/taste/avoid')), []);
 });
 
 test('add records an entry with its screenshots; remove deletes them', (t) => {
@@ -93,7 +93,7 @@ test('add records an entry with its screenshots; remove deletes them', (t) => {
   const file = path.join(personal, 'avoid/stat-tiles-on-home.json');
   const saved = readJsonFile(file);
   assert.deepEqual({ ...saved, added: 'x' }, {
-    schema: 'redesign/taste-entry@1',
+    schema: 'rifina/taste-entry@1',
     title: 'Stat tiles on Home',
     note: 'Three number tiles above the list.',
     platforms: ['ios', 'android'],
@@ -156,7 +156,7 @@ test('add validates before it writes', (t) => {
   assert.match(add('--avoid', '絵文字のアイコン').out, /`avoid-2`/);
   assert.match(add('--like', '余白で区切る').out, /`like-1`/);
   assert.match(add('--like', '色は 1 色だけ', '--id', 'one-accent').out, /`one-accent`/);
-  write(dir, { '.redesign/taste/avoid/avoid-3.json': { title: 'Taken in the project dictionary' } });
+  write(dir, { '.rifina/taste/avoid/avoid-3.json': { title: 'Taken in the project dictionary' } });
   assert.match(add('--avoid', '宣伝文句').out, /`avoid-4`/, 'a numbered id never shadows an entry of the other dictionary');
 });
 
@@ -213,7 +213,7 @@ test('edit changes an entry in place: words, weight, pictures, and the list it i
 test('taste open runs the dictionary manager in the background; taste stop ends it', async (t) => {
   const home = personalHome(t);
   const personal = path.join(home, 'taste');
-  const env = { REDESIGN_HOME: home, REDESIGN_TASTE_DIR: '' };
+  const env = { RIFINA_HOME: home, RIFINA_TASTE_DIR: '' };
   t.after(() => cli(['taste', 'stop'], { env }));
   entry(personal, 'avoid', 'mine', { title: 'Mine' });
 
@@ -239,7 +239,7 @@ test('personal and project dictionaries are read together; the project one wins'
   const { dir, personal } = setup(t);
   entry(personal, 'avoid', 'shared', { title: 'Personal wording', weight: 1 });
   entry(personal, 'like', 'mine', { title: 'Only personal' });
-  const project = path.join(dir, '.redesign/taste');
+  const project = path.join(dir, '.rifina/taste');
   entry(project, 'avoid', 'shared', { title: 'Project wording', weight: 4 });
   entry(project, 'avoid', 'local', { title: 'Only here' });
 
@@ -304,7 +304,7 @@ test('detect rules: gradients', (t) => {
   const { dir, personal } = setup(t);
   entry(personal, 'avoid', 'purple', { title: 'Purple gradient', detect: [{ type: 'gradient', hue: [235, 335] }] });
   entry(personal, 'avoid', 'any-gradient', { title: 'Any gradient', weight: 1, detect: [{ type: 'gradient' }] });
-  const home = (inner) => write(dir, { '.redesign/proposals/a/screens/home.html': HOME(inner) });
+  const home = (inner) => write(dir, { '.rifina/proposals/a/screens/home.html': HOME(inner) });
 
   assert.deepEqual(matched(dir), [], 'kit classes alone never match, although the kit stylesheet uses gradients');
 
@@ -329,13 +329,13 @@ test('detect rules: gradients', (t) => {
   // theme colors used through variables are resolved
   home('<div style="background: linear-gradient(var(--rd-accent), var(--rd-bg))">Hi</div>');
   assert.deepEqual(matched(dir), ['any-gradient']);
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (p) => (p.theme = { scheme: 'light', colors: { accent: '#7c3aed' } }));
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (p) => (p.theme = { scheme: 'light', colors: { accent: '#7c3aed' } }));
   assert.deepEqual(matched(dir), ['purple', 'any-gradient']);
 
   // …and so is the proposal's own stylesheet
   home('');
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (p) => (p.theme = { scheme: 'light', css: 'theme.css' }));
-  write(dir, { '.redesign/proposals/a/theme.css': '.rd-btn { background: linear-gradient(90deg, rebeccapurple, violet) }' });
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (p) => (p.theme = { scheme: 'light', css: 'theme.css' }));
+  write(dir, { '.rifina/proposals/a/theme.css': '.rd-btn { background: linear-gradient(90deg, rebeccapurple, violet) }' });
   assert.deepEqual(matched(dir), ['purple', 'any-gradient']);
   assert.equal(proposal(dir).taste.matches[0].where[0].screen, null);
   assert.match(loadProject(dir).diagnostics[0].message, /"Purple gradient" \[2\] \(linear-gradient\(90deg, rebeccapurple, violet\)\)/);
@@ -351,7 +351,7 @@ test('detect rules: css, text, emoji, class and theme', (t) => {
   entry(personal, 'avoid', 'hype', { title: 'Hype words', detect: [{ type: 'text', pattern: 'supercharge|seamless', in: ['headings', 'buttons'] }] });
   entry(personal, 'avoid', 'serif', { title: 'Serif', detect: [{ type: 'theme', key: 'font', equals: 'serif' }] });
   entry(personal, 'avoid', 'pill', { title: 'Very round', detect: [{ type: 'theme', key: 'radius', min: 24 }] });
-  const home = (inner) => write(dir, { '.redesign/proposals/a/screens/home.html': HOME(inner) });
+  const home = (inner) => write(dir, { '.rifina/proposals/a/screens/home.html': HOME(inner) });
   const check = (inner, want, message) => {
     home(inner);
     assert.deepEqual(matched(dir).sort(), [...want].sort(), message ?? inner);
@@ -368,11 +368,11 @@ test('detect rules: css, text, emoji, class and theme', (t) => {
   check('<h2>We ❤️ books</h2>', ['emoji-icons'], 'text-style pictographs count when shown as emoji');
   // tab labels live in proposal.json, not in a fragment
   home('');
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (p) => (p.navigation = { type: 'tabs', items: [{ screen: 'home', label: '🏠 Home', icon: 'home' }] }));
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (p) => (p.navigation = { type: 'tabs', items: [{ screen: 'home', label: '🏠 Home', icon: 'home' }] }));
   assert.deepEqual(matched(dir), ['emoji-icons']);
   assert.deepEqual(proposal(dir).taste.matches[0].where, [{ screen: null, detail: '🏠 in the navigation label "🏠 Home"' }]);
   assert.match(loadProject(dir).diagnostics.find((d) => d.code === 'W_TASTE').message, /"emoji-icons" \[2\] \(🏠 in the navigation label "🏠 Home"\)/);
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (p) => (p.navigation = { type: 'none', items: [] }));
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (p) => (p.navigation = { type: 'none', items: [] }));
 
   const cards = (n) => Array.from({ length: n }, () => '<div class="rd-card">x</div>').join('');
   check(cards(6), []);
@@ -395,7 +395,7 @@ test('detect rules: css, text, emoji, class and theme', (t) => {
   check('<p>Supercharge your reading</p>', [], 'only in headings and buttons');
 
   // theme rules
-  const theme = (value) => editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (p) => (p.theme = { scheme: 'light', ...value }));
+  const theme = (value) => editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (p) => (p.theme = { scheme: 'light', ...value }));
   home('');
   theme({ colors: { accent: '#6366f1' } });
   assert.deepEqual(matched(dir), ['default-indigo-accent']);
@@ -404,7 +404,7 @@ test('detect rules: css, text, emoji, class and theme', (t) => {
   assert.deepEqual(matched(dir).sort(), ['pill', 'serif']);
   // an app whose own color is indigo is not following a default
   theme({ colors: { accent: '#6366f1' } });
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => (inv.app.theme = { scheme: 'light', colors: { accent: '#4f46e5' } }));
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => (inv.app.theme = { scheme: 'light', colors: { accent: '#4f46e5' } }));
   assert.deepEqual(matched(dir), []);
 });
 
@@ -414,10 +414,10 @@ test('platform tags decide which entries apply', (t) => {
   assert.deepEqual([...projectPlatforms(loadProject(dir))].sort(), ['any', 'ios', 'mobile']);
   assert.deepEqual(matched(dir).sort(), ['for-any', 'for-ios', 'for-mobile']);
 
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => Object.assign(inv.app, { platform: 'cross-platform', stack: 'flutter' }));
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => Object.assign(inv.app, { platform: 'cross-platform', stack: 'flutter' }));
   assert.deepEqual(matched(dir).sort(), ['for-android', 'for-any', 'for-ios', 'for-mobile']);
 
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => Object.assign(inv.app, { platform: 'web', stack: 'next', device: 'web' }));
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => Object.assign(inv.app, { platform: 'web', stack: 'next', device: 'web' }));
   assert.deepEqual(matched(dir).sort(), ['for-any', 'for-web']);
 
   // the brief follows the project unless asked otherwise; image entries are for generated images only
@@ -461,11 +461,11 @@ test('the score decides: below the limit a warning, at the limit the proposal is
   assert.deepEqual(codes(loadProject(dir)), ['W_TASTE']);
   editJson(path.join(personal, 'avoid/emoji.json'), (e) => (e.weight = 5));
   write(personal, { 'taste.json': { limit: 5 } });
-  write(dir, { '.redesign/proposals/a/screens/home.html': HOME('<h2>🚀 Welcome</h2>') });
+  write(dir, { '.rifina/proposals/a/screens/home.html': HOME('<h2>🚀 Welcome</h2>') });
   assert.deepEqual(codes(loadProject(dir)), ['E_TASTE']);
 
   // reworking the screen is what clears it
-  write(dir, { '.redesign/proposals/a/screens/home.html': HOME('<h2>Welcome</h2>') });
+  write(dir, { '.rifina/proposals/a/screens/home.html': HOME('<h2>Welcome</h2>') });
   p = loadProject(dir);
   assert.deepEqual(p.diagnostics, []);
   assert.equal(p.proposals[0].taste.score, 0);
@@ -481,8 +481,8 @@ test('entries without a detect rule wait for a verdict from the agent', (t) => {
   let p = loadProject(dir);
   assert.deepEqual(codes(p), ['E_TASTE_REVIEW']);
   assert.match(p.diagnostics[0].message, /2 blacklist entries have not been judged for this proposal: web-in-native, stat-tiles/);
-  assert.match(computeStatus(p).next[0], /Review proposal "a" against the user's taste dictionary: `redesign taste review a`/);
-  assert.ok(!fs.existsSync(path.join(dir, '.redesign/proposals/a/taste-review.json')), 'loading never writes');
+  assert.match(computeStatus(p).next[0], /Review proposal "a" against the user's taste dictionary: `rifina taste review a`/);
+  assert.ok(!fs.existsSync(path.join(dir, '.rifina/proposals/a/taste-review.json')), 'loading never writes');
 
   const review = cli(['taste', 'review', 'a', '--root', dir]);
   assert.equal(review.code, 0, review.err);
@@ -490,8 +490,8 @@ test('entries without a detect rule wait for a verdict from the agent', (t) => {
   assert.match(review.out, /## For you to judge \(2\)/);
   assert.match(review.out, /- \[3\] `web-in-native` A website squeezed into a phone — not judged yet\n {4}Hamburger menus, hero banners\./);
   assert.ok(review.out.includes(`image: ${path.join(personal, 'avoid/stat-tiles.png')}`));
-  assert.match(review.out, /`redesign shot a`/);
-  const file = path.join(dir, '.redesign/proposals/a/taste-review.json');
+  assert.match(review.out, /`rifina shot a`/);
+  const file = path.join(dir, '.rifina/proposals/a/taste-review.json');
   const rev = readJsonFile(file);
   assert.deepEqual(rev.verdicts, { 'web-in-native': { match: null, why: '' }, 'stat-tiles': { match: null, why: '' } });
   assert.deepEqual(rev.screens, Object.fromEntries(proposal(dir).screens.map((s) => [s.id, s.rev])));
@@ -524,7 +524,7 @@ test('a verdict cannot overrule the automatic check, but it can add to it', (t) 
   const { dir, personal } = setup(t, { home: '<div class="rd-card">1</div><div class="rd-card">2</div><div class="rd-card">3</div>' });
   entry(personal, 'avoid', 'cards', { title: 'Cards', weight: 2, detect: [{ type: 'class', name: 'rd-card', min: 3 }] });
   entry(personal, 'avoid', 'glow', { title: 'Glow', weight: 2, detect: [{ type: 'css', pattern: 'box-shadow' }] });
-  write(dir, { '.redesign/proposals/a/taste-review.json': { verdicts: { cards: { match: false, why: 'They are fine.' }, glow: { match: true, why: 'The button is drawn as a glowing image.', screens: ['add'] } } } });
+  write(dir, { '.rifina/proposals/a/taste-review.json': { verdicts: { cards: { match: false, why: 'They are fine.' }, glow: { match: true, why: 'The button is drawn as a glowing image.', screens: ['add'] } } } });
   const taste = proposal(dir).taste;
   assert.deepEqual(taste.matches.map((m) => [m.id, m.by]), [['cards', 'detect'], ['glow', 'review']]);
   assert.equal(taste.score, 4);
@@ -532,9 +532,9 @@ test('a verdict cannot overrule the automatic check, but it can add to it', (t) 
   assert.deepEqual(taste.stale, [], 'no hand-judged entries, so nothing can go stale');
 
   // with nothing to judge and no file, review writes nothing
-  fs.rmSync(path.join(dir, '.redesign/proposals/a/taste-review.json'));
+  fs.rmSync(path.join(dir, '.rifina/proposals/a/taste-review.json'));
   assert.match(cli(['taste', 'review', 'a', '--root', dir]).out, /Nothing to judge by hand/);
-  assert.ok(!fs.existsSync(path.join(dir, '.redesign/proposals/a/taste-review.json')));
+  assert.ok(!fs.existsSync(path.join(dir, '.rifina/proposals/a/taste-review.json')));
 });
 
 test('changing a screen after the review makes the review stale', (t) => {
@@ -544,7 +544,7 @@ test('changing a screen after the review makes the review stale', (t) => {
   verdicts(dir, { 'stat-tiles': { match: false, why: 'No tiles.' } });
   assert.deepEqual(loadProject(dir).diagnostics, []);
 
-  write(dir, { '.redesign/proposals/a/screens/home.html': HOME('<div class="rd-grid"><div class="rd-card">12</div><div class="rd-card">9</div></div>') });
+  write(dir, { '.rifina/proposals/a/screens/home.html': HOME('<div class="rd-grid"><div class="rd-card">12</div><div class="rd-card">9</div></div>') });
   let p = loadProject(dir);
   assert.deepEqual(codes(p), ['W_TASTE_STALE']);
   assert.match(p.diagnostics[0].message, /screens changed since the taste review: home$/);
@@ -556,12 +556,12 @@ test('changing a screen after the review makes the review stale', (t) => {
   assert.deepEqual(loadProject(dir).diagnostics, []);
 
   // a theme change touches every screen
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (x) => (x.theme = { scheme: 'dark' }));
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (x) => (x.theme = { scheme: 'dark' }));
   p = loadProject(dir);
   assert.match(p.diagnostics.find((d) => d.code === 'W_TASTE_STALE').message, /: home, add$/);
 
   // a review file that is not JSON is a warning, and the entries count as unjudged
-  write(dir, { '.redesign/proposals/a/taste-review.json': '{ nope' });
+  write(dir, { '.rifina/proposals/a/taste-review.json': '{ nope' });
   assert.deepEqual(codes(loadProject(dir)).sort(), ['E_TASTE_REVIEW', 'W_TASTE_REVIEW']);
 });
 
@@ -580,7 +580,7 @@ test('liked looks: listed in the brief and linked from proposals with inspiredBy
   assert.match(brief, /Never copy a specific app's screens, name, logo or artwork/);
   assert.match(brief, /- `calm-lists` Calm lists {2}\(any\)\n {4}Whitespace instead of lines\.\n {4}source: my notes app/);
 
-  editJson(path.join(dir, '.redesign/proposals/a/proposal.json'), (x) => (x.inspiredBy = ['calm-lists', 'no-such']));
+  editJson(path.join(dir, '.rifina/proposals/a/proposal.json'), (x) => (x.inspiredBy = ['calm-lists', 'no-such']));
   p = loadProject(dir);
   assert.deepEqual(p.proposals[0].taste.inspiredBy, [{ id: 'calm-lists', title: 'Calm lists' }]);
   assert.deepEqual(codes(p), ['W_REF']);
@@ -594,15 +594,15 @@ test('status, guides and the viewer state all know about the dictionary', (t) =>
   fs.writeFileSync(path.join(personal, 'avoid/emoji.png'), PNG);
 
   assert.match(cli(['status', '--root', dir]).out, /taste {6}1 to avoid · 1 liked · a proposal scoring 5\+ against the blacklist is reworked/);
-  assert.match(cli(['guide', 'proposal', '--root', dir]).out, /- Taste dictionary: 1 looks to avoid, 0 liked\. Read it with `redesign taste` before designing/);
+  assert.match(cli(['guide', 'proposal', '--root', dir]).out, /- Taste dictionary: 1 looks to avoid, 0 liked\. Read it with `rifina taste` before designing/);
   const guide = cli(['guide', 'taste', '--root', dir]).out;
   assert.match(guide, /## Review every proposal against the blacklist/);
   assert.match(guide, /- Proposal a: score 2\/5\./);
   assert.match(guide, /- This project is ios \+ mobile/);
 
   // a new proposal is still to be written: status says to read the dictionary first
-  editJson(path.join(dir, '.redesign/inventory.json'), (inv) => (inv.brief.proposalCount = 2));
-  assert.match(cli(['status', '--root', dir]).out, /The user keeps a taste dictionary\. Read it with `redesign taste` before you design\./);
+  editJson(path.join(dir, '.rifina/inventory.json'), (inv) => (inv.brief.proposalCount = 2));
+  assert.match(cli(['status', '--root', dir]).out, /The user keeps a taste dictionary\. Read it with `rifina taste` before you design\./);
 
   const state = buildState(loadProject(dir));
   assert.deepEqual(state.taste.entries.map((e) => [e.id, e.list, e.auto, e.applies, e.images]), [
@@ -625,7 +625,7 @@ test('taste: usage errors', (t) => {
   assert.match(cli(['taste', 'frobnicate', '--root', dir]).err + cli(['taste', 'frobnicate', '--root', dir]).out, /unknown subcommand "frobnicate"/);
   assert.match(cli(['taste', 'show', '--root', dir]).err, /which entry\?/);
   assert.match(cli(['taste', 'show', 'nope', '--root', dir]).err, /no entry "nope"/);
-  assert.match(cli(['taste', 'review', '--root', dir]).err, /which proposal\? e\.g\. `redesign taste review a`/);
+  assert.match(cli(['taste', 'review', '--root', dir]).err, /which proposal\? e\.g\. `rifina taste review a`/);
   assert.match(cli(['taste', 'review', 'zz', '--root', dir]).err, /no proposal "zz" \(found: a\)/);
   assert.match(cli(['taste', 'review', 'a', '--root', dir]).out, /There is no taste dictionary/);
   assert.match(cli(['taste', '--platform', 'watch', '--root', dir]).err, /unknown platform "watch"/);
@@ -634,7 +634,7 @@ test('taste: usage errors', (t) => {
   if (process.getuid?.() !== 0) {
     const locked = path.join(tmp(t), 'locked');
     fs.mkdirSync(locked, { mode: 0o555 });
-    const res = cli(['taste', 'add', '--avoid', 'x y z', '--root', dir], { env: { REDESIGN_TASTE_DIR: path.join(locked, 'taste') } });
+    const res = cli(['taste', 'add', '--avoid', 'x y z', '--root', dir], { env: { RIFINA_TASTE_DIR: path.join(locked, 'taste') } });
     assert.equal(res.code, 1);
     assert.match(res.err, /could not write the dictionary .* add --project to keep it in this repository/);
   }
@@ -659,7 +659,7 @@ test('the bundled example carries a dictionary of its own and honest reviews', (
   assert.deepEqual([hit.id, hit.by, hit.screens], ['home-stat-tiles', 'review', ['home']]);
   // every hand-judged entry has a verdict with a reason, for every proposal
   for (const id of ['a', 'b', 'c']) {
-    const review = readJsonFile(path.join(dir, `.redesign/proposals/${id}/taste-review.json`));
+    const review = readJsonFile(path.join(dir, `.rifina/proposals/${id}/taste-review.json`));
     assert.deepEqual(Object.keys(review.verdicts).sort(), ['home-stat-tiles', 'web-in-native']);
     for (const v of Object.values(review.verdicts)) assert.ok(typeof v.match === 'boolean' && v.why.length > 10);
   }
@@ -675,8 +675,8 @@ test('shot: finds a browser, and fails with a useful message when it cannot', as
   const fake = path.join(tmp(t), 'chromium');
   fs.writeFileSync(fake, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 
-  assert.deepEqual(findBrowser({ env: { REDESIGN_BROWSER: fake }, platform: 'linux' }), { path: fake });
-  assert.match(findBrowser({ env: { REDESIGN_BROWSER: '/no/such/browser' }, platform: 'linux' }).error, /REDESIGN_BROWSER points to \/no\/such\/browser, which is not a file/);
+  assert.deepEqual(findBrowser({ env: { RIFINA_BROWSER: fake }, platform: 'linux' }), { path: fake });
+  assert.match(findBrowser({ env: { RIFINA_BROWSER: '/no/such/browser' }, platform: 'linux' }).error, /RIFINA_BROWSER points to \/no\/such\/browser, which is not a file/);
   assert.deepEqual(findBrowser({ env: { PATH: `/nonexistent${path.delimiter}${path.dirname(fake)}` }, platform: 'linux' }), { path: fake });
   assert.match(findBrowser({ env: { PATH: '/nonexistent' }, platform: 'linux', home: '/nonexistent' }).error, /no Chrome, Edge, Brave or Chromium was found/);
   const mac = tmp(t);
@@ -685,34 +685,34 @@ test('shot: finds a browser, and fails with a useful message when it cannot', as
   assert.deepEqual(findBrowser({ env: {}, platform: 'darwin', home: mac }).path ?? app, app, 'a browser in ~/Applications is found (unless one is installed system-wide)');
 
   assert.match((await cmdShot(tmp(t), 'a')).text, /nothing to picture yet/);
-  assert.match((await cmdShot(dir)).text, /which design\? e\.g\. `redesign shot a` \(designs: current, a\)/);
+  assert.match((await cmdShot(dir)).text, /which design\? e\.g\. `rifina shot a` \(designs: current, a\)/);
   assert.match((await cmdShot(dir, 'zz')).text, /no design "zz"/);
   assert.match((await cmdShot(dir, 'a', { screens: ['home,nope'] })).text, /a has no screen "nope" \(screens: home, add\)/);
   assert.match((await cmdShot(dir, 'a', { scale: 9 })).text, /--scale must be 1, 2 or 3/);
 
   // a browser that produces nothing is reported per screen, and the command fails
-  const before = process.env.REDESIGN_BROWSER;
-  process.env.REDESIGN_BROWSER = fake;
-  t.after(() => (before === undefined ? delete process.env.REDESIGN_BROWSER : (process.env.REDESIGN_BROWSER = before)));
+  const before = process.env.RIFINA_BROWSER;
+  process.env.RIFINA_BROWSER = fake;
+  t.after(() => (before === undefined ? delete process.env.RIFINA_BROWSER : (process.env.RIFINA_BROWSER = before)));
   const res = await cmdShot(dir, 'a');
   assert.equal(res.code, 1);
   assert.match(res.text, /2 screens could not be pictured[\s\S]*home: the browser wrote no picture/);
-  assert.equal(fs.readFileSync(path.join(dir, '.redesign/.shots/.gitignore'), 'utf8'), '*\n');
-  process.env.REDESIGN_BROWSER = '/no/such/browser';
-  assert.match((await cmdShot(dir, 'a')).text, /Without pictures, review the design by reading its fragments in \.redesign\/proposals\/a\/screens\//);
+  assert.equal(fs.readFileSync(path.join(dir, '.rifina/.shots/.gitignore'), 'utf8'), '*\n');
+  process.env.RIFINA_BROWSER = '/no/such/browser';
+  assert.match((await cmdShot(dir, 'a')).text, /Without pictures, review the design by reading its fragments in \.rifina\/proposals\/a\/screens\//);
 });
 
-test('shot: writes one PNG per screen with a real browser', { skip: !process.env.REDESIGN_TEST_SHOT && 'set REDESIGN_TEST_SHOT=1 to run (needs a Chromium-family browser)' }, async (t) => {
+test('shot: writes one PNG per screen with a real browser', { skip: !process.env.RIFINA_TEST_SHOT && 'set RIFINA_TEST_SHOT=1 to run (needs a Chromium-family browser)' }, async (t) => {
   const { dir } = setup(t);
   const res = await cmdShot(dir, 'a');
   assert.equal(res.code, 0, res.text);
   assert.match(res.text, /2 pictures of proposal a \(390×844 px\), one per screen:/);
   for (const id of ['home', 'add']) {
-    const png = fs.readFileSync(path.join(dir, `.redesign/.shots/a/${id}.png`));
+    const png = fs.readFileSync(path.join(dir, `.rifina/.shots/a/${id}.png`));
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [390, 844]);
   }
   const one = await cmdShot(dir, 'current', { screens: ['list'], scale: 2 });
   assert.match(one.text, /1 picture of the current app \(780×1688 px\)/);
-  assert.equal(fs.readFileSync(path.join(dir, '.redesign/.shots/current/list.png')).readUInt32BE(16), 780);
+  assert.equal(fs.readFileSync(path.join(dir, '.rifina/.shots/current/list.png')).readUInt32BE(16), 780);
 });

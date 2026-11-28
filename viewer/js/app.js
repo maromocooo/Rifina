@@ -58,7 +58,7 @@ async function load() {
 }
 
 async function post(body) {
-  const res = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1' }, body: JSON.stringify(body) });
+  const res = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Rifina': '1' }, body: JSON.stringify(body) });
   if (res.ok) await load();
 }
 
@@ -197,7 +197,7 @@ const actions = {
   /** Change the taste dictionary; resolves to {ok, error?}. */
   async taste(body) {
     try {
-      const res = await fetch('/api/taste', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1' }, body: JSON.stringify(body) });
+      const res = await fetch('/api/taste', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Rifina': '1' }, body: JSON.stringify(body) });
       const out = await res.json().catch(() => ({}));
       if (res.ok) await load();
       return { ok: res.ok, error: out.error };
@@ -208,7 +208,7 @@ const actions = {
   /** What the browser extension needs to connect: its folder and the pairing code. */
   async tastePairing() {
     try {
-      const res = await fetch('/api/taste/pairing', { headers: { 'X-Redesign': '1' } });
+      const res = await fetch('/api/taste/pairing', { headers: { 'X-Rifina': '1' } });
       return res.ok ? await res.json() : null;
     } catch {
       return null;
@@ -221,7 +221,7 @@ const actions = {
   /** Ask for the content in a language ('request'), or take that back ('cancel'). The agent does the translating. */
   async translate(action, lang) {
     try {
-      const res = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1' }, body: JSON.stringify({ action, lang }) });
+      const res = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Rifina': '1' }, body: JSON.stringify({ action, lang }) });
       if (res.ok) await load();
       return res.ok;
     } catch {
@@ -448,7 +448,7 @@ function renderBar() {
 function render() {
   const data = app.data;
   if (data) {
-    // the dictionary manager (`redesign taste open`) has no project to show
+    // the dictionary manager (`rifina taste open`) has no project to show
     if (data.studio) app.view = 'taste';
     const ids = new Set(data.designs.map((d) => d.id));
     if (app.view !== 'compare' && app.view !== 'taste' && !ids.has(app.view)) app.view = ids.has('current') ? 'current' : (data.designs[0]?.id ?? 'current');
@@ -486,7 +486,7 @@ function renderHeader() {
       'div',
       { class: 'brand' },
       data?.studio ? null : h('button', { class: ['ctl', 'side-toggle', app.sideOpen && 'is-on'], title: t('showPanel'), attrs: { 'aria-label': t('showPanel'), 'aria-pressed': String(app.sideOpen) }, onClick: toggleSide }, h('i', { class: 'icon-panel' })),
-      h('span', { class: 'wordmark' }, 'redesign'),
+      h('span', { class: 'wordmark' }, 'rifina'),
       data?.app?.name ? h('span', { class: 'app-name', attrs: { lang: contentLang() } }, data.app.name) : null,
     ),
     h(
@@ -514,7 +514,7 @@ function renderHeader() {
       ),
     ),
   );
-  document.title = data?.app?.name ? `${data.app.name} — redesign` : 'redesign';
+  document.title = data?.app?.name ? `${data.app.name} — rifina` : 'rifina';
 }
 
 function toggleSide() {
@@ -740,7 +740,7 @@ window.addEventListener('keydown', (ev) => {
 });
 
 // handy when poking at the viewer from the browser console
-window.redesign = app;
+window.rifina = app;
 
 readHash();
 load().then(listen);

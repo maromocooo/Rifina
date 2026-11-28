@@ -1,6 +1,6 @@
 # Third-party notices
 
-redesign itself is licensed under the Apache License 2.0 (see `LICENSE`). It has no
+rifina itself is licensed under the Apache License 2.0 (see `LICENSE`). It has no
 runtime dependencies. The package redistributes the following third-party material.
 
 ## Lucide icons

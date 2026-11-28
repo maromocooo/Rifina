@@ -361,9 +361,9 @@ test('dependency, build and hidden directories are skipped; --ignore adds more',
 });
 
 test('formatScan lists candidates with file, line and transitions', () => {
-  const text = formatScan(scan(EXAMPLE), { outFile: '.redesign/scan.json' });
-  assert.match(text, /^redesign scan — Tsundoku \[ios\]/);
+  const text = formatScan(scan(EXAMPLE), { outFile: '.rifina/scan.json' });
+  assert.match(text, /^rifina scan — Tsundoku \[ios\]/);
   assert.match(text, /\[high\]\s+LibraryView\s+Tsundoku\/Views\/Library\/LibraryView\.swift:\d+\s+"本棚"/);
   assert.match(text, /→ push BookDetailView · sheet AddBookSheet/);
-  assert.match(text, /Full details .*\.redesign\/scan\.json/);
+  assert.match(text, /Full details .*\.rifina\/scan\.json/);
 });

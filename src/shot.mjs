@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Pictures of mockups, so a design can be reviewed by eye (`redesign shot`).
+ * Pictures of mockups, so a design can be reviewed by eye (`rifina shot`).
  *
  * Uses a Chromium-family browser that is already installed, in headless mode:
  * the tool itself stays free of dependencies. The browser only ever loads the
@@ -33,7 +33,7 @@ const isFile = (/** @type {string} */ p) => {
 
 /**
  * Locate a browser that can take headless screenshots.
- * `REDESIGN_BROWSER` (or `CHROME_PATH`) names one explicitly.
+ * `RIFINA_BROWSER` (or `CHROME_PATH`) names one explicitly.
  * @param {{env?: NodeJS.ProcessEnv, platform?: string, home?: string}} [opts]
  * @returns {{path: string, error?: undefined} | {path?: undefined, error: string}}
  */
@@ -41,8 +41,8 @@ export function findBrowser(opts = {}) {
   const env = opts.env ?? process.env;
   const platform = opts.platform ?? process.platform;
   const home = opts.home ?? os.homedir();
-  const explicit = env.REDESIGN_BROWSER || env.CHROME_PATH;
-  if (explicit) return isFile(explicit) ? { path: explicit } : { error: `REDESIGN_BROWSER points to ${explicit}, which is not a file` };
+  const explicit = env.RIFINA_BROWSER || env.CHROME_PATH;
+  if (explicit) return isFile(explicit) ? { path: explicit } : { error: `RIFINA_BROWSER points to ${explicit}, which is not a file` };
 
   /** @type {string[]} */
   const candidates = [];
@@ -56,7 +56,7 @@ export function findBrowser(opts = {}) {
 
   const found = candidates.find(isFile);
   if (found) return { path: found };
-  return { error: 'no Chrome, Edge, Brave or Chromium was found on this machine. Install one, or set REDESIGN_BROWSER to the browser\'s executable' };
+  return { error: 'no Chrome, Edge, Brave or Chromium was found on this machine. Install one, or set RIFINA_BROWSER to the browser\'s executable' };
 }
 
 /**
@@ -67,7 +67,7 @@ export function findBrowser(opts = {}) {
  * @returns {Promise<{out: string, ok: boolean, error?: string}[]>}
  */
 export async function capture(browser, jobs, opts) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'redesign-shot-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rifina-shot-'));
   /** @type {{out: string, ok: boolean, error?: string}[]} */
   const results = new Array(jobs.length);
   let next = 0;

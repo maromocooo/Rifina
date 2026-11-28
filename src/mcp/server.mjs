@@ -7,32 +7,32 @@
  */
 import path from 'node:path';
 import readline from 'node:readline';
-import { pkg, TOOL } from '../util.mjs';
+import { pkg, TOOL, adoptLegacyDir } from '../util.mjs';
 import * as cmd from '../commands.mjs';
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
-const INSTRUCTIONS = `redesign: feature-first redesign of an existing app (web, iOS, Android).
+const INSTRUCTIONS = `rifina: feature-first redesign of an existing app (web, iOS, Android).
 You inventory every feature and screen of the app as it is, then write several structurally different redesign proposals as static mockups; the user reviews them as screen-flow diagrams in a localhost viewer.
 
 How to work:
-1. Call redesign_status. It reports the current phase and the next step.
-2. Call redesign_guide with the topic it names (start, inventory, proposal, iterate, apply, format, taste, translate) and follow that guide. Guides mention shell commands such as \`${TOOL} check\`; each one is available here as the tool ${TOOL}_<command> with the same behavior.
-3. Write the files under .redesign/ with your own file tools, then call redesign_check and fix every error it reports.
-4. When status says the proposals are ready, call redesign_open and give the user the URL.
+1. Call rifina_status. It reports the current phase and the next step.
+2. Call rifina_guide with the topic it names (start, inventory, proposal, iterate, apply, format, taste, translate) and follow that guide. Guides mention shell commands such as \`${TOOL} check\`; each one is available here as the tool ${TOOL}_<command> with the same behavior.
+3. Write the files under .rifina/ with your own file tools, then call rifina_check and fix every error it reports.
+4. When status says the proposals are ready, call rifina_open and give the user the URL.
 
 Never change the app's source code unless the user explicitly asks you to apply a proposal. No feature may silently disappear: every feature is placed in every proposal or listed as dropped with a reason.
 
-The user may keep a taste dictionary: looks their designs should avoid (a blacklist) and looks they like. When status shows a "taste" line, read it with redesign_taste before designing, and review each proposal against the blacklist as the taste guide describes. A proposal that comes too close is reworked; never edit the dictionary or a verdict to pass the check.
+The user may keep a taste dictionary: looks their designs should avoid (a blacklist) and looks they like. When status shows a "taste" line, read it with rifina_taste before designing, and review each proposal against the blacklist as the taste guide describes. A proposal that comes too close is reworked; never edit the dictionary or a verdict to pass the check.
 
-The content is written once, in the app's own language. When the user wants to read it in another language (status lists it as a next step, or they ask), translate it with redesign_translate as the translate guide describes. Never rewrite the inventory, the proposals or the mockups in the other language.`;
+The content is written once, in the app's own language. When the user wants to read it in another language (status lists it as a next step, or they ask), translate it with rifina_translate as the translate guide describes. Never rewrite the inventory, the proposals or the mockups in the other language.`;
 
 const rootProp = { root: { type: 'string', description: 'Absolute path of the app\'s repository. Defaults to the directory the server was started in.' } };
 
 /** @type {{name: string, title: string, description: string, inputSchema: object, readOnly: boolean, run: (root: string, args: any) => cmd.Result | Promise<cmd.Result>}[]} */
 const TOOLS = [
   {
-    name: 'redesign_status',
+    name: 'rifina_status',
     title: 'Redesign status',
     description: 'Where the redesign project stands (scan, inventory, proposals, feedback) and what to do next. Call this first, and whenever you are unsure what comes next.',
     inputSchema: { type: 'object', properties: { ...rootProp } },
@@ -40,7 +40,7 @@ const TOOLS = [
     run: (root) => cmd.cmdStatus(root),
   },
   {
-    name: 'redesign_guide',
+    name: 'rifina_guide',
     title: 'Redesign guide',
     description: 'Step-by-step instructions for one phase, plus live facts about this project. Topics: start (overview and rules), inventory, proposal, iterate, apply, format (file formats and HTML annotations), taste (the user\'s taste dictionary and how proposals are reviewed against it), translate (showing the content in another language).',
     inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: Object.keys(cmd.GUIDE_TOPICS), description: 'Which guide to print. Default: start.' }, ...rootProp } },
@@ -48,23 +48,23 @@ const TOOLS = [
     run: (root, a) => cmd.cmdGuide(root, a.topic),
   },
   {
-    name: 'redesign_scan',
+    name: 'rifina_scan',
     title: 'Scan the codebase',
-    description: 'Deterministic pre-scan of the app\'s source: detected UI stack, screen candidates with file and line, transitions between them, labels, and hints about system features. Writes .redesign/scan.json. Run once before writing the inventory.',
+    description: 'Deterministic pre-scan of the app\'s source: detected UI stack, screen candidates with file and line, transitions between them, labels, and hints about system features. Writes .rifina/scan.json. Run once before writing the inventory.',
     inputSchema: { type: 'object', properties: { ignore: { type: 'array', items: { type: 'string' }, description: 'Extra directory names or relative paths to skip.' }, ...rootProp } },
     readOnly: false,
     run: (root, a) => cmd.cmdScan(root, { ignore: Array.isArray(a.ignore) ? a.ignore.filter((/** @type {unknown} */ x) => typeof x === 'string') : undefined }),
   },
   {
-    name: 'redesign_check',
+    name: 'rifina_check',
     title: 'Validate inventory and proposals',
-    description: 'Validates .redesign/: schema, references, scan coverage, feature coverage of every proposal, reachability of every screen, theme contrast, and how close each proposal comes to the blacklist of the user\'s taste dictionary. Each problem comes with a fix. Call after writing or changing files.',
+    description: 'Validates .rifina/: schema, references, scan coverage, feature coverage of every proposal, reachability of every screen, theme contrast, and how close each proposal comes to the blacklist of the user\'s taste dictionary. Each problem comes with a fix. Call after writing or changing files.',
     inputSchema: { type: 'object', properties: { only: { type: 'string', description: '"inventory", or a proposal id such as "a", to check just that part.' }, ...rootProp } },
     readOnly: true,
     run: (root, a) => cmd.cmdCheck(root, { only: typeof a.only === 'string' ? a.only : null }),
   },
   {
-    name: 'redesign_kit',
+    name: 'rifina_kit',
     title: 'Mockup kit reference',
     description: 'The CSS classes and icon names available for screen mockups, with usage examples. Read before writing HTML fragments.',
     inputSchema: { type: 'object', properties: {} },
@@ -72,15 +72,15 @@ const TOOLS = [
     run: () => cmd.cmdKit(),
   },
   {
-    name: 'redesign_scaffold',
+    name: 'rifina_scaffold',
     title: 'Scaffold a proposal',
-    description: 'Creates .redesign/proposals/<id>/ by copying the screens of the current app or of another proposal — a starting point for a conservative proposal or a variation.',
+    description: 'Creates .rifina/proposals/<id>/ by copying the screens of the current app or of another proposal — a starting point for a conservative proposal or a variation.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'New proposal id (default: next free letter).' }, from: { type: 'string', description: '"current" (default) or an existing proposal id.' }, force: { type: 'boolean', description: 'Overwrite an existing proposal.json.' }, ...rootProp } },
     readOnly: false,
     run: (root, a) => cmd.cmdScaffold(root, typeof a.id === 'string' ? a.id : undefined, { from: typeof a.from === 'string' ? a.from : undefined, force: a.force === true }),
   },
   {
-    name: 'redesign_open',
+    name: 'rifina_open',
     title: 'Open the viewer',
     description: 'Starts the localhost viewer for this project in the background (or reuses it) and returns its URL. The viewer updates live as files change. Tell the user the URL.',
     inputSchema: { type: 'object', properties: { port: { type: 'integer', minimum: 0, maximum: 65535 }, browser: { type: 'boolean', description: 'Open the default browser (default true).' }, ...rootProp } },
@@ -88,7 +88,7 @@ const TOOLS = [
     run: (root, a) => cmd.cmdOpen(root, { port: Number.isInteger(a.port) ? a.port : undefined, browser: a.browser !== false }),
   },
   {
-    name: 'redesign_feedback',
+    name: 'rifina_feedback',
     title: 'Viewer feedback',
     description: 'Lists the comments the user left in the viewer and the proposal they selected. With action "done", marks comments as handled; include a note describing what you changed.',
     inputSchema: {
@@ -105,7 +105,7 @@ const TOOLS = [
     run: (root, a) => cmd.cmdFeedback(root, { action: a.action === 'done' ? 'done' : 'list', ids: Array.isArray(a.ids) ? a.ids.map(String) : undefined, note: typeof a.note === 'string' ? a.note : undefined, all: a.all === true }),
   },
   {
-    name: 'redesign_handoff',
+    name: 'rifina_handoff',
     title: 'Implementation brief',
     description: 'Implementation brief for one proposal: per new screen, what it replaces and where that code is, which features it must host, and where it leads. Use when the user asks you to build a proposal.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Proposal id. Default: the proposal the user selected in the viewer.' }, ...rootProp } },
@@ -113,10 +113,10 @@ const TOOLS = [
     run: (root, a) => cmd.cmdHandoff(root, typeof a.id === 'string' ? a.id : undefined),
   },
   {
-    name: 'redesign_taste',
+    name: 'rifina_taste',
     title: 'Taste dictionary',
     description:
-      'The user\'s taste dictionary: looks their designs should avoid (a blacklist, e.g. "this looks AI-generated") and looks they like (a whitelist), with descriptions, platform tags and screenshots. Actions: "brief" (default) prints the entries that apply to this project — read it before designing; "list" and "show" inspect entries; "add" records one; "edit" changes one (for example to write the note of an entry that has only a screenshot); "remove" deletes one; "init" creates a dictionary with a starter blacklist; "review" starts the review of one proposal against the blacklist; "open" starts the dictionary manager in the user\'s browser. Details: redesign_guide with topic "taste".',
+      'The user\'s taste dictionary: looks their designs should avoid (a blacklist, e.g. "this looks AI-generated") and looks they like (a whitelist), with descriptions, platform tags and screenshots. Actions: "brief" (default) prints the entries that apply to this project — read it before designing; "list" and "show" inspect entries; "add" records one; "edit" changes one (for example to write the note of an entry that has only a screenshot); "remove" deletes one; "init" creates a dictionary with a starter blacklist; "review" starts the review of one proposal against the blacklist; "open" starts the dictionary manager in the user\'s browser. Details: rifina_guide with topic "taste".',
     inputSchema: {
       type: 'object',
       properties: {
@@ -132,7 +132,7 @@ const TOOLS = [
         removeImages: { type: 'array', items: { type: 'string' }, description: 'edit: file names of pictures to take off the entry.' },
         source: { type: 'string', description: 'add: where the look comes from.' },
         detect: { type: 'array', items: { type: 'object' }, description: 'add, blacklist only: rules that let the check recognize the look by itself (see the taste guide).' },
-        project: { type: 'boolean', description: 'add / init / remove: use this repository\'s dictionary (.redesign/taste/) instead of the personal one.' },
+        project: { type: 'boolean', description: 'add / init / remove: use this repository\'s dictionary (.rifina/taste/) instead of the personal one.' },
         force: { type: 'boolean', description: 'add: replace an existing entry with the same id.' },
         empty: { type: 'boolean', description: 'init: create the dictionary without the starter blacklist.' },
         lang: { type: 'string', description: 'init: language of the starter entries, "en" or "ja".' },
@@ -168,10 +168,10 @@ const TOOLS = [
     },
   },
   {
-    name: 'redesign_translate',
+    name: 'rifina_translate',
     title: 'Translate the content',
     description:
-      'Other languages for the viewer. The content is written once, in the app\'s own language; this hands you the strings that have no translation yet and saves the ones you filled in. Call it with a language code: it writes the next batch to .redesign/i18n/<lang>.todo.json. Fill in every empty value in that file, call it again with the same language, and repeat until it reports that everything is translated. Without a language it lists the project\'s languages and how complete each is. Details: redesign_guide with topic "translate".',
+      'Other languages for the viewer. The content is written once, in the app\'s own language; this hands you the strings that have no translation yet and saves the ones you filled in. Call it with a language code: it writes the next batch to .rifina/i18n/<lang>.todo.json. Fill in every empty value in that file, call it again with the same language, and repeat until it reports that everything is translated. Without a language it lists the project\'s languages and how complete each is. Details: rifina_guide with topic "translate".',
     inputSchema: {
       type: 'object',
       properties: {
@@ -187,9 +187,9 @@ const TOOLS = [
     run: (root, a) => cmd.cmdTranslate(root, typeof a.lang === 'string' ? a.lang : undefined, { status: a.status === true, batch: Number.isInteger(a.batch) ? a.batch : undefined, prune: a.prune === true, remove: a.remove === true }),
   },
   {
-    name: 'redesign_shot',
+    name: 'rifina_shot',
     title: 'Picture the mockups',
-    description: 'Renders every screen of one design to a PNG file under .redesign/.shots/ and returns the paths, so you can look at a proposal the way the user will (for the taste review, or to check your own work). Needs Chrome, Edge, Brave or Chromium on the machine.',
+    description: 'Renders every screen of one design to a PNG file under .rifina/.shots/ and returns the paths, so you can look at a proposal the way the user will (for the taste review, or to check your own work). Needs Chrome, Edge, Brave or Chromium on the machine.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -229,7 +229,7 @@ export async function handleMessage(msg, ctx) {
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(wanted) ? wanted : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'redesign', title: 'redesign', version: pkg().version },
+        serverInfo: { name: 'rifina', title: 'rifina', version: pkg().version },
         instructions: INSTRUCTIONS,
       });
     }
@@ -250,6 +250,7 @@ export async function handleMessage(msg, ctx) {
       if (!tool) return error(-32602, `Unknown tool: ${msg.params?.name}`);
       const args = msg.params?.arguments && typeof msg.params.arguments === 'object' ? msg.params.arguments : {};
       const root = typeof args.root === 'string' && args.root.trim() ? path.resolve(args.root) : ctx.root;
+      adoptLegacyDir(root);
       try {
         const res = await tool.run(root, args);
         return reply({ content: [{ type: 'text', text: stripAnsi(res.text) }], isError: res.code !== 0 });

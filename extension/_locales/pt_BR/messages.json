@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign: dicionário de gosto"
+    "message": "rifina: dicionário de gosto"
   },
   "extDescription": {
-    "message": "Salve o visual da página em que você está no seu dicionário de gosto do redesign: um visual a evitar ou um de que você gosta."
+    "message": "Salve o visual da página em que você está no seu dicionário de gosto do rifina: um visual a evitar ou um de que você gosta."
   },
   "actionTitle": {
-    "message": "Salvar este visual no redesign"
+    "message": "Salvar este visual no rifina"
   },
   "listAvoid": {
     "message": "Evitar"
@@ -48,7 +48,7 @@
     "message": "Salvo no seu dicionário."
   },
   "queuedOffline": {
-    "message": "O redesign não está em execução, então isto fica guardado na extensão. Será enviado quando `redesign taste open` estiver em execução."
+    "message": "O rifina não está em execução, então isto fica guardado na extensão. Será enviado quando `rifina taste open` estiver em execução."
   },
   "queuedUnpaired": {
     "message": "A extensão ainda não está conectada, então isto fica guardado aqui. Abra as opções e cole o código."
@@ -63,7 +63,7 @@
     "message": "Conectada"
   },
   "statusOffline": {
-    "message": "O redesign não está em execução"
+    "message": "O rifina não está em execução"
   },
   "statusUnpaired": {
     "message": "Não conectada"
@@ -89,10 +89,10 @@
     "message": "Opções"
   },
   "optionsTitle": {
-    "message": "redesign, dicionário de gosto: conexão"
+    "message": "rifina, dicionário de gosto: conexão"
   },
   "optionsIntro": {
-    "message": "Execute `redesign taste open`, escolha \"Conectar a extensão do Chrome\" na página que abrir e cole o código mostrado lá. Tudo fica neste computador."
+    "message": "Execute `rifina taste open`, escolha \"Conectar a extensão do Chrome\" na página que abrir e cole o código mostrado lá. Tudo fica neste computador."
   },
   "fieldCode": {
     "message": "Código"
@@ -104,10 +104,10 @@
     "message": "Salvar e verificar"
   },
   "helpOffline": {
-    "message": "Nada responde nessa porta. Inicie com `redesign taste open` e confira a porta informada."
+    "message": "Nada responde nessa porta. Inicie com `rifina taste open` e confira a porta informada."
   },
   "helpUnpaired": {
-    "message": "O redesign respondeu, mas não aceitou o código. Copie de novo em \"Conectar a extensão do Chrome\"."
+    "message": "O rifina respondeu, mas não aceitou o código. Copie de novo em \"Conectar a extensão do Chrome\"."
   },
   "platform_any": {
     "message": "Qualquer"

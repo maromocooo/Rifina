@@ -32,7 +32,7 @@ export async function findRunning(root) {
   const info = readJson(infoPath(root));
   if (!info.ok || !Number.isInteger(info.value?.port)) return null;
   const ping = await getJson(`http://127.0.0.1:${info.value.port}/api/ping`, 800);
-  if (ping && ping.tool === 'redesign' && ping.root === rootHash(root)) {
+  if (ping && ping.tool === 'rifina' && ping.root === rootHash(root)) {
     return { pid: ping.pid, port: info.value.port, url: `http://127.0.0.1:${info.value.port}/` };
   }
   try {
@@ -65,7 +65,7 @@ export function forgetServer(/** @type {string} */ root) {
 export async function startDetached(root, opts = {}) {
   fs.mkdirSync(path.join(root, DIR_NAME), { recursive: true });
   const log = fs.openSync(logPath(root), 'a');
-  const args = [path.join(PKG_ROOT, 'bin', 'redesign'), 'serve', '--root', root, '--daemon'];
+  const args = [path.join(PKG_ROOT, 'bin', 'rifina'), 'serve', '--root', root, '--daemon'];
   if (opts.studio) args.push('--studio');
   if (opts.port != null) args.push('--port', String(opts.port));
   const child = spawn(process.execPath, args, { detached: true, stdio: ['ignore', log, log], windowsHide: true });
@@ -102,7 +102,7 @@ export async function stopServer(/** @type {string} */ root) {
 
 /** Open a URL in the default browser. Returns false when that is not possible here. */
 export function openBrowser(/** @type {string} */ url) {
-  if (process.env.REDESIGN_NO_BROWSER || process.env.CI) return false;
+  if (process.env.RIFINA_NO_BROWSER || process.env.CI) return false;
   /** @type {[string, string[]]} */
   let cmd;
   if (process.platform === 'darwin') cmd = ['open', [url]];

@@ -1,9 +1,9 @@
 /*
- * redesign mockup kit
+ * rifina mockup kit
  * A small, themeable set of primitives for static screen mockups. Every color,
  * radius and font comes from the --rd-* tokens generated from a design's
- * "theme" (see `redesign guide format`), so the same fragment restyles itself
- * per proposal. Reference for authors: `redesign kit`.
+ * "theme" (see `rifina guide format`), so the same fragment restyles itself
+ * per proposal. Reference for authors: `rifina kit`.
  */
 
 /* ---- tokens ------------------------------------------------------------- */

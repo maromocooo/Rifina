@@ -216,10 +216,10 @@ test('every language of the viewer has the same strings as English', async (t) =
       } else assert.deepEqual(Object.keys(b), Object.keys(a), `${code}.${key} has the same entries`);
     }
     // what the user copies for the agent names the command to run, whatever the language
-    assert.match(table.promptTranslate('X', 'ko'), /`redesign translate ko`/, code);
-    assert.match(table.promptApply('b'), /`redesign handoff b`/, code);
-    assert.match(table.promptIterate, /`redesign feedback`/, code);
-    assert.match(table.langMore, /`redesign translate <[^>`]+>`/, code);
+    assert.match(table.promptTranslate('X', 'ko'), /`rifina translate ko`/, code);
+    assert.match(table.promptApply('b'), /`rifina handoff b`/, code);
+    assert.match(table.promptIterate, /`rifina feedback`/, code);
+    assert.match(table.langMore, /`rifina translate <[^>`]+>`/, code);
   }
 
   // the registry lists exactly these files

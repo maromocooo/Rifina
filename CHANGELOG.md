@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 — 2026-11-28
+
+### Changed
+
+- **redesign is now called rifina.** The old name is taken by many other projects. The command, the npm package and the Claude Code plugin are `rifina`; the skills are `/rifina` (`/rifina:start` and so on in the plugin) and `$rifina` in Codex; the repository is `maromocooo/rifina`. Environment variables start with `RIFINA_`, the MCP tools with `rifina_`. The word "redesign" stays where it means a redesign.
+- A project's files are in `.rifina/`, the personal dictionary in `~/.rifina/`.
+
+### Carried over from redesign
+
+- The first `rifina` command in a project renames its `.redesign/` to `.rifina/`, and the first one that needs the personal dictionary renames `~/.redesign/` to `~/.rifina/`, with a line saying so. When both folders exist, nothing is moved.
+- `rifina install claude` and `rifina install codex` remove the skill installed under the old name, if it is the one redesign wrote.
+- Mockups, inventories, proposals, translations and dictionary entries written by redesign load as they are; the kit's `rd-` classes are unchanged.
+- The viewer keeps its language and other settings saved under the old name.
+
 ## 0.4.1 — 2026-11-14
 
 ### Added

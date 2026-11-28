@@ -1,5 +1,5 @@
 {
-  "schema": "redesign/inventory@1",
+  "schema": "rifina/inventory@1",
   "app": {
     "name": "Tsundoku",
     "summary": "買った本を登録して、積読の消化と日々の読書を記録する iOS アプリ。",

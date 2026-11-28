@@ -1,12 +1,12 @@
-# redesign — phase 1: inventory
+# rifina — phase 1: inventory
 
 Goal: a complete, truthful model of the app as it is today — every feature, every screen, how screens connect, and what is wrong with the current design. Proposals are only as good as this inventory, and the user will check it against what they know about their own app.
 
-Formats are in `redesign guide format`; mockup classes in `redesign kit`.
+Formats are in `rifina guide format`; mockup classes in `rifina kit`.
 
 ## 1. Scan
 
-Run `redesign scan` (again, if you no longer have its output). It lists screen candidates with file and line, the transitions it could see (push, sheet, cover, tab…), labels found in the code, and hints about system features. Treat it as a checklist, not as the truth: it is regex-based and will miss programmatic navigation and conditional UI.
+Run `rifina scan` (again, if you no longer have its output). It lists screen candidates with file and line, the transitions it could see (push, sheet, cover, tab…), labels found in the code, and hints about system features. Treat it as a checklist, not as the truth: it is regex-based and will miss programmatic navigation and conditional UI.
 
 ## 2. Read the code
 
@@ -23,7 +23,7 @@ Skip dependencies, generated code, tests and build output. While reading, note f
 
 Record what the user asked for in `brief.request` (verbatim), plus any goals and constraints they stated, and `proposalCount` if they gave a number (default 3). If the request is a bare "redesign this" and the user is available, ask at most two short questions: what bothers them most about the current app, and what must not change. If they are not available, proceed and say in your summary which assumptions you made.
 
-## 4. Write `.redesign/inventory.json`
+## 4. Write `.rifina/inventory.json`
 
 **Features** — a feature is something the user can do or see that they would notice was missing. Name each in the app's own words.
 
@@ -42,11 +42,11 @@ Record what the user asked for in `brief.request` (verbatim), plus any goals and
 
 ## 5. Reconstruct the current screens
 
-For each screen write `.redesign/current/screens/<id>.html`: a faithful, low-fidelity reconstruction from the code.
+For each screen write `.rifina/current/screens/<id>.html`: a faithful, low-fidelity reconstruction from the code.
 
 - Reproduce the real structure: the same sections, rows, buttons and labels, in the same order. Do not improve anything — this is the "before" picture.
 - Use the app's real labels and plausible sample data derived from its models.
-- Mark every feature where the user uses it: `data-feature="<id>"` on the control they operate or the region where they see it. A button that only opens the screen where the feature lives is not that place (see "Where `data-feature` goes" in `redesign guide format`).
+- Mark every feature where the user uses it: `data-feature="<id>"` on the control they operate or the region where they see it. A button that only opens the screen where the feature lives is not that place (see "Where `data-feature` goes" in `rifina guide format`).
 - Mark every element that navigates: `data-goto="<screen id>"`; give list rows and icon-only buttons a `data-label` so the arrow reads well. Transitions with no tappable element (first-launch onboarding, auto-advance) go in `"transitions"` in the JSON.
 - Set `app.theme` to approximate the current look (accent color from the scan, light/dark, system font) so the "before" is recognizable.
 
@@ -54,7 +54,7 @@ If the user has screenshots, a screen may use `"image"` instead of a fragment; t
 
 ## 6. Diagnose
 
-Run `redesign check inventory`. Besides errors it prints metrics; use them. Then write `painPoints` — specific, observable problems, each tied to screens or features:
+Run `rifina check inventory`. Besides errors it prints metrics; use them. Then write `painPoints` — specific, observable problems, each tied to screens or features:
 
 - core features that take too many taps or are buried in a detail screen;
 - screens doing too many unrelated jobs, or several screens doing one job;
@@ -67,11 +67,11 @@ State facts ("logging a session takes 3 taps and starts in the book detail scree
 
 ## 7. Check until clean
 
-Run `redesign check inventory` and fix everything it reports:
+Run `rifina check inventory` and fix everything it reports:
 
 - `E_SCAN_UNACCOUNTED` — a candidate is missing: add it as a screen, a component, or an ignored entry.
 - `E_FEATURE_UNPLACED` — a `ui` feature is not marked on any screen: add `data-feature`, or make it `system` if it truly has no UI.
 - `E_GOTO` / `E_FEATURE_ID` — a typo in an annotation; the message suggests the nearest id.
 - `W_UNREACHABLE` — no transition leads to a screen: you probably missed a `data-goto`.
 
-When it passes, continue with `redesign status`. If the user asked to review the inventory first, run `redesign open` and let them look at the "Current" map before you design anything.
+When it passes, continue with `rifina status`. If the user asked to review the inventory first, run `rifina open` and let them look at the "Current" map before you design anything.

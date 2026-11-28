@@ -179,7 +179,7 @@ async function main() {
   $('options').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('open').addEventListener('click', async () => chrome.tabs.create({ url: `${address((await settings()).port)}/#/taste` }));
 
-  // whatever is waiting goes out as soon as redesign answers
+  // whatever is waiting goes out as soon as rifina answers
   if ((await showStatus()).state === 'ready' && (await waiting()).length) {
     await flush();
     await showStatus();

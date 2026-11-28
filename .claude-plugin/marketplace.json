@@ -1,13 +1,13 @@
 {
   "name": "maromocooo",
-  "description": "Plugins by maromocooo. redesign: feature-first app redesign with a screen-flow diagram for every proposal.",
+  "description": "Plugins by maromocooo. rifina: feature-first app redesign with a screen-flow diagram for every proposal.",
   "owner": {
     "name": "maromocooo",
     "url": "https://github.com/maromocooo"
   },
   "plugins": [
     {
-      "name": "redesign",
+      "name": "rifina",
       "source": "./"
     }
   ]

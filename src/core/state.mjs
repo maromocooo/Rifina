@@ -18,7 +18,7 @@ export function buildState(project) {
   const designs = [project.current, ...project.proposals].filter((d) => d != null);
   return {
     version: project.version,
-    tool: { name: 'redesign', version: pkg().version },
+    tool: { name: 'rifina', version: pkg().version },
     exists: project.exists,
     hasInventory: project.hasInventory,
     app: project.app,

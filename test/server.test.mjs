@@ -30,7 +30,7 @@ async function serve(t, root) {
   return handle;
 }
 
-const post = (port, body, headers = {}) => request(port, { method: 'POST', path: '/api/feedback', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1', ...headers }, body });
+const post = (port, body, headers = {}) => request(port, { method: 'POST', path: '/api/feedback', headers: { 'Content-Type': 'application/json', 'X-Rifina': '1', ...headers }, body });
 
 test('serves the viewer shell, its assets and the kit with strict headers', async (t) => {
   const { port, url } = await serve(t, copyExample(t));
@@ -61,7 +61,7 @@ test('state API describes the project; ping identifies the server', async (t) =>
   const root = copyExample(t);
   const { port } = await serve(t, root);
   const ping = JSON.parse((await request(port, { path: '/api/ping' })).body);
-  assert.equal(ping.tool, 'redesign');
+  assert.equal(ping.tool, 'rifina');
   assert.equal(ping.pid, process.pid);
 
   const res = await request(port, { path: '/api/state' });
@@ -115,20 +115,20 @@ test('files are confined to their directories', async (t) => {
   const root = copyExample(t);
   write(root, {
     'secret.txt': 'top secret',
-    '.redesign/notes.txt': 'not a design asset',
-    '.redesign/proposals/a/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
-    '.redesign/.server.log': 'runtime file',
+    '.rifina/notes.txt': 'not a design asset',
+    '.rifina/proposals/a/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    '.rifina/.server.log': 'runtime file',
   });
-  fs.symlinkSync(path.join(root, 'secret.txt'), path.join(root, '.redesign/proposals/a/leak.svg'));
+  fs.symlinkSync(path.join(root, 'secret.txt'), path.join(root, '.rifina/proposals/a/leak.svg'));
   const { port } = await serve(t, root);
   const get = async (p) => (await request(port, { path: p })).status;
 
-  assert.equal(await get('/file/.redesign/proposals/a/logo.svg'), 200);
-  assert.equal(await get('/file/.redesign/proposals/a/leak.svg'), 403, 'symlinks out of .redesign are not followed');
-  assert.equal(await get('/file/.redesign/notes.txt'), 415, 'only images, fonts and CSS are served');
-  assert.equal(await get('/file/.redesign/inventory.json'), 415);
-  assert.equal(await get('/file/.redesign/.server.log'), 403);
-  for (const p of ['/file/.redesign/../secret.txt', '/file/.redesign/%2e%2e/secret.txt', '/file/.redesign/..%2fsecret.txt', '/assets/../package.json', '/assets/%2e%2e%2fpackage.json', '/_kit/..%2f..%2fpackage.json', '/secret.txt']) {
+  assert.equal(await get('/file/.rifina/proposals/a/logo.svg'), 200);
+  assert.equal(await get('/file/.rifina/proposals/a/leak.svg'), 403, 'symlinks out of .rifina are not followed');
+  assert.equal(await get('/file/.rifina/notes.txt'), 415, 'only images, fonts and CSS are served');
+  assert.equal(await get('/file/.rifina/inventory.json'), 415);
+  assert.equal(await get('/file/.rifina/.server.log'), 403);
+  for (const p of ['/file/.rifina/../secret.txt', '/file/.rifina/%2e%2e/secret.txt', '/file/.rifina/..%2fsecret.txt', '/assets/../package.json', '/assets/%2e%2e%2fpackage.json', '/_kit/..%2f..%2fpackage.json', '/secret.txt']) {
     const status = await get(p);
     assert.ok(status === 403 || status === 404 || status === 415, `${p} → ${status}`);
   }
@@ -143,8 +143,8 @@ test('taste: state carries the dictionary and scores; entry screenshots are serv
   fs.writeFileSync(path.join(personal, 'avoid/mine.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
   // a picture that is really a link to something else is never followed out of the dictionary
   write(root, { 'secret.txt': 'top secret' });
-  fs.symlinkSync(path.join(root, 'secret.txt'), path.join(root, '.redesign/taste/avoid/leak.png'));
-  write(root, { '.redesign/taste/avoid/leaky.json': { title: 'Leaky', images: ['leak.png'], detect: [{ type: 'class', name: 'never-used' }] } });
+  fs.symlinkSync(path.join(root, 'secret.txt'), path.join(root, '.rifina/taste/avoid/leak.png'));
+  write(root, { '.rifina/taste/avoid/leaky.json': { title: 'Leaky', images: ['leak.png'], detect: [{ type: 'class', name: 'never-used' }] } });
   const { port } = await serve(t, root);
   const state = async () => JSON.parse((await request(port, { path: '/api/state' })).body);
 
@@ -168,7 +168,7 @@ test('taste: state carries the dictionary and scores; entry screenshots are serv
   }
 
   // once the project stops ignoring it, the personal dictionary shows up — and changes to it are noticed
-  fs.writeFileSync(path.join(root, '.redesign/taste/taste.json'), JSON.stringify({ limit: 5 }));
+  fs.writeFileSync(path.join(root, '.rifina/taste/taste.json'), JSON.stringify({ limit: 5 }));
   s = await state();
   assert.deepEqual(s.taste.entries.find((e) => e.id === 'mine').images, [{ name: 'mine.png', url: '/taste/personal/avoid/mine.png' }]);
   assert.equal(await get('/taste/personal/avoid/mine.png'), 200);
@@ -189,7 +189,7 @@ test('taste API: the viewer page edits the dictionary', async (t) => {
   const root = copyExample(t);
   const personal = personalTaste(t);
   const { port } = await serve(t, root);
-  const api = async (body, headers = { 'X-Redesign': '1' }) => {
+  const api = async (body, headers = { 'X-Rifina': '1' }) => {
     const res = await request(port, { method: 'POST', path: '/api/taste', headers: { 'Content-Type': 'application/json', ...headers }, body });
     return { status: res.status, headers: res.headers, body: res.body.startsWith('{') ? JSON.parse(res.body) : res.body };
   };
@@ -197,8 +197,8 @@ test('taste API: the viewer page edits the dictionary', async (t) => {
 
   // the same guard as for comments: the custom header, and no foreign origin
   assert.equal((await api({ action: 'hello' }, {})).status, 403);
-  assert.equal((await api({ action: 'hello' }, { 'X-Redesign': '1', Origin: 'https://evil.example' })).status, 403);
-  assert.equal((await api({ action: 'hello' }, { 'X-Redesign': '1', Origin: `http://127.0.0.1:${port}` })).status, 200);
+  assert.equal((await api({ action: 'hello' }, { 'X-Rifina': '1', Origin: 'https://evil.example' })).status, 403);
+  assert.equal((await api({ action: 'hello' }, { 'X-Rifina': '1', Origin: `http://127.0.0.1:${port}` })).status, 200);
 
   // add, with a picture sent as bytes; the personal dictionary unless the page says otherwise
   let res = await api({ action: 'add', list: 'avoid', title: 'Glass cards', note: 'Blurred panels.', platforms: ['ios'], tags: ['surface'], weight: 3, source: 'somewhere', images: [{ name: 'shot.png', data: PNG.toString('base64') }] });
@@ -207,7 +207,7 @@ test('taste API: the viewer page edits the dictionary', async (t) => {
   assert.deepEqual(fs.readFileSync(path.join(personal, 'avoid/glass-cards.png')), PNG);
   res = await api({ action: 'add', scope: 'project', list: 'like', title: 'Calm lists' });
   assert.equal(res.status, 200);
-  assert.ok(fs.existsSync(path.join(root, '.redesign/taste/like/calm-lists.json')));
+  assert.ok(fs.existsSync(path.join(root, '.rifina/taste/like/calm-lists.json')));
   let s = await state();
   assert.ok(s.taste.entries.some((e) => e.id === 'calm-lists' && e.scope === 'project'));
   assert.equal(res.body.version, s.version, 'the reply carries the new version, so the page reloads once');
@@ -244,7 +244,7 @@ test('taste API: the viewer page edits the dictionary', async (t) => {
   assert.equal((await api({ action: 'limit', limit: 3, scope: 'project' })).status, 200);
   s = await state();
   assert.equal(s.taste.limit, 3);
-  assert.equal(readJsonFile(path.join(root, '.redesign/taste/taste.json')).personal, false, 'other settings stay');
+  assert.equal(readJsonFile(path.join(root, '.rifina/taste/taste.json')).personal, false, 'other settings stay');
   assert.equal(s.designs.find((d) => d.id === 'b').taste.score, 3);
   assert.ok(s.diagnostics.some((d) => d.code === 'E_TASTE' && d.scope === 'proposal:b'), 'a lower limit is felt at once');
 
@@ -264,23 +264,23 @@ test('taste API: the browser extension needs the pairing code and may only add',
   const ext = `chrome-extension://${'abcdefghijklmnop'.repeat(2)}`;
 
   // nothing is paired until the page asks for the code; only the viewer's own pages may ask
-  assert.equal((await api({ action: 'hello' }, { Origin: ext, 'X-Redesign-Token': '' })).status, 403);
+  assert.equal((await api({ action: 'hello' }, { Origin: ext, 'X-Rifina-Token': '' })).status, 403);
   assert.ok(!fs.existsSync(path.join(home, 'extension-code')), 'checking a request never creates a code');
   assert.equal((await request(port, { path: '/api/taste/pairing' })).status, 403);
-  assert.equal((await request(port, { path: '/api/taste/pairing', headers: { 'X-Redesign': '1', Origin: 'https://evil.example' } })).status, 403);
-  const pairing = JSON.parse((await request(port, { path: '/api/taste/pairing', headers: { 'X-Redesign': '1' } })).body);
+  assert.equal((await request(port, { path: '/api/taste/pairing', headers: { 'X-Rifina': '1', Origin: 'https://evil.example' } })).status, 403);
+  const pairing = JSON.parse((await request(port, { path: '/api/taste/pairing', headers: { 'X-Rifina': '1' } })).body);
   assert.match(pairing.code, /^[0-9a-f]{32}$/);
   assert.equal(pairing.address, `http://127.0.0.1:${port}`);
   assert.ok(fs.existsSync(path.join(pairing.extension, 'manifest.json')));
   assert.equal(fs.readFileSync(path.join(home, 'extension-code'), 'utf8').trim(), pairing.code);
-  assert.equal(JSON.parse((await request(port, { path: '/api/taste/pairing', headers: { 'X-Redesign': '1' } })).body).code, pairing.code, 'the code is stable');
+  assert.equal(JSON.parse((await request(port, { path: '/api/taste/pairing', headers: { 'X-Rifina': '1' } })).body).code, pairing.code, 'the code is stable');
 
   // preflight: granted to an extension for this one path, never to a web page
-  const pre = (origin, p = '/api/taste') => request(port, { method: 'OPTIONS', path: p, headers: { Origin: origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type,x-redesign-token', 'Access-Control-Request-Private-Network': 'true' } });
+  const pre = (origin, p = '/api/taste') => request(port, { method: 'OPTIONS', path: p, headers: { Origin: origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type,x-rifina-token', 'Access-Control-Request-Private-Network': 'true' } });
   const granted = await pre(ext);
   assert.equal(granted.status, 204);
   assert.equal(granted.headers['access-control-allow-origin'], ext);
-  assert.match(granted.headers['access-control-allow-headers'], /x-redesign-token/);
+  assert.match(granted.headers['access-control-allow-headers'], /x-rifina-token/);
   assert.equal(granted.headers['access-control-allow-private-network'], 'true');
   for (const res of [await pre('https://evil.example'), await pre(ext, '/api/feedback'), await pre('chrome-extension://short')]) {
     assert.equal(res.status, 403);
@@ -290,20 +290,20 @@ test('taste API: the browser extension needs the pairing code and may only add',
   // without the code, or with a wrong one: refused, in a way the extension can read
   let res = await api({ action: 'hello' }, { Origin: ext });
   assert.deepEqual([res.status, res.body, res.headers['access-control-allow-origin']], [403, { error: 'pairing' }, ext]);
-  assert.equal((await api({ action: 'hello' }, { Origin: ext, 'X-Redesign-Token': 'f'.repeat(32) })).status, 403);
-  assert.equal((await api({ action: 'hello' }, { Origin: ext, 'X-Redesign-Token': pairing.code.toUpperCase() })).status, 403);
+  assert.equal((await api({ action: 'hello' }, { Origin: ext, 'X-Rifina-Token': 'f'.repeat(32) })).status, 403);
+  assert.equal((await api({ action: 'hello' }, { Origin: ext, 'X-Rifina-Token': pairing.code.toUpperCase() })).status, 403);
   // a web page that somehow learned the code still cannot use it
-  assert.equal((await api({ action: 'hello' }, { Origin: 'https://evil.example', 'X-Redesign-Token': pairing.code })).status, 403);
+  assert.equal((await api({ action: 'hello' }, { Origin: 'https://evil.example', 'X-Rifina-Token': pairing.code })).status, 403);
 
-  const paired = { Origin: ext, 'X-Redesign-Token': pairing.code };
+  const paired = { Origin: ext, 'X-Rifina-Token': pairing.code };
   res = await api({ action: 'hello' }, paired);
-  assert.deepEqual([res.status, res.body.ok, res.body.tool], [200, true, 'redesign']);
+  assert.deepEqual([res.status, res.body.ok, res.body.tool], [200, true, 'rifina']);
 
   // it adds, always to the personal dictionary, whatever it asks for
   res = await api({ action: 'add', scope: 'project', list: 'avoid', title: 'From the extension', source: 'https://example.com/pricing', images: [{ name: 'capture.png', data: `data:image/png;base64,${PNG.toString('base64')}` }] }, paired);
   assert.deepEqual([res.status, res.body.id, res.headers['access-control-allow-origin']], [200, 'from-the-extension', ext]);
   assert.deepEqual(fs.readdirSync(path.join(personal, 'avoid')).sort(), ['from-the-extension.json', 'from-the-extension.png']);
-  assert.ok(!fs.existsSync(path.join(root, '.redesign/taste/avoid/from-the-extension.json')));
+  assert.ok(!fs.existsSync(path.join(root, '.rifina/taste/avoid/from-the-extension.json')));
   assert.equal(readJsonFile(path.join(personal, 'avoid/from-the-extension.json')).source, 'https://example.com/pricing');
   // …and nothing else
   for (const body of [{ action: 'remove', id: 'from-the-extension' }, { action: 'update', id: 'from-the-extension', title: 'x' }, { action: 'limit', limit: 99 }]) {
@@ -320,7 +320,7 @@ test('the dictionary manager serves the personal dictionary only', async (t) => 
   const root = tmp(t);
   const handle = await startServer({ root, port: 0, quiet: true, studio: true });
   t.after(() => handle.close());
-  const api = (body) => request(handle.port, { method: 'POST', path: '/api/taste', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1' }, body });
+  const api = (body) => request(handle.port, { method: 'POST', path: '/api/taste', headers: { 'Content-Type': 'application/json', 'X-Rifina': '1' }, body });
   assert.equal((await api({ action: 'add', scope: 'project', list: 'like', title: 'Calm lists' })).status, 200);
   assert.ok(fs.existsSync(path.join(personal, 'like/calm-lists.json')));
   assert.deepEqual(fs.readdirSync(root), [], 'nothing is written where it runs');
@@ -334,14 +334,14 @@ test('feedback needs the custom header and a same-origin Origin', async (t) => {
   const { port } = await serve(t, root);
   const add = { action: 'add', design: 'b', screen: 'home', text: 'ボタンを大きく' };
 
-  assert.equal((await post(port, add, { 'X-Redesign': '' })).status, 403, 'a plain cross-site form post has no custom header');
+  assert.equal((await post(port, add, { 'X-Rifina': '' })).status, 403, 'a plain cross-site form post has no custom header');
   assert.equal((await post(port, add, { Origin: 'https://evil.example' })).status, 403);
   assert.equal((await post(port, add, { Origin: `http://127.0.0.1:${port}` })).status, 200);
-  assert.equal((await request(port, { method: 'POST', path: '/api/other', headers: { 'X-Redesign': '1' }, body: '{}' })).status, 404);
+  assert.equal((await request(port, { method: 'POST', path: '/api/other', headers: { 'X-Rifina': '1' }, body: '{}' })).status, 404);
   assert.equal((await post(port, '{ not json')).status, 400);
   assert.equal((await post(port, 'x'.repeat(70 * 1024))).status, 413);
 
-  const file = path.join(root, '.redesign/feedback.json');
+  const file = path.join(root, '.rifina/feedback.json');
   assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).items.length, 1, 'only the accepted request wrote a comment');
 });
 
@@ -412,12 +412,12 @@ test('languages: state and screens come in the language asked for', async (t) =>
 test('languages: the viewer page asks for a translation, and only the viewer page', async (t) => {
   const root = copyExample(t);
   const { port } = await serve(t, root);
-  const file = path.join(root, '.redesign/i18n/ko.json');
-  const ask = (body, headers = {}) => request(port, { method: 'POST', path: '/api/translate', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1', ...headers }, body });
+  const file = path.join(root, '.rifina/i18n/ko.json');
+  const ask = (body, headers = {}) => request(port, { method: 'POST', path: '/api/translate', headers: { 'Content-Type': 'application/json', 'X-Rifina': '1', ...headers }, body });
   const catalogs = async () => JSON.parse((await request(port, { path: '/api/state?lang=ko' })).body).i18n.catalogs.map((x) => x.lang);
 
   // a page of another site cannot ask, with or without the header
-  assert.equal((await ask({ action: 'request', lang: 'ko' }, { 'X-Redesign': '0' })).status, 403);
+  assert.equal((await ask({ action: 'request', lang: 'ko' }, { 'X-Rifina': '0' })).status, 403);
   assert.equal((await ask({ action: 'request', lang: 'ko' }, { Origin: 'https://evil.example' })).status, 403);
   assert.ok(!fs.existsSync(file));
 
@@ -425,9 +425,9 @@ test('languages: the viewer page asks for a translation, and only the viewer pag
   const res = await ask({ action: 'request', lang: 'ko-KR' });
   assert.equal(res.status, 200);
   assert.notEqual(JSON.parse(res.body).version, before, 'the viewers are told');
-  // the wish is an empty catalog, which `redesign status` turns into the agent's next step
-  const saved = readJsonFile(path.join(root, '.redesign/i18n/ko-KR.json'));
-  assert.deepEqual({ schema: saved.schema, lang: saved.lang, from: saved.from, strings: saved.strings }, { schema: 'redesign/translation@1', lang: 'ko-KR', from: 'ja', strings: {} });
+  // the wish is an empty catalog, which `rifina status` turns into the agent's next step
+  const saved = readJsonFile(path.join(root, '.rifina/i18n/ko-KR.json'));
+  assert.deepEqual({ schema: saved.schema, lang: saved.lang, from: saved.from, strings: saved.strings }, { schema: 'rifina/translation@1', lang: 'ko-KR', from: 'ja', strings: {} });
   assert.match(saved.requested, /^\d{4}-\d\d-\d\dT/);
   assert.deepEqual(await catalogs(), ['en', 'ko-KR']);
   assert.equal((await ask({ action: 'request', lang: 'ko' })).status, 200, 'asking twice is fine');
@@ -439,7 +439,7 @@ test('languages: the viewer page asks for a translation, and only the viewer pag
     assert.equal(bad.status, 400, JSON.stringify(body));
     assert.match(JSON.parse(bad.body).error, why);
   }
-  assert.deepEqual(fs.readdirSync(path.join(root, '.redesign/i18n')).sort(), ['en.json', 'ko-KR.json'], 'nothing was written outside the catalogs');
+  assert.deepEqual(fs.readdirSync(path.join(root, '.rifina/i18n')).sort(), ['en.json', 'ko-KR.json'], 'nothing was written outside the catalogs');
 
   // taking it back: only while nothing has been translated
   assert.equal((await ask({ action: 'cancel', lang: 'ko-KR' })).status, 200);
@@ -448,11 +448,11 @@ test('languages: the viewer page asks for a translation, and only the viewer pag
   const kept = await ask({ action: 'cancel', lang: 'en' });
   assert.equal(kept.status, 400);
   assert.match(JSON.parse(kept.body).error, /already has translations/);
-  assert.ok(fs.existsSync(path.join(root, '.redesign/i18n/en.json')));
+  assert.ok(fs.existsSync(path.join(root, '.rifina/i18n/en.json')));
 
   // nothing to translate: a directory without an inventory, and the dictionary manager
   const empty = await serve(t, tmp(t));
-  assert.equal((await request(empty.port, { method: 'POST', path: '/api/translate', headers: { 'Content-Type': 'application/json', 'X-Redesign': '1' }, body: { action: 'request', lang: 'ko' } })).status, 409);
+  assert.equal((await request(empty.port, { method: 'POST', path: '/api/translate', headers: { 'Content-Type': 'application/json', 'X-Rifina': '1' }, body: { action: 'request', lang: 'ko' } })).status, 409);
 });
 
 test('event stream announces changes made on disk', async (t) => {
@@ -477,7 +477,7 @@ test('event stream announces changes made on disk', async (t) => {
   await until(() => events.some((e) => e.type === 'hello'));
   // let the watcher record its baseline, then change a mockup
   await new Promise((r) => setTimeout(r, 900));
-  fs.appendFileSync(path.join(root, '.redesign/proposals/a/screens/library.html'), '\n<!-- edited -->\n');
+  fs.appendFileSync(path.join(root, '.rifina/proposals/a/screens/library.html'), '\n<!-- edited -->\n');
   await until(() => events.some((e) => e.type === 'change'));
   const hello = events.find((e) => e.type === 'hello');
   const change = events.find((e) => e.type === 'change');

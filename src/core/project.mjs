@@ -160,7 +160,7 @@ const IMPORTANCE = /** @type {Record<string, string>} */ ({
  * @property {import('./taste.mjs').Taste} taste   the user's taste dictionary (personal + project)
  * @property {import('./i18n.mjs').Translations} translations   the language the content is written in, and its translations
  * @property {{lang: string, tr: (text: string, scope?: string) => string, base: Project}} [i18n]   set on a translated view of a project (see `localize`)
- * @property {string} version   changes whenever anything under .redesign changes
+ * @property {string} version   changes whenever anything under .rifina changes
  */
 
 /** Small helper that accumulates diagnostics. */
@@ -192,7 +192,7 @@ const strs = (/** @type {unknown} */ v) => arr(v).filter((x) => typeof x === 'st
 const slugify = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'id';
 
 /**
- * Load, normalize, derive and validate everything under `<root>/.redesign`.
+ * Load, normalize, derive and validate everything under `<root>/.rifina`.
  * Never throws for bad input: problems come back as diagnostics.
  * @param {string} root
  * @returns {Project}
@@ -235,7 +235,7 @@ export function loadProject(root) {
   const invFile = `${DIR_NAME}/inventory.json`;
   const inv = readJson(path.join(dir, 'inventory.json'));
   if (!inv.ok) {
-    if (!inv.missing) diag.error('E_JSON', 'inventory', `inventory.json is not valid JSON: ${inv.error}`, { file: invFile, fix: 'Fix the syntax error and run `redesign check` again.' });
+    if (!inv.missing) diag.error('E_JSON', 'inventory', `inventory.json is not valid JSON: ${inv.error}`, { file: invFile, fix: 'Fix the syntax error and run `rifina check` again.' });
   } else if (!inv.value || typeof inv.value !== 'object' || Array.isArray(inv.value)) {
     diag.error('E_SCHEMA', 'inventory', 'inventory.json must contain a JSON object', { file: invFile });
   } else {
@@ -385,7 +385,7 @@ function readProposal(project, id, diag) {
   let loaded = true;
   if (!res.ok) {
     loaded = false;
-    if (res.missing) diag.error('E_PROP_MISSING', scope, `proposals/${id}/ has no proposal.json`, { file: jsonFile, fix: 'Write proposal.json (see `redesign guide format`) or remove the directory.' });
+    if (res.missing) diag.error('E_PROP_MISSING', scope, `proposals/${id}/ has no proposal.json`, { file: jsonFile, fix: 'Write proposal.json (see `rifina guide format`) or remove the directory.' });
     else diag.error('E_JSON', scope, `proposal.json is not valid JSON: ${res.error}`, { file: jsonFile });
   } else if (!res.value || typeof res.value !== 'object' || Array.isArray(res.value)) {
     loaded = false;

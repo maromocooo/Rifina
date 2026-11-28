@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign 偏好词典"
+    "message": "rifina 偏好词典"
   },
   "extDescription": {
-    "message": "把当前页面的外观保存到 redesign 的偏好词典：想避开的外观，或是喜欢的外观。"
+    "message": "把当前页面的外观保存到 rifina 的偏好词典：想避开的外观，或是喜欢的外观。"
   },
   "actionTitle": {
-    "message": "把这个外观保存到 redesign"
+    "message": "把这个外观保存到 rifina"
   },
   "listAvoid": {
     "message": "要避开"
@@ -48,7 +48,7 @@
     "message": "已保存到词典。"
   },
   "queuedOffline": {
-    "message": "redesign 没有在运行，所以先存在扩展里。运行 `redesign taste open` 之后会发送。"
+    "message": "rifina 没有在运行，所以先存在扩展里。运行 `rifina taste open` 之后会发送。"
   },
   "queuedUnpaired": {
     "message": "这个扩展还没有连接，所以先存在这里。请打开选项页并粘贴代码。"
@@ -63,7 +63,7 @@
     "message": "已连接"
   },
   "statusOffline": {
-    "message": "redesign 没有在运行"
+    "message": "rifina 没有在运行"
   },
   "statusUnpaired": {
     "message": "未连接"
@@ -89,10 +89,10 @@
     "message": "选项"
   },
   "optionsTitle": {
-    "message": "redesign 偏好词典：连接"
+    "message": "rifina 偏好词典：连接"
   },
   "optionsIntro": {
-    "message": "运行 `redesign taste open`，在打开的页面上选择“连接 Chrome 扩展”，然后粘贴那里显示的代码。所有数据都留在这台电脑上。"
+    "message": "运行 `rifina taste open`，在打开的页面上选择“连接 Chrome 扩展”，然后粘贴那里显示的代码。所有数据都留在这台电脑上。"
   },
   "fieldCode": {
     "message": "代码"
@@ -104,10 +104,10 @@
     "message": "保存并检查"
   },
   "helpOffline": {
-    "message": "这个端口没有响应。请用 `redesign taste open` 启动，并确认它显示的端口。"
+    "message": "这个端口没有响应。请用 `rifina taste open` 启动，并确认它显示的端口。"
   },
   "helpUnpaired": {
-    "message": "redesign 有响应，但没有接受这段代码。请从“连接 Chrome 扩展”重新复制。"
+    "message": "rifina 有响应，但没有接受这段代码。请从“连接 Chrome 扩展”重新复制。"
   },
   "platform_any": {
     "message": "全部"

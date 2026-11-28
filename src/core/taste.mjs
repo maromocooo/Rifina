@@ -5,10 +5,10 @@
  * entry is a small JSON file with words, tags and optional screenshots.
  *
  * It lives in two places that are read together:
- *   personal  ~/.redesign/taste/      follows the user across projects
- *   project   <repo>/.redesign/taste/ applies to one project, travels with it
+ *   personal  ~/.rifina/taste/      follows the user across projects
+ *   project   <repo>/.rifina/taste/ applies to one project, travels with it
  *
- * Agents read it before designing (`redesign taste`). Afterwards every
+ * Agents read it before designing (`rifina taste`). Afterwards every
  * proposal is scored against the avoid list: entries with `detect` rules are
  * checked mechanically, the rest are judged by the agent and recorded in
  * `taste-review.json`. A proposal whose score reaches the limit must be
@@ -110,9 +110,9 @@ const TEXT_SCOPES = ['any', 'headings', 'buttons', 'nav'];
 
 // ---- locations ---------------------------------------------------------------------
 
-/** The personal dictionary. `REDESIGN_TASTE_DIR` moves it (dotfiles, a synced folder, tests). */
+/** The personal dictionary. `RIFINA_TASTE_DIR` moves it (dotfiles, a synced folder, tests). */
 export function personalDir() {
-  const env = process.env.REDESIGN_TASTE_DIR;
+  const env = process.env.RIFINA_TASTE_DIR;
   return env && env.trim() ? path.resolve(env.trim()) : path.join(homeDir(), 'taste');
 }
 
@@ -671,7 +671,7 @@ export function startReview(project, design, taste) {
   const changed = prev.exists ? design.screens.filter((s) => prev.screens[s.id] !== s.rev).map((s) => s.id) : [];
   const file = reviewPath(design);
   const written = toJudge.length > 0 || prev.exists;
-  if (written) writeJson(file, { schema: 'redesign/taste-review@1', screens: Object.fromEntries(design.screens.map((s) => [s.id, s.rev])), verdicts });
+  if (written) writeJson(file, { schema: 'rifina/taste-review@1', screens: Object.fromEntries(design.screens.map((s) => [s.id, s.rev])), verdicts });
   return { file, toJudge, pending: toJudge.filter((e) => verdicts[e.id].match == null || !verdicts[e.id].why), changed, existed: prev.exists, written };
 }
 
@@ -725,7 +725,7 @@ export function addEntry(root, input) {
   if (!prepared.ok) return prepared;
   const copies = prepared.images.map((img, i) => ({ ...img, name: `${id}${i === 0 ? '' : `-${i + 1}`}${img.ext}` }));
   /** @type {Record<string, unknown>} */
-  const json = { schema: 'redesign/taste-entry@1', title };
+  const json = { schema: 'rifina/taste-entry@1', title };
   if (str(input.note)) json.note = str(input.note);
   json.platforms = input.platforms?.length ? input.platforms.map((p) => p.toLowerCase()) : ['any'];
   if (input.tags?.length) json.tags = input.tags;
@@ -952,7 +952,7 @@ export function setLimit(root, limit, scope = 'personal') {
   if (!(Number.isFinite(limit) && limit >= 1 && limit <= 100)) return { ok: false, error: 'the limit is a number from 1 to 100' };
   const file = path.join(scope === 'project' ? projectDir(root) : personalDir(), 'taste.json');
   const res = readJson(file);
-  const value = res.ok && res.value && typeof res.value === 'object' && !Array.isArray(res.value) ? res.value : { schema: 'redesign/taste@1' };
+  const value = res.ok && res.value && typeof res.value === 'object' && !Array.isArray(res.value) ? res.value : { schema: 'rifina/taste@1' };
   value.limit = Math.round(limit);
   writeJson(file, value);
   return { ok: true, file };
@@ -1010,7 +1010,7 @@ export function initDictionary(root, opts = {}) {
   const base = opts.scope === 'project' ? projectDir(root) : personalDir();
   for (const list of LISTS) fs.mkdirSync(path.join(base, list), { recursive: true });
   const settings = path.join(base, 'taste.json');
-  if (!exists(settings)) writeJson(settings, { schema: 'redesign/taste@1', limit: DEFAULT_LIMIT });
+  if (!exists(settings)) writeJson(settings, { schema: 'rifina/taste@1', limit: DEFAULT_LIMIT });
   /** @type {string[]} */
   const added = [];
   /** @type {string[]} */
@@ -1032,11 +1032,11 @@ export function initDictionary(root, opts = {}) {
       }
       const pick = (/** @type {any} */ v) => (v && typeof v === 'object' ? v[lang] ?? v.en : v);
       /** @type {Record<string, unknown>} */
-      const json = { schema: 'redesign/taste-entry@1', title: pick(src.title), note: pick(src.note), platforms: src.platforms ?? ['any'] };
+      const json = { schema: 'rifina/taste-entry@1', title: pick(src.title), note: pick(src.note), platforms: src.platforms ?? ['any'] };
       if (src.tags) json.tags = src.tags;
       if (list === 'avoid') json.weight = src.weight ?? DEFAULT_WEIGHT;
       if (src.detect) json.detect = src.detect;
-      json.source = 'redesign starter';
+      json.source = 'rifina starter';
       writeJson(file, json);
       added.push(id);
     }
@@ -1062,7 +1062,7 @@ export function formatBrief(taste, opts) {
   out.push('');
   if (avoid.length) {
     out.push(`## Avoid (the user's blacklist)`, '');
-    out.push(`Each entry has a weight. A proposal whose matched weights add up to ${taste.limit} or more fails \`redesign check\` and must be reworked.`, '');
+    out.push(`Each entry has a weight. A proposal whose matched weights add up to ${taste.limit} or more fails \`rifina check\` and must be reworked.`, '');
     for (const e of avoid) out.push(...entryLines(e, opts.root));
   }
   if (like.length) {

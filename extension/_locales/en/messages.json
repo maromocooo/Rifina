@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign taste"
+    "message": "rifina taste"
   },
   "extDescription": {
-    "message": "Save the look of the page you are on to your redesign taste dictionary: a look to avoid, or one you like."
+    "message": "Save the look of the page you are on to your rifina taste dictionary: a look to avoid, or one you like."
   },
   "actionTitle": {
-    "message": "Save this look to redesign"
+    "message": "Save this look to rifina"
   },
   "listAvoid": {
     "message": "Avoid"
@@ -48,7 +48,7 @@
     "message": "Saved to your dictionary."
   },
   "queuedOffline": {
-    "message": "redesign is not running, so this is kept in the extension. It is sent once `redesign taste open` is running."
+    "message": "rifina is not running, so this is kept in the extension. It is sent once `rifina taste open` is running."
   },
   "queuedUnpaired": {
     "message": "This extension is not connected yet, so this is kept here. Open the options and paste the code."
@@ -63,7 +63,7 @@
     "message": "Connected"
   },
   "statusOffline": {
-    "message": "redesign is not running"
+    "message": "rifina is not running"
   },
   "statusUnpaired": {
     "message": "Not connected"
@@ -89,10 +89,10 @@
     "message": "Options"
   },
   "optionsTitle": {
-    "message": "redesign taste: connection"
+    "message": "rifina taste: connection"
   },
   "optionsIntro": {
-    "message": "Run `redesign taste open`, choose \"Connect the Chrome extension\" on the page it opens, and paste the code shown there. Everything stays on this computer."
+    "message": "Run `rifina taste open`, choose \"Connect the Chrome extension\" on the page it opens, and paste the code shown there. Everything stays on this computer."
   },
   "fieldCode": {
     "message": "Code"
@@ -104,10 +104,10 @@
     "message": "Save and check"
   },
   "helpOffline": {
-    "message": "Nothing answers on that port. Start it with `redesign taste open`, and check the port it reports."
+    "message": "Nothing answers on that port. Start it with `rifina taste open`, and check the port it reports."
   },
   "helpUnpaired": {
-    "message": "redesign answered, but did not accept the code. Copy it again from \"Connect the Chrome extension\"."
+    "message": "rifina answered, but did not accept the code. Copy it again from \"Connect the Chrome extension\"."
   },
   "platform_any": {
     "message": "Any"

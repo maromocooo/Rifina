@@ -28,28 +28,28 @@ test('status → scan → status in a fresh project', (t) => {
   let st = cli(['status'], { cwd: dir });
   assert.equal(st.code, 0);
   assert.match(st.out, /scan\s+— not run/);
-  assert.match(st.out, /1\. Run `redesign scan`/);
-  assert.ok(!fs.existsSync(path.join(dir, '.redesign')), 'status does not create files');
+  assert.match(st.out, /1\. Run `rifina scan`/);
+  assert.ok(!fs.existsSync(path.join(dir, '.rifina')), 'status does not create files');
 
   const sc = cli(['scan'], { cwd: dir });
   assert.equal(sc.code, 0);
-  assert.match(sc.out, /^redesign scan — Trails \[ios\]/);
-  assert.match(sc.out, /Next: `redesign guide inventory`/);
-  const saved = readJsonFile(path.join(dir, '.redesign/scan.json'));
-  assert.equal(saved.schema, 'redesign/scan@1');
+  assert.match(sc.out, /^rifina scan — Trails \[ios\]/);
+  assert.match(sc.out, /Next: `rifina guide inventory`/);
+  const saved = readJsonFile(path.join(dir, '.rifina/scan.json'));
+  assert.equal(saved.schema, 'rifina/scan@1');
   assert.equal(saved.entry, 'RootView');
-  assert.match(fs.readFileSync(path.join(dir, '.redesign/.gitignore'), 'utf8'), /scan\.json/);
+  assert.match(fs.readFileSync(path.join(dir, '.rifina/.gitignore'), 'utf8'), /scan\.json/);
 
   st = cli(['status'], { cwd: dir });
-  assert.match(st.out, /^redesign status — Trails/);
+  assert.match(st.out, /^rifina status — Trails/);
   assert.match(st.out, /scan\s+✔ swiftui · 13 screen candidates/);
-  assert.match(st.out, /`redesign guide inventory`/);
+  assert.match(st.out, /`rifina guide inventory`/);
 
   const json = JSON.parse(cli(['status', '--json'], { cwd: dir }).out);
   assert.equal(json.status.phase, 'inventory');
 
   assert.equal(cli(['scan', '--no-write', '--root', path.join(FIXTURES, 'web-html')]).code, 0);
-  assert.ok(!fs.existsSync(path.join(FIXTURES, 'web-html', '.redesign')), '--no-write leaves the project untouched');
+  assert.ok(!fs.existsSync(path.join(FIXTURES, 'web-html', '.rifina')), '--no-write leaves the project untouched');
   const asJson = JSON.parse(cli(['scan', '--json', '--no-write', '--ignore', 'Trails/Profile, Trails/Saved'], { cwd: dir }).out);
   assert.ok(!asJson.candidates.some((c) => c.key === 'ProfileView'));
 });
@@ -60,14 +60,14 @@ test('check exits 1 on errors and prints how to fix them', (t) => {
   assert.equal(ok.code, 0);
   assert.match(ok.out, /No errors/);
 
-  fs.writeFileSync(path.join(dir, '.redesign/proposals/a/screens/add.html'), '<main class="rd-body"><button data-goto="hom">x</button></main>');
+  fs.writeFileSync(path.join(dir, '.rifina/proposals/a/screens/add.html'), '<main class="rd-body"><button data-goto="hom">x</button></main>');
   const bad = cli(['check', 'a'], { cwd: dir });
   assert.equal(bad.code, 1);
   assert.match(bad.out, /✖ proposal a/);
   assert.match(bad.out, /E_GOTO/);
   assert.match(bad.out, /Did you mean "home"\?/);
   assert.match(bad.out, /E_COVERAGE/);
-  assert.match(bad.out, /\.redesign\/proposals\/a\/screens\/add\.html:1/);
+  assert.match(bad.out, /\.rifina\/proposals\/a\/screens\/add\.html:1/);
   assert.equal(cli(['check', 'inventory'], { cwd: dir }).code, 0, 'the inventory itself is still fine');
   assert.equal(cli(['validate'], { cwd: dir }).code, 1, '`validate` is an alias');
 
@@ -83,7 +83,7 @@ test('guide prints every topic, with live project facts', (t) => {
   for (const topic of Object.keys(GUIDE_TOPICS)) {
     const res = cli(['guide', topic], { cwd: dir });
     assert.equal(res.code, 0, topic);
-    assert.match(res.out, /^# redesign/, `${topic} starts with a title`);
+    assert.match(res.out, /^# rifina/, `${topic} starts with a title`);
     assert.ok(res.out.length > 800, `${topic} has content`);
   }
   assert.equal(cli(['guide'], { cwd: dir }).out, cli(['guide', 'start'], { cwd: dir }).out);
@@ -103,7 +103,7 @@ test('guide prints every topic, with live project facts', (t) => {
 test('kit prints the class reference and every icon name', () => {
   const res = cli(['kit']);
   assert.equal(res.code, 0);
-  assert.match(res.out, /^# redesign — mockup kit/);
+  assert.match(res.out, /^# rifina — mockup kit/);
   assert.match(res.out, /## Icons \(\d{3}\)/);
   assert.match(res.out, /\bchevron-right\b/);
 });
@@ -112,11 +112,11 @@ test('scaffold copies a design as a starting point', (t) => {
   const dir = write(tmp(t), minimalProject());
   const res = cli(['scaffold', '--from', 'current'], { cwd: dir });
   assert.equal(res.code, 0);
-  assert.match(res.out, /Created \.redesign\/proposals\/b\/ from the current app: 2 screens, 2 fragments copied/);
-  const b = readJsonFile(path.join(dir, '.redesign/proposals/b/proposal.json'));
+  assert.match(res.out, /Created \.rifina\/proposals\/b\/ from the current app: 2 screens, 2 fragments copied/);
+  const b = readJsonFile(path.join(dir, '.rifina/proposals/b/proposal.json'));
   assert.deepEqual(b.screens.map((s) => [s.id, s.replaces]), [['list', ['list']], ['detail', ['detail']]]);
   assert.equal(b.entry, 'list');
-  assert.equal(fs.readFileSync(path.join(dir, '.redesign/proposals/b/screens/list.html'), 'utf8'), fs.readFileSync(path.join(dir, '.redesign/current/screens/list.html'), 'utf8'));
+  assert.equal(fs.readFileSync(path.join(dir, '.rifina/proposals/b/screens/list.html'), 'utf8'), fs.readFileSync(path.join(dir, '.rifina/current/screens/list.html'), 'utf8'));
 
   // an unfinished scaffold is not a valid proposal yet
   const check = cli(['check', 'b'], { cwd: dir });
@@ -126,7 +126,7 @@ test('scaffold copies a design as a starting point', (t) => {
   assert.equal(cli(['scaffold', 'b'], { cwd: dir }).code, 1, 'refuses to overwrite');
   assert.equal(cli(['scaffold', 'b', '--force'], { cwd: dir }).code, 0);
   assert.equal(cli(['scaffold', 'c', '--from', 'a'], { cwd: dir }).code, 0);
-  assert.deepEqual(readJsonFile(path.join(dir, '.redesign/proposals/c/proposal.json')).screens.map((s) => s.id), ['home', 'add']);
+  assert.deepEqual(readJsonFile(path.join(dir, '.rifina/proposals/c/proposal.json')).screens.map((s) => s.id), ['home', 'add']);
   for (const bad of [['scaffold', 'Bad_Id'], ['scaffold', 'current'], ['scaffold', 'd', '--from', 'zz']]) assert.equal(cli(bad, { cwd: dir }).code, 1, bad.join(' '));
   assert.equal(cli(['scaffold'], { cwd: tmp(t) }).code, 1, 'needs an inventory');
 });
@@ -135,7 +135,7 @@ test('feedback lists comments and marks them done', (t) => {
   const dir = copyExample(t);
   assert.match(cli(['feedback'], { cwd: dir }).out, /Selected proposal: none yet\n\nNo open comments\./);
   write(dir, {
-    '.redesign/feedback.json': {
+    '.rifina/feedback.json': {
       selected: 'b',
       items: [
         { id: 'c111111', at: '2026-01-01T00:00:00Z', design: 'b', screen: 'home', text: '次に読むを上に\n2 行目', status: 'open' },
@@ -153,7 +153,7 @@ test('feedback lists comments and marks them done', (t) => {
   assert.equal(cli(['feedback', 'done'], { cwd: dir }).code, 1);
   const done = cli(['feedback', 'done', 'c111111', '--note', 'Moved it up'], { cwd: dir });
   assert.match(done.out, /Marked 1 comment as done: c111111/);
-  const saved = readJsonFile(path.join(dir, '.redesign/feedback.json'));
+  const saved = readJsonFile(path.join(dir, '.rifina/feedback.json'));
   assert.deepEqual([saved.items[0].status, saved.items[0].resolution], ['done', 'Moved it up']);
   assert.match(cli(['feedback', 'done', 'all'], { cwd: dir }).out, /No open comment matched/);
   assert.match(cli(['status'], { cwd: dir }).out, /The user chose proposal "b"/);
@@ -175,58 +175,58 @@ test('handoff prints a brief, writes it inside the project only, and needs a val
   assert.ok(!fs.existsSync(path.join(path.dirname(dir), 'escape.md')));
 
   assert.equal(cli(['handoff'], { cwd: dir }).code, 1, 'no id and nothing selected');
-  write(dir, { '.redesign/feedback.json': { selected: 'b', items: [] } });
+  write(dir, { '.rifina/feedback.json': { selected: 'b', items: [] } });
   assert.match(cli(['handoff'], { cwd: dir }).out, /proposal B/, 'defaults to the selected proposal');
   assert.equal(cli(['handoff', 'zz'], { cwd: dir }).code, 1);
 
-  fs.writeFileSync(path.join(dir, '.redesign/proposals/b/screens/home.html'), '<main></main>');
+  fs.writeFileSync(path.join(dir, '.rifina/proposals/b/screens/home.html'), '<main></main>');
   const broken = cli(['handoff', 'b'], { cwd: dir });
   assert.equal(broken.code, 1);
-  assert.match(broken.err + broken.out, /Fix them first: `redesign check b`/);
+  assert.match(broken.err + broken.out, /Fix them first: `rifina check b`/);
 });
 
 test('install writes the skill for Claude Code and Codex; uninstall removes only its own', (t) => {
   const home = tmp(t);
   const env = { HOME: home, USERPROFILE: home };
-  const claudeSkill = path.join(home, '.claude/skills/redesign/SKILL.md');
-  const codexSkill = path.join(home, '.agents/skills/redesign/SKILL.md');
+  const claudeSkill = path.join(home, '.claude/skills/rifina/SKILL.md');
+  const codexSkill = path.join(home, '.agents/skills/rifina/SKILL.md');
 
   const c = cli(['install', 'claude'], { env });
   assert.equal(c.code, 0);
-  assert.match(c.out, /Installed the redesign skill for Claude Code: ~\/\.claude\/skills\/redesign/);
-  assert.match(c.out, /run: {2}\/redesign/);
+  assert.match(c.out, /Installed the rifina skill for Claude Code: ~\/\.claude\/skills\/rifina/);
+  assert.match(c.out, /run: {2}\/rifina/);
   const claudeText = fs.readFileSync(claudeSkill, 'utf8');
-  assert.match(claudeText, /^---\nname: redesign\ndescription: .+\nargument-hint: .+\nallowed-tools: Bash\(redesign \*\)\n---\n/);
-  assert.ok(claudeText.includes(path.join(ROOT, 'bin', 'redesign')), 'records where the CLI lives as a PATH fallback');
+  assert.match(claudeText, /^---\nname: rifina\ndescription: .+\nargument-hint: .+\nallowed-tools: Bash\(rifina \*\)\n---\n/);
+  assert.ok(claudeText.includes(path.join(ROOT, 'bin', 'rifina')), 'records where the CLI lives as a PATH fallback');
   assert.equal(claudeText, renderSkill('claude'));
 
   const x = cli(['install', 'codex'], { env });
-  assert.match(x.out, /Codex: ~\/\.agents\/skills\/redesign/);
-  assert.match(x.out, /codex mcp add redesign -- redesign mcp/);
+  assert.match(x.out, /Codex: ~\/\.agents\/skills\/rifina/);
+  assert.match(x.out, /codex mcp add rifina -- rifina mcp/);
   const codexText = fs.readFileSync(codexSkill, 'utf8');
-  assert.match(codexText, /^---\nname: redesign\ndescription: .+\n---\n/, 'Codex gets only the fields every agent understands');
+  assert.match(codexText, /^---\nname: rifina\ndescription: .+\n---\n/, 'Codex gets only the fields every agent understands');
 
   assert.match(cli(['install', 'claude'], { env }).out, /Already installed and up to date/);
   fs.appendFileSync(claudeSkill, '\nedited\n');
-  assert.match(cli(['install', 'claude-code'], { env }).out, /Updated the redesign skill/);
+  assert.match(cli(['install', 'claude-code'], { env }).out, /Updated the rifina skill/);
   assert.equal(fs.readFileSync(claudeSkill, 'utf8'), claudeText);
 
   // project-level install has no machine-specific path in it
   const repo = tmp(t);
   const pr = cli(['install', 'codex', '--project'], { cwd: repo, env });
-  assert.match(pr.out, /\.agents\/skills\/redesign/);
-  const projectText = fs.readFileSync(path.join(repo, '.agents/skills/redesign/SKILL.md'), 'utf8');
+  assert.match(pr.out, /\.agents\/skills\/rifina/);
+  const projectText = fs.readFileSync(path.join(repo, '.agents/skills/rifina/SKILL.md'), 'utf8');
   assert.ok(!projectText.includes(ROOT));
 
   // never clobber or delete somebody else's skill of the same name
-  const other = path.join(repo, '.claude/skills/redesign');
-  write(repo, { '.claude/skills/redesign/SKILL.md': '---\nname: something-else\ndescription: mine\n---\n' });
+  const other = path.join(repo, '.claude/skills/rifina');
+  write(repo, { '.claude/skills/rifina/SKILL.md': '---\nname: something-else\ndescription: mine\n---\n' });
   assert.equal(cli(['install', 'claude', '--project'], { cwd: repo, env }).code, 1);
   assert.equal(cli(['uninstall', 'claude', '--project'], { cwd: repo, env }).code, 1);
   assert.ok(fs.existsSync(path.join(other, 'SKILL.md')));
   assert.equal(cli(['install', 'claude', '--project', '--force'], { cwd: repo, env }).code, 0);
 
-  assert.match(cli(['uninstall', 'claude'], { env }).out, /Removed ~\/\.claude\/skills\/redesign/);
+  assert.match(cli(['uninstall', 'claude'], { env }).out, /Removed ~\/\.claude\/skills\/rifina/);
   assert.ok(!fs.existsSync(claudeSkill));
   assert.match(cli(['uninstall', 'claude'], { env }).out, /Nothing to remove/);
   assert.ok(fs.existsSync(codexSkill));
@@ -251,5 +251,5 @@ test('open starts a background viewer, reuses it, and stop ends it', async (t) =
   assert.match(cli(['stop'], { cwd: dir }).out, /Viewer stopped/);
   await assert.rejects(fetch(`${url}api/ping`));
   assert.match(cli(['stop'], { cwd: dir }).out, /No viewer was running/);
-  assert.ok(!fs.existsSync(path.join(dir, '.redesign/.server.json')));
+  assert.ok(!fs.existsSync(path.join(dir, '.rifina/.server.json')));
 });

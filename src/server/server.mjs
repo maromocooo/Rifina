@@ -63,7 +63,7 @@ export function rootHash(/** @type {string} */ root) {
 }
 
 /**
- * Cheap change detector: every file under .redesign with its size and mtime.
+ * Cheap change detector: every file under .rifina with its size and mtime.
  * @param {string} dir
  */
 export function fingerprint(dir) {
@@ -198,7 +198,7 @@ export async function startServer(opts) {
       // CSRF guard for everything that writes: a custom header (which forces a preflight
       // we never grant to web pages) and, when the browser sends one, a same-origin Origin.
       const origin = req.headers.origin;
-      const ownPage = req.headers['x-redesign'] === '1' && (!origin || allowedHosts.has(origin.replace(/^https?:\/\//, '').toLowerCase()));
+      const ownPage = req.headers['x-rifina'] === '1' && (!origin || allowedHosts.has(origin.replace(/^https?:\/\//, '').toLowerCase()));
       // The browser extension is a different origin. It may add to the dictionary, and only
       // with the pairing code the user copied from this viewer.
       const extensionOrigin = typeof origin === 'string' && /^chrome-extension:\/\/[a-p]{32}$/.test(origin) ? origin : null;
@@ -209,14 +209,14 @@ export async function startServer(opts) {
         return send(res, 204, '', {
           ...cors,
           'Access-Control-Allow-Methods': 'POST',
-          'Access-Control-Allow-Headers': 'content-type, x-redesign-token',
+          'Access-Control-Allow-Headers': 'content-type, x-rifina-token',
           'Access-Control-Max-Age': '600',
           ...(req.headers['access-control-request-private-network'] ? { 'Access-Control-Allow-Private-Network': 'true' } : {}),
         });
       }
       if (req.method === 'POST') {
         if (p === '/api/taste') {
-          const paired = !ownPage && (!origin || extensionOrigin) && codeMatches(req.headers['x-redesign-token']);
+          const paired = !ownPage && (!origin || extensionOrigin) && codeMatches(req.headers['x-rifina-token']);
           if (!ownPage && !paired) return json(res, 403, { error: 'pairing' }, cors);
           return readBody(req, res, (body) => handleTaste(res, body, paired ? 'extension' : 'page', cors), TASTE_BODY_BYTES);
         }
@@ -233,7 +233,7 @@ export async function startServer(opts) {
       if (p.startsWith('/assets/')) return sendFile(res, VIEWER_DIR, p.slice('/assets/'.length));
       if (p.startsWith('/_kit/')) return sendFile(res, KIT_DIR, p.slice('/_kit/'.length));
 
-      if (p === '/api/ping') return json(res, 200, { ok: true, tool: 'redesign', version: pkg().version, root: rootHash(root), pid: process.pid, studio: opts.studio === true });
+      if (p === '/api/ping') return json(res, 200, { ok: true, tool: 'rifina', version: pkg().version, root: rootHash(root), pid: process.pid, studio: opts.studio === true });
       if (p === '/api/taste/pairing') {
         // what the "connect the extension" panel shows; this viewer's own pages only
         if (!ownPage) return send(res, 403, 'Forbidden');
@@ -267,7 +267,7 @@ export async function startServer(opts) {
       }
       return send(res, 404, 'Not found');
     } catch (e) {
-      if (!opts.quiet) process.stderr.write(`redesign server: ${/** @type {Error} */ (e).stack}\n`);
+      if (!opts.quiet) process.stderr.write(`rifina server: ${/** @type {Error} */ (e).stack}\n`);
       if (!res.headersSent) send(res, 500, 'Internal error');
       else res.end();
     }
@@ -331,7 +331,7 @@ export async function startServer(opts) {
   /**
    * The user asks for the content in another language, or takes that back.
    * Translating is the agent's work: this only records the wish, as an empty
-   * catalog that `redesign status` turns into the agent's next step.
+   * catalog that `rifina status` turns into the agent's next step.
    * @param {http.ServerResponse} res
    * @param {any} body
    */
@@ -365,7 +365,7 @@ export async function startServer(opts) {
   function handleTaste(res, body, from, headers) {
     const reply = (/** @type {number} */ status, /** @type {unknown} */ value) => json(res, status, value, headers);
     const action = typeof body?.action === 'string' ? body.action : '';
-    if (action === 'hello') return reply(200, { ok: true, tool: 'redesign', version: pkg().version, entries: project().taste.entries.length });
+    if (action === 'hello') return reply(200, { ok: true, tool: 'rifina', version: pkg().version, entries: project().taste.entries.length });
     if (from === 'extension' && action !== 'add') return reply(403, { error: 'the extension may only add entries' });
 
     const text = (/** @type {unknown} */ v) => (typeof v === 'string' ? v : undefined);

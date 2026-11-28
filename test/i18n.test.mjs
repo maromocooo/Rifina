@@ -11,10 +11,10 @@ import { catalogFor, collect, languageDoubt, languageName, localize, normalizeLa
 import { handleMessage } from '../src/mcp/server.mjs';
 import { EXAMPLE, cli, copyExample, editJson, minimalProject, readJsonFile, tmp, write } from './helpers.mjs';
 
-const i18n = (root, ...rest) => path.join(root, '.redesign', 'i18n', ...rest);
+const i18n = (root, ...rest) => path.join(root, '.rifina', 'i18n', ...rest);
 const mini = (t) => write(tmp(t), minimalProject());
-/** Write a catalog the way `redesign translate` saves one. */
-const catalog = (root, lang, strings, extra = {}) => write(root, { [`.redesign/i18n/${lang}.json`]: { schema: 'redesign/translation@1', lang, from: 'en', strings, ...extra } });
+/** Write a catalog the way `rifina translate` saves one. */
+const catalog = (root, lang, strings, extra = {}) => write(root, { [`.rifina/i18n/${lang}.json`]: { schema: 'rifina/translation@1', lang, from: 'en', strings, ...extra } });
 
 /** Fill the pending batch from a table; anything the table does not cover stays empty. */
 function fill(root, lang, table) {
@@ -101,12 +101,12 @@ test('mapText offers every piece of readable text, and leaves untouched markup b
 
 test('collect lists what a person reads, by where it appears, and nothing else', (t) => {
   const root = mini(t);
-  editJson(path.join(root, '.redesign/proposals/a/proposal.json'), (p) => {
+  editJson(path.join(root, '.rifina/proposals/a/proposal.json'), (p) => {
     p.features.dropped = [{ id: 'reminder', reason: 'Nobody turned it on.' }];
     p.features.notes = { 'add-item': 'On the list itself.' };
     p.transitions = [{ from: 'add', to: 'home', type: 'auto', trigger: 'After saving' }];
   });
-  write(root, { '.redesign/proposals/a/screens/home.html': '<main class="rd-body"><div class="rd-list" data-feature="item-list"><div class="rd-row">Milk<span class="rd-row-end">2 × 1.5 L</span></div></div><button class="rd-btn" data-goto="add" aria-label="Add item">＋</button><p>12:30 — 64%</p></main>\n' });
+  write(root, { '.rifina/proposals/a/screens/home.html': '<main class="rd-body"><div class="rd-list" data-feature="item-list"><div class="rd-row">Milk<span class="rd-row-end">2 × 1.5 L</span></div></div><button class="rd-btn" data-goto="add" aria-label="Add item">＋</button><p>12:30 — 64%</p></main>\n' });
   const project = loadProject(root);
   const sections = collect(project);
   const by = Object.fromEntries(sections.map((s) => [s.name, s]));
@@ -128,11 +128,11 @@ test('collect lists what a person reads, by where it appears, and nothing else',
   assert.ok(!all.has('conservative') && !all.has('list') && !all.has('p1') && !all.has('App/ListView.swift'), 'ids, enums and paths are not text');
   assert.ok(all.has('Milk') && all.size < sections.reduce((n, s) => n + s.strings.length, 0), 'a string that appears twice is one string');
 
-  editJson(path.join(root, '.redesign/proposals/a/proposal.json'), (p) => (p.strategy = 'Add first'));
+  editJson(path.join(root, '.rifina/proposals/a/proposal.json'), (p) => (p.strategy = 'Add first'));
   assert.ok(sourceStrings(loadProject(root)).has('Add first'));
 });
 
-test('redesign translate hands out batches and saves what was filled in', (t) => {
+test('rifina translate hands out batches and saves what was filled in', (t) => {
   const root = mini(t);
   const run = (...args) => cli(['translate', ...args, '--root', root]);
 
@@ -153,15 +153,15 @@ test('redesign translate hands out batches and saves what was filled in', (t) =>
   assert.match(first.out, /^# Japanese \(ja\) — translated from English \(en\)/);
   const total = sourceStrings(loadProject(root)).size;
   assert.match(first.out, new RegExp(`${total} of ${total} strings to go`));
-  assert.match(first.out, /\.redesign\/i18n\/ja\.todo\.json now holds the next 6/);
+  assert.match(first.out, /\.rifina\/i18n\/ja\.todo\.json now holds the next 6/);
   assert.match(first.out, /Plain text: no HTML/, 'the rules come with the first batch');
   const todo = readJsonFile(i18n(root, 'ja.todo.json'));
-  assert.equal(todo.schema, 'redesign/translation-todo@1');
+  assert.equal(todo.schema, 'rifina/translation-todo@1');
   assert.equal(todo.lang, 'ja');
   assert.equal(todo.from, 'en');
   assert.deepEqual(Object.keys(todo.todo), ['app', 'features: names and groups']);
   assert.deepEqual(todo.todo.app, { Mini: '', 'A tiny list app.': '', 'Make adding items faster': '' });
-  assert.deepEqual(readJsonFile(i18n(root, 'ja.json')), { schema: 'redesign/translation@1', lang: 'ja', from: 'en', strings: {} }, 'the language exists from the first run on');
+  assert.deepEqual(readJsonFile(i18n(root, 'ja.json')), { schema: 'rifina/translation@1', lang: 'ja', from: 'en', strings: {} }, 'the language exists from the first run on');
   assert.match(fs.readFileSync(i18n(root, '.gitignore'), 'utf8'), /^\*\.todo\.json$/m, 'a batch is a working file, not something to commit');
 
   // running again without filling anything in hands out the same batch
@@ -222,7 +222,7 @@ test('redesign translate hands out batches and saves what was filled in', (t) =>
   assert.match(run('ja').out, /All \d+ strings are translated/, 'running it again changes nothing');
 
   // the source moves on: only the new string is handed out, and a dropped one can be pruned
-  editJson(path.join(root, '.redesign/inventory.json'), (inv) => (inv.app.summary = 'A small app for lists.'));
+  editJson(path.join(root, '.rifina/inventory.json'), (inv) => (inv.app.summary = 'A small app for lists.'));
   const later = run('ja');
   assert.match(later.out, new RegExp(`1 of ${total} strings to go`));
   assert.deepEqual(readJsonFile(i18n(root, 'ja.todo.json')).todo, { app: { 'A small app for lists.': '' } });
@@ -231,7 +231,7 @@ test('redesign translate hands out batches and saves what was filled in', (t) =>
   assert.match(run('ja', '--prune').out, /Nothing to drop/);
 
   const removed = run('ja', '--remove');
-  assert.match(removed.out, /Removed Japanese \(ja\): \.redesign\/i18n\/ja\.json, \.redesign\/i18n\/ja\.todo\.json/);
+  assert.match(removed.out, /Removed Japanese \(ja\): \.rifina\/i18n\/ja\.json, \.rifina\/i18n\/ja\.todo\.json/);
   assert.deepEqual(fs.readdirSync(i18n(root)), ['.gitignore']);
   assert.match(run('ja', '--remove').out, /There was no translation into Japanese/);
 
@@ -329,11 +329,11 @@ test('one word, two translations: overrides for a design or a screen', (t) => {
 
 test('a screen is composed in the language asked for', (t) => {
   const root = mini(t);
-  editJson(path.join(root, '.redesign/proposals/a/proposal.json'), (p) => {
+  editJson(path.join(root, '.rifina/proposals/a/proposal.json'), (p) => {
     p.navigation = { type: 'tabs', items: [{ screen: 'home', label: 'Items', icon: 'home' }, { screen: 'add', label: 'New item', icon: 'plus' }] };
     p.screens[1].kind = 'screen';
   });
-  write(root, { '.redesign/proposals/a/screens/home.html': '<header class="rd-nav"><h1>Items</h1></header>\n<main class="rd-body">\n  <div class="rd-list" data-feature="item-list"><div class="rd-row">Milk &amp; eggs</div></div>\n  <button class="rd-btn" data-goto="add" aria-label="Add item"><i class="rd-i rd-i-plus"></i></button>\n</main>\n' });
+  write(root, { '.rifina/proposals/a/screens/home.html': '<header class="rd-nav"><h1>Items</h1></header>\n<main class="rd-body">\n  <div class="rd-list" data-feature="item-list"><div class="rd-row">Milk &amp; eggs</div></div>\n  <button class="rd-btn" data-goto="add" aria-label="Add item"><i class="rd-i rd-i-plus"></i></button>\n</main>\n' });
   catalog(root, 'ja', { Items: '項目', 'New item': '新しい項目', 'Milk & eggs': '牛乳と卵 <2 個>', 'Add item': '項目を追加' });
   const project = loadProject(root);
   assert.deepEqual(project.diagnostics.filter((d) => d.level === 'error'), []);
@@ -364,38 +364,38 @@ test('status names the languages that are behind, after the design and the comme
   assert.ok(!/languages/.test(cli(['status', '--root', root]).out));
 
   // asked for in the viewer: an empty catalog
-  write(root, { '.redesign/i18n/ko.json': { schema: 'redesign/translation@1', lang: 'ko', from: 'en', requested: '2026-11-14T10:00:00.000Z', strings: {} } });
+  write(root, { '.rifina/i18n/ko.json': { schema: 'rifina/translation@1', lang: 'ko', from: 'en', requested: '2026-11-14T10:00:00.000Z', strings: {} } });
   const total = sourceStrings(project()).size;
   let st = computeStatus(project());
   assert.equal(st.phase, 'review');
   assert.deepEqual(st.translations, [{ lang: 'ko', total, done: 0, missing: total }]);
-  assert.match(st.next[0], /The user wants the content in another language: Korean — `redesign translate ko` \(\d+ of \d+ strings to go\)/);
+  assert.match(st.next[0], /The user wants the content in another language: Korean — `rifina translate ko` \(\d+ of \d+ strings to go\)/);
   assert.match(st.next[1], /All 1 proposals are valid/);
   const text = cli(['status', '--root', root]).out;
   assert.match(text, /languages {2}en \(as written\) · ko 0\/\d+ \(asked for in the viewer\)/);
 
   // partly translated: the content moved on after the translation, which is said in other words
-  const asked = readJsonFile(path.join(root, '.redesign/i18n/ko.json'));
-  write(root, { '.redesign/i18n/ko.json': { schema: 'redesign/translation@1', lang: 'ko', from: 'en', strings: { [[...sourceStrings(project())][0]]: '가' } } });
+  const asked = readJsonFile(path.join(root, '.rifina/i18n/ko.json'));
+  write(root, { '.rifina/i18n/ko.json': { schema: 'rifina/translation@1', lang: 'ko', from: 'en', strings: { [[...sourceStrings(project())][0]]: '가' } } });
   st = computeStatus(project());
-  assert.match(st.next[0], /The content changed after it was translated\. Bring the translation up to date: Korean — `redesign translate ko` \(\d+ of \d+ strings to go\)\./);
+  assert.match(st.next[0], /The content changed after it was translated\. Bring the translation up to date: Korean — `rifina translate ko` \(\d+ of \d+ strings to go\)\./);
   assert.ok(!st.next.some((line) => /wants the content/.test(line)));
-  write(root, { '.redesign/i18n/ko.json': asked });
+  write(root, { '.rifina/i18n/ko.json': asked });
 
   // open comments come first: they change the text
-  write(root, { '.redesign/feedback.json': { selected: null, items: [{ id: 'c1', at: '2026-11-14T10:00:00.000Z', design: 'a', screen: null, text: 'Bigger button', status: 'open' }] } });
+  write(root, { '.rifina/feedback.json': { selected: null, items: [{ id: 'c1', at: '2026-11-14T10:00:00.000Z', design: 'a', screen: null, text: 'Bigger button', status: 'open' }] } });
   st = computeStatus(project());
   assert.equal(st.phase, 'feedback');
   assert.match(st.next[0], /The user left 1 comment/);
   assert.match(st.next.at(-1), /Afterwards, bring the translations up to date: Korean/);
-  fs.rmSync(path.join(root, '.redesign/feedback.json'));
+  fs.rmSync(path.join(root, '.rifina/feedback.json'));
 
   // a proposal that is still broken comes first as well
-  fs.rmSync(path.join(root, '.redesign/proposals/a/screens/add.html'));
+  fs.rmSync(path.join(root, '.rifina/proposals/a/screens/add.html'));
   st = computeStatus(project());
   assert.equal(st.phase, 'proposals-fix');
   assert.match(st.next.at(-1), /Once the proposals are complete, translate the content: Korean/);
-  write(root, { '.redesign/proposals/a/screens/add.html': minimalProject()['.redesign/proposals/a/screens/add.html'] });
+  write(root, { '.rifina/proposals/a/screens/add.html': minimalProject()['.rifina/proposals/a/screens/add.html'] });
 
   // complete: nothing to do, and it shows as done
   catalog(root, 'ko', Object.fromEntries([...sourceStrings(project())].map((s) => [s, `번역 ${s}`])));
@@ -410,12 +410,12 @@ test('status names the languages that are behind, after the design and the comme
 test('catalogs that cannot be read are reported and ignored', (t) => {
   const root = mini(t);
   write(root, {
-    '.redesign/i18n/ja.json': '{ "strings": { "Items": "項目", } }',
-    '.redesign/i18n/english.json': { strings: {} },
-    '.redesign/i18n/ko.json': ['not', 'an', 'object'],
-    '.redesign/i18n/de.json': { strings: { Items: 'Einträge', 'Add item': 5, Milk: '   ', '': 'x' }, scoped: 'nope' },
-    '.redesign/i18n/de.todo.json': 'not json at all',
-    '.redesign/i18n/notes.txt': 'ignored',
+    '.rifina/i18n/ja.json': '{ "strings": { "Items": "項目", } }',
+    '.rifina/i18n/english.json': { strings: {} },
+    '.rifina/i18n/ko.json': ['not', 'an', 'object'],
+    '.rifina/i18n/de.json': { strings: { Items: 'Einträge', 'Add item': 5, Milk: '   ', '': 'x' }, scoped: 'nope' },
+    '.rifina/i18n/de.todo.json': 'not json at all',
+    '.rifina/i18n/notes.txt': 'ignored',
   });
   const project = loadProject(root);
   assert.deepEqual(project.translations.catalogs.map((c) => [c.lang, [...c.strings]]), [['de', [['Items', 'Einträge']]]], 'only real translations count');
@@ -432,7 +432,7 @@ test('catalogs that cannot be read are reported and ignored', (t) => {
 
 test('the language the inventory names is checked against what is written', (t) => {
   const root = copyExample(t);
-  const inv = path.join(root, '.redesign', 'inventory.json');
+  const inv = path.join(root, '.rifina', 'inventory.json');
   const name = (language) => editJson(inv, (v) => (language === undefined ? delete v.app.language : (v.app.language = language)));
   const warnings = () => loadProject(root).diagnostics.filter((d) => d.code === 'W_LANGUAGE');
 
@@ -449,11 +449,11 @@ test('the language the inventory names is checked against what is written', (t) 
   const [warning] = warnings();
   assert.equal(warning.level, 'warning');
   assert.match(warning.message, /app\.language is "en", but \d+ of \d+ descriptions are written in another script \(they look like "ja"\)/);
-  assert.match(warning.fix, /set "app\.language" to "ja"; `redesign translate en` then gives the rest/);
+  assert.match(warning.fix, /set "app\.language" to "ja"; `rifina translate en` then gives the rest/);
   const asked = cli(['translate', 'en', '--root', root]);
   assert.equal(asked.code, 1, 'not "already written in English"');
   assert.match(asked.err, /they look like Japanese \(ja\)/);
-  assert.match(asked.err, /set "app\.language" in \.redesign\/inventory\.json to "ja" and run `redesign translate en` again/);
+  assert.match(asked.err, /set "app\.language" in \.rifina\/inventory\.json to "ja" and run `rifina translate en` again/);
 
   // another language of another script
   name('ko');
@@ -472,7 +472,7 @@ test('the language the inventory names is checked against what is written', (t) 
   // English prose that quotes other scripts here and there stays English; a handful of sentences is too little to judge
   const small = mini(t);
   assert.equal(languageDoubt(loadProject(small)), null);
-  editJson(path.join(small, '.redesign', 'inventory.json'), (v) => (v.app.summary = 'A tiny list app, 小さなリスト.'));
+  editJson(path.join(small, '.rifina', 'inventory.json'), (v) => (v.app.summary = 'A tiny list app, 小さなリスト.'));
   assert.equal(languageDoubt(loadProject(small)), null);
   assert.deepEqual(loadProject(small).diagnostics.filter((d) => d.code === 'W_LANGUAGE'), []);
 });
@@ -481,13 +481,13 @@ test('shot --lang needs a translation to picture', (t) => {
   const root = mini(t);
   const none = cli(['shot', 'a', '--lang', 'ja', '--root', root]);
   assert.equal(none.code, 1);
-  assert.match(none.err, /there is no translation into "ja" \(none yet; start one with `redesign translate ja`\)/);
+  assert.match(none.err, /there is no translation into "ja" \(none yet; start one with `rifina translate ja`\)/);
   assert.match(cli(['shot', 'a', '--lang', 'klingon!', '--root', root]).err, /there is no translation into "klingon!"/);
 });
 
 test('the translate tool of the MCP server runs the same loop', async (t) => {
   const root = mini(t);
-  const call = async (args) => (await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'redesign_translate', arguments: { root, ...args } } }, { root })).result;
+  const call = async (args) => (await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'rifina_translate', arguments: { root, ...args } } }, { root })).result;
   assert.match((await call({})).content[0].text, /Languages of Mini/);
   const first = await call({ lang: 'ja', batch: 100 });
   assert.equal(first.isError, false);
@@ -503,11 +503,11 @@ test('the bundled example ships a complete English translation', () => {
   const project = loadProject(EXAMPLE);
   assert.equal(project.translations.source, 'ja');
   const en = catalogFor(project.translations, 'en');
-  assert.ok(en, 'examples/tsundoku-ios/.redesign/i18n/en.json exists');
+  assert.ok(en, 'examples/tsundoku-ios/.rifina/i18n/en.json exists');
   const p = progress(project, en);
-  assert.equal(p.missing, 0, `the example changed without its translation: run \`redesign translate en\` in examples/tsundoku-ios (${p.missing} strings)`);
+  assert.equal(p.missing, 0, `the example changed without its translation: run \`rifina translate en\` in examples/tsundoku-ios (${p.missing} strings)`);
   const all = sourceStrings(project);
-  for (const key of en.strings.keys()) assert.ok(all.has(key), `"${key}" is translated but no longer in the example (redesign translate en --prune)`);
+  for (const key of en.strings.keys()) assert.ok(all.has(key), `"${key}" is translated but no longer in the example (rifina translate en --prune)`);
   // overrides point at screens that exist and at strings those screens contain
   assert.ok(en.scoped.size >= 1);
   for (const [scope, map] of en.scoped) {
@@ -517,7 +517,7 @@ test('the bundled example ships a complete English translation', () => {
     assert.ok(screen, `scoped "${scope}" names a screen`);
     for (const key of map.keys()) assert.ok(screen.strings.includes(key), `${scope}: "${key}" is on that screen`);
   }
-  assert.ok(!fs.existsSync(path.join(EXAMPLE, '.redesign/i18n/en.todo.json')), 'no unfinished batch is shipped');
+  assert.ok(!fs.existsSync(path.join(EXAMPLE, '.rifina/i18n/en.todo.json')), 'no unfinished batch is shipped');
   assert.deepEqual(project.diagnostics.filter((d) => d.code === 'W_I18N_FILE'), []);
 
   const view = localize(project, 'en');

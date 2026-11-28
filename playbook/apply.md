@@ -1,6 +1,6 @@
-# redesign — apply a proposal to the code
+# rifina — apply a proposal to the code
 
-Only do this when the user has explicitly asked you to implement a specific proposal. Until then, nothing outside `.redesign/` changes.
+Only do this when the user has explicitly asked you to implement a specific proposal. Until then, nothing outside `.rifina/` changes.
 
 ## 1. Confirm scope
 
@@ -9,14 +9,14 @@ State which proposal you are about to build and what that involves (screens adde
 ## 2. Get the brief
 
 ```
-redesign handoff <id>
+rifina handoff <id>
 ```
 
 It prints, for every new screen: its mockup file, which current screens it replaces and where their code is, the features it must host with their source locations, and where it leads. It also lists system features that must keep working and the proposal's design tokens. Use `--out HANDOFF.md` if you want it as a file.
 
 Read the mockup fragments for layout and content. They are reference renderings — implement with the project's own components and idioms, not by porting HTML.
 
-If the user keeps a taste dictionary (the project facts below say so), read it with `redesign taste` now. The mockups were reviewed against its blacklist; the real code can still bring a blacklisted look back, through a default component style, a library theme or a leftover asset. The dictionary holds for what you build, not only for what was drawn.
+If the user keeps a taste dictionary (the project facts below say so), read it with `rifina taste` now. The mockups were reviewed against its blacklist; the real code can still bring a blacklisted look back, through a default component style, a library theme or a leftover asset. The dictionary holds for what you build, not only for what was drawn.
 
 ## 3. Plan, then build in small steps
 
@@ -37,4 +37,4 @@ When finished, go through the handoff's "Must host" lists and the system feature
 - any feature you could not verify (for example because it needs a device capability);
 - follow-ups you recommend.
 
-Keep `.redesign/` — it is the record of what was decided. After the redesign ships, a fresh `redesign scan` and inventory make the next round start from the new reality.
+Keep `.rifina/` — it is the record of what was decided. After the redesign ships, a fresh `rifina scan` and inventory make the next round start from the new reality.

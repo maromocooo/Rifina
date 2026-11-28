@@ -4,7 +4,7 @@
 const major = Number(process.versions.node.split('.')[0]);
 if (major < 20) {
   process.stderr.write(
-    `redesign needs Node.js 20 or newer (found ${process.versions.node}).\n`,
+    `rifina needs Node.js 20 or newer (found ${process.versions.node}).\n`,
   );
   process.exit(1);
 }
@@ -15,7 +15,7 @@ import('../src/cli.mjs')
       if (typeof code === 'number') process.exitCode = code;
     },
     (err) => {
-      process.stderr.write(`redesign: ${err && err.stack ? err.stack : err}\n`);
+      process.stderr.write(`rifina: ${err && err.stack ? err.stack : err}\n`);
       process.exit(1);
     },
   );

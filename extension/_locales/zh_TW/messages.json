@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "redesign 偏好詞典"
+    "message": "rifina 偏好詞典"
   },
   "extDescription": {
-    "message": "把目前頁面的外觀儲存到 redesign 的偏好詞典：想避開的外觀，或是喜歡的外觀。"
+    "message": "把目前頁面的外觀儲存到 rifina 的偏好詞典：想避開的外觀，或是喜歡的外觀。"
   },
   "actionTitle": {
-    "message": "把這個外觀儲存到 redesign"
+    "message": "把這個外觀儲存到 rifina"
   },
   "listAvoid": {
     "message": "要避開"
@@ -48,7 +48,7 @@
     "message": "已儲存到詞典。"
   },
   "queuedOffline": {
-    "message": "redesign 沒有在執行，所以先留在擴充功能裡。執行 `redesign taste open` 之後就會送出。"
+    "message": "rifina 沒有在執行，所以先留在擴充功能裡。執行 `rifina taste open` 之後就會送出。"
   },
   "queuedUnpaired": {
     "message": "這個擴充功能還沒有連接，所以先留在這裡。請開啟選項頁並貼上代碼。"
@@ -63,7 +63,7 @@
     "message": "已連接"
   },
   "statusOffline": {
-    "message": "redesign 沒有在執行"
+    "message": "rifina 沒有在執行"
   },
   "statusUnpaired": {
     "message": "尚未連接"
@@ -89,10 +89,10 @@
     "message": "選項"
   },
   "optionsTitle": {
-    "message": "redesign 偏好詞典：連接"
+    "message": "rifina 偏好詞典：連接"
   },
   "optionsIntro": {
-    "message": "執行 `redesign taste open`，在開啟的頁面上選擇「連接 Chrome 擴充功能」，然後貼上那裡顯示的代碼。所有資料都留在這台電腦上。"
+    "message": "執行 `rifina taste open`，在開啟的頁面上選擇「連接 Chrome 擴充功能」，然後貼上那裡顯示的代碼。所有資料都留在這台電腦上。"
   },
   "fieldCode": {
     "message": "代碼"
@@ -104,10 +104,10 @@
     "message": "儲存並檢查"
   },
   "helpOffline": {
-    "message": "這個連接埠沒有回應。請用 `redesign taste open` 啟動，並確認它顯示的連接埠。"
+    "message": "這個連接埠沒有回應。請用 `rifina taste open` 啟動，並確認它顯示的連接埠。"
   },
   "helpUnpaired": {
-    "message": "redesign 有回應，但沒有接受這段代碼。請從「連接 Chrome 擴充功能」重新複製。"
+    "message": "rifina 有回應，但沒有接受這段代碼。請從「連接 Chrome 擴充功能」重新複製。"
   },
   "platform_any": {
     "message": "全部"

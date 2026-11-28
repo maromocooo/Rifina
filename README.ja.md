@@ -1,8 +1,8 @@
-# redesign
+# rifina
 
 いま使っているコーディングエージェントで、既存アプリを「機能から」リデザインするためのツールです。
 
-アプリのリポジトリ（iOS・Android・Web）で Claude Code か Codex を開き、`/redesign` を実行します。エージェントがコードを読んで、いまのアプリにある機能と画面をすべて洗い出し、構造の違うリデザイン案を複数つくります。案は localhost のビューアで、クリックできるモックアップをつないだ画面遷移図として、現状のアプリと並べて確認できます。
+アプリのリポジトリ（iOS・Android・Web）で Claude Code か Codex を開き、`/rifina` を実行します。エージェントがコードを読んで、いまのアプリにある機能と画面をすべて洗い出し、構造の違うリデザイン案を複数つくります。案は localhost のビューアで、クリックできるモックアップをつないだ画面遷移図として、現状のアプリと並べて確認できます。
 
 ![リデザイン案の画面遷移図。13 画面のモックアップが遷移の線でつながり、左に案の考え方・引き換えになるもの・指標が並ぶ](docs/flow.ja.png)
 
@@ -11,19 +11,19 @@
 ## ほかと違うところ
 
 - **見た目ではなく機能から始めます。** 最初の成果物は棚卸しです。ユーザーに何ができるか、それがどこにあるか、どこが使いにくいかを、ソースファイルへの参照つきで書き出します。各案は、その同じ機能を組み替えたものです。
-- **機能が黙って消えません。** モックアップ上の要素に印がついてはじめて、その機能は「配置済み」と数えられます。案から外す機能は、理由をつけて「廃止」に書く必要があります。すべての案がすべての機能を説明するまで `redesign check` は通りません。
+- **機能が黙って消えません。** モックアップ上の要素に印がついてはじめて、その機能は「配置済み」と数えられます。案から外す機能は、理由をつけて「廃止」に書く必要があります。すべての案がすべての機能を説明するまで `rifina check` は通りません。
 - **成果物は画面遷移です。** 案はどれも、画面と遷移（プッシュ・シート・全画面・ダイアログ・タブ）の地図で、各機能が起動から何タップ先にあるかも出ます。現状のアプリも同じ地図になるので、前後を比べられます。
 - **避けたい見た目を覚えています。** 「AI っぽい」と感じる見た目と、好きな見た目を、自分の言葉とスクリーンショットで「好みの辞書」に残せます。エージェントは案をつくる前にそれを読みます。できた案はブラックリストと照らし合わせて採点され、近すぎる案は作り直しになります。
-- **手元のエージェントとサブスクリプションで動きます。** API キーもホストされたサービスもありません。`redesign` は小さなローカル CLI（Node.js、依存パッケージなし）で、状態を持ち、次にやることをエージェントに伝え、書かれたものを検証します。読むのと設計するのはエージェントです。
+- **手元のエージェントとサブスクリプションで動きます。** API キーもホストされたサービスもありません。`rifina` は小さなローカル CLI（Node.js、依存パッケージなし）で、状態を持ち、次にやることをエージェントに伝え、書かれたものを検証します。読むのと設計するのはエージェントです。
 
 ## まず結果を見る
 
 エージェントは不要です。同梱のサンプル（架空の SwiftUI 読書記録アプリと 3 つの案）でビューアが開きます。サンプルは日本語で書かれていて、英語訳がついています。右上の言語メニューで切り替えられます。
 
 ```sh
-git clone https://github.com/maromocooo/redesign
-cd redesign
-node bin/redesign demo
+git clone https://github.com/maromocooo/rifina
+cd rifina
+node bin/rifina demo
 ```
 
 ## 0 から使う
@@ -36,21 +36,21 @@ node bin/redesign demo
 - Claude Code か Codex。ふだんのログイン（サブスクリプション）のままで使えます。API キーは要りません。
 - リデザインしたいアプリのリポジトリ（iOS・Android・Web。対応しているスタックは「スキャンが読み取れるもの」にあります）
 
-### 2. redesign を入れる
+### 2. rifina を入れる
 
 Claude Code だけで使うなら、プラグインとして入れるのがいちばん簡単です。
 
 ```sh
-claude plugin marketplace add maromocooo/redesign
-claude plugin install redesign@maromocooo
+claude plugin marketplace add maromocooo/rifina
+claude plugin install rifina@maromocooo
 ```
 
-Codex で使う場合や、ターミナルから `redesign` コマンドも使いたい場合は、代わりに CLI とスキルを入れます。使うエージェントの分だけ `redesign install` を実行してください。
+Codex で使う場合や、ターミナルから `rifina` コマンドも使いたい場合は、代わりに CLI とスキルを入れます。使うエージェントの分だけ `rifina install` を実行してください。
 
 ```sh
-npm install -g github:maromocooo/redesign
-redesign install claude
-redesign install codex
+npm install -g github:maromocooo/rifina
+rifina install claude
+rifina install codex
 ```
 
 どちらか一方で足ります。両方入れると、同じスキルが 2 つ並びます。
@@ -58,8 +58,8 @@ redesign install codex
 ### 3. 入ったか確かめる（CLI を入れた場合）
 
 ```sh
-redesign --version
-redesign demo
+rifina --version
+rifina demo
 ```
 
 ブラウザに同梱のサンプルが開けば準備完了です。`Ctrl+C` で止まります。
@@ -76,10 +76,10 @@ claude
 起動したら、やりたいことを添えてスキルを呼びます。プラグインの場合は次のとおりです。
 
 ```
-/redesign:start 記録するまでのタップ数を減らしたい
+/rifina:start 記録するまでのタップ数を減らしたい
 ```
 
-CLI とスキルを入れた場合は `/redesign 記録するまでのタップ数を減らしたい` です。Codex なら `codex` で起動して `$redesign 記録するまでのタップ数を減らしたい` です。
+CLI とスキルを入れた場合は `/rifina 記録するまでのタップ数を減らしたい` です。Codex なら `codex` で起動して `$rifina 記録するまでのタップ数を減らしたい` です。
 
 ### 5. ビューアで見る
 
@@ -90,26 +90,26 @@ CLI とスキルを入れた場合は `/redesign 記録するまでのタップ�
 ビューアで画面にコメントを残したら、エージェントに直してもらいます。
 
 ```
-/redesign:iterate
+/rifina:iterate
 ```
 
 案が決まったら、その案を実際のコードに実装してもらいます（例は案 B）。
 
 ```
-/redesign:apply b
+/rifina:apply b
 ```
 
-CLI とスキルの場合は `/redesign iterate` と `/redesign apply b`、Codex では `$redesign iterate` と `$redesign apply b` です。`apply` を頼むまで、`.redesign/` の外は変わりません。
+CLI とスキルの場合は `/rifina iterate` と `/rifina apply b`、Codex では `$rifina iterate` と `$rifina apply b` です。`apply` を頼むまで、`.rifina/` の外は変わりません。
 
 ### 7. 片づける
 
-ビューアは、アプリのリポジトリで次のコマンドを実行すると止まります。何もしなくても、見る人がいないまま 8 時間たつと止まります。プラグインだけを入れた場合はターミナルに `redesign` コマンドがないので、エージェントに「ビューアを止めて」と頼んでください。
+ビューアは、アプリのリポジトリで次のコマンドを実行すると止まります。何もしなくても、見る人がいないまま 8 時間たつと止まります。プラグインだけを入れた場合はターミナルに `rifina` コマンドがないので、エージェントに「ビューアを止めて」と頼んでください。
 
 ```sh
-redesign stop
+rifina stop
 ```
 
-`.redesign/` はふつうの JSON と HTML です。コミットして残しても、消しても構いません。
+`.rifina/` はふつうの JSON と HTML です。コミットして残しても、消しても構いません。
 
 ### 更新と削除
 
@@ -117,30 +117,30 @@ redesign stop
 
 ```sh
 claude plugin marketplace update maromocooo
-claude plugin update redesign@maromocooo
+claude plugin update rifina@maromocooo
 ```
 
 プラグインを削除するとき:
 
 ```sh
-claude plugin uninstall redesign@maromocooo
+claude plugin uninstall rifina@maromocooo
 claude plugin marketplace remove maromocooo
 ```
 
 CLI とスキルを更新するとき:
 
 ```sh
-npm install -g github:maromocooo/redesign
-redesign install claude
-redesign install codex
+npm install -g github:maromocooo/rifina
+rifina install claude
+rifina install codex
 ```
 
 CLI とスキルを削除するとき:
 
 ```sh
-redesign uninstall claude
-redesign uninstall codex
-npm uninstall -g @maromocooo/redesign
+rifina uninstall claude
+rifina uninstall codex
+npm uninstall -g rifina
 ```
 
 ## インストール
@@ -150,18 +150,18 @@ Node.js 20 以上が必要です。npm にはまだ公開していないので�
 ### Claude Code（プラグイン）
 
 ```sh
-claude plugin marketplace add maromocooo/redesign
-claude plugin install redesign@maromocooo
+claude plugin marketplace add maromocooo/rifina
+claude plugin install rifina@maromocooo
 ```
 
-CLI はプラグインに同梱されています。スキルは `/redesign:start`、`/redesign:iterate`、`/redesign:apply`、`/redesign:taste`、`/redesign:translate` です。
+CLI はプラグインに同梱されています。スキルは `/rifina:start`、`/rifina:iterate`、`/rifina:apply`、`/rifina:taste`、`/rifina:translate` です。
 
 ### Claude Code / Codex（CLI とスキル）
 
 ```sh
-npm install -g github:maromocooo/redesign   # チェックアウトからなら: npm install -g .
-redesign install claude                     # Claude Code に /redesign を追加
-redesign install codex                      # Codex に $redesign を追加
+npm install -g github:maromocooo/rifina   # チェックアウトからなら: npm install -g .
+rifina install claude                     # Claude Code に /rifina を追加
+rifina install codex                      # Codex に $rifina を追加
 ```
 
 `--project` をつけると、ホームディレクトリではなく、いまのリポジトリ（`.claude/skills/` または `.agents/skills/`）に入ります。
@@ -171,8 +171,8 @@ redesign install codex                      # Codex に $redesign を追加
 シェルやスキルを使えないエージェント向けに、同じコマンドを MCP ツールとしても使えます。
 
 ```sh
-claude mcp add redesign -- redesign mcp
-codex mcp add redesign -- redesign mcp
+claude mcp add rifina -- rifina mcp
+codex mcp add rifina -- rifina mcp
 ```
 
 ## 使い方
@@ -180,24 +180,24 @@ codex mcp add redesign -- redesign mcp
 アプリのリポジトリでエージェントを起動し、やりたいことを伝えます。
 
 ```
-/redesign 読書を記録するまでのタップ数を減らしたい。データモデルは変えない
+/rifina 読書を記録するまでのタップ数を減らしたい。データモデルは変えない
 ```
 
 エージェントは次の 4 段階で進めます。全画面のソースを読み、現状と各案について画面ごとに小さな HTML を 1 つずつ書くので、実行は長めです。
 
-1. **スキャン。** `redesign scan` が、コードから読み取れる画面の候補・遷移・システム機能を一覧にします。
-2. **棚卸し。** エージェントがコードを読み、`.redesign/inventory.json` と現状の各画面のワイヤーフレームを書きます。質問は多くて 2 つです。
+1. **スキャン。** `rifina scan` が、コードから読み取れる画面の候補・遷移・システム機能を一覧にします。
+2. **棚卸し。** エージェントがコードを読み、`.rifina/inventory.json` と現状の各画面のワイヤーフレームを書きます。質問は多くて 2 つです。
 3. **案づくり。** 既定では 3 案（手堅い案・構造から変える案・大胆な案）。ナビゲーションも画面構成も見た目も案ごとに違います。
-4. **レビュー。** `redesign open` でビューアが開き、エージェントが各案を要約します。
+4. **レビュー。** `rifina open` でビューアが開き、エージェントが各案を要約します。
 
 ビューアでは、案をプロトタイプのようにクリックしてたどる、機能がどこへ行ったかを見る、現状と各案を 1 つの表で比べる、画面にコメントを残す、案を選ぶ、ができます。比較表のセルをクリックすると、その画面や課題が右側のパネルに開くので、表はそのまま見比べられます。機能の名前をクリックすると、その機能がある画面が、現状とすべての案について横に並び、機能の場所に印がつきます。その機能を持たない設計には「該当なし」と出て、理由がわかっていればそれも出ます。そのあとは次のとおりです。
 
 ```
-/redesign iterate        # コメントを読んで案を直す
-/redesign apply b        # 頼んだときだけ: 案 B を実際のコードに実装する
+/rifina iterate        # コメントを読んで案を直す
+/rifina apply b        # 頼んだときだけ: 案 B を実際のコードに実装する
 ```
 
-プラグインの場合は `/redesign:iterate` と `/redesign:apply b` です。`apply` を頼むまで、`.redesign/` の外は変更されません。例外は個人用の好みの辞書だけで、これも追加を頼んだときにしか変わりません。
+プラグインの場合は `/rifina:iterate` と `/rifina:apply b` です。`apply` を頼むまで、`.rifina/` の外は変更されません。例外は個人用の好みの辞書だけで、これも追加を頼んだときにしか変わりません。
 
 ![比較表。画面数、コア機能までの平均タップ数、解決する課題、各機能の置き場所を、現状と 3 案で比べる。クリックしたセルの画面が右側のパネルに開き、その機能の場所に印がついている](docs/compare.ja.png)
 
@@ -213,17 +213,17 @@ codex mcp add redesign -- redesign mcp
 
 ![言語メニューを開いたところ。日本語が選ばれていて「原文」、English は「翻訳済み」と表示され、その下にほかの 10 言語が並ぶ](docs/languages.ja.png)
 
-選んだ言語の内容がまだないときは、ビューアがそう表示し、翻訳を頼むボタンを出します。翻訳するのはエージェントで、ビューアからエージェントを起動することはできません。そこでビューアは依頼を記録します。エージェントには `redesign status` が次にやることとして伝え、ビューアのボタンからは、そのまま貼り付けられる依頼文をコピーできます。直接こう頼んでも同じです。
+選んだ言語の内容がまだないときは、ビューアがそう表示し、翻訳を頼むボタンを出します。翻訳するのはエージェントで、ビューアからエージェントを起動することはできません。そこでビューアは依頼を記録します。エージェントには `rifina status` が次にやることとして伝え、ビューアのボタンからは、そのまま貼り付けられる依頼文をコピーできます。直接こう頼んでも同じです。
 
 ```
-/redesign 英語でも見たい
+/rifina 英語でも見たい
 ```
 
-プラグインの場合は `/redesign:translate en` です。
+プラグインの場合は `/rifina:translate en` です。
 
 ![日本語で書かれたプロジェクトで English を選んだところ。ヘッダーの下の帯に、英語版がまだないことと、翻訳を頼むボタンが出ている](docs/translate.png)
 
-エージェントは `redesign translate en` を実行します。このコマンドは文字列を何回かに分けて渡し、訳を受け取ることを、残りがなくなるまで繰り返します。ビューアには、訳が届いたところから反映されます。翻訳は `.redesign/i18n/<言語>.json` という 1 つのファイルで、原文の文字列ごとに訳を持ちます。同じ言い回しを訳すのは 1 回だけで、モックアップを言語ごとに複製することもありません。内容を変えたあとは、同じコマンドが増えた分だけを訳すよう求めます。
+エージェントは `rifina translate en` を実行します。このコマンドは文字列を何回かに分けて渡し、訳を受け取ることを、残りがなくなるまで繰り返します。ビューアには、訳が届いたところから反映されます。翻訳は `.rifina/i18n/<言語>.json` という 1 つのファイルで、原文の文字列ごとに訳を持ちます。同じ言い回しを訳すのは 1 回だけで、モックアップを言語ごとに複製することもありません。内容を変えたあとは、同じコマンドが増えた分だけを訳すよう求めます。
 
 - **ビューア自身のラベルは 12 言語。** 英語、日本語、中国語（簡体字・繁体字）、韓国語、スペイン語、フランス語、ドイツ語、イタリア語、ポルトガル語（ブラジル）、ロシア語、インドネシア語です。Chrome 拡張も同じ 12 言語で、Chrome の表示言語に従います。
 - **内容はどの言語にも訳せます。** 12 言語以外を選んだ場合、まわりのラベルは英語のままです。
@@ -234,25 +234,25 @@ codex mcp add redesign -- redesign mcp
 エージェントに任せると、どの案も似た見た目に寄っていきます。好みの辞書は、もう見たくない見た目と、好きな見た目を書き留めておく場所です。エージェントはそれを踏まえて案をつくり、できた案は辞書と照らし合わせて確かめられます。
 
 ```sh
-redesign taste init --lang ja   # 任意: 生成されたデザインによくある特徴を集めた、最初のブラックリスト
-redesign taste add --avoid "ホームに数字のタイルを並べる" --note "最初の画面に、連続日数や達成率のタイルが並んでいる。読みに来たのに、成績表を見せられている感じがする。" --platform ios --image ~/Desktop/shot.png --id home-stat-tiles
-redesign taste add --like "開いたら、やることが 1 つだけ大きくある" --note "最初の画面には、いまやることを 1 つだけ大きく置く。ほかは小さく、その下に。"
-redesign taste list
+rifina taste init --lang ja   # 任意: 生成されたデザインによくある特徴を集めた、最初のブラックリスト
+rifina taste add --avoid "ホームに数字のタイルを並べる" --note "最初の画面に、連続日数や達成率のタイルが並んでいる。読みに来たのに、成績表を見せられている感じがする。" --platform ios --image ~/Desktop/shot.png --id home-stat-tiles
+rifina taste add --like "開いたら、やることが 1 つだけ大きくある" --note "最初の画面には、いまやることを 1 つだけ大きく置く。ほかは小さく、その下に。"
+rifina taste list
 ```
 
-エージェントに「このスクリーンショットを redesign のブラックリストに入れて」と頼んでも、同じように登録されます。プラグインなら `/redesign:taste` です。`--id` は項目の呼び名で、省略すると英字のタイトルからつくられ、日本語のタイトルなら `avoid-1` のような連番になります。
+エージェントに「このスクリーンショットを rifina のブラックリストに入れて」と頼んでも、同じように登録されます。プラグインなら `/rifina:taste` です。`--id` は項目の呼び名で、省略すると英字のタイトルからつくられ、日本語のタイトルなら `avoid-1` のような連番になります。
 
 ターミナルを使わない入口も 2 つあります。
 
-- **辞書の管理画面。** `redesign taste open` を実行するとブラウザに開きます。項目の追加・編集・削除、重みと上限の変更、スクリーンショットのドラッグ＆ドロップと貼り付けができます。プロジェクトがなくても使えます。
+- **辞書の管理画面。** `rifina taste open` を実行するとブラウザに開きます。項目の追加・編集・削除、重みと上限の変更、スクリーンショットのドラッグ＆ドロップと貼り付けができます。プロジェクトがなくても使えます。
 - **Chrome 拡張**（[`extension/`](extension/README.md)）。見ているページでボタンを押すと、表示中の範囲、またはドラッグで選んだ範囲を、リスト・タイトル・タグつきで保存できます。保存先は、このコンピュータで動いている辞書の管理画面です。それが動いていないときは拡張機能が預かり、あとで送ります。
 
 ![辞書の管理画面。左に項目の一覧、右にスクリーンショットつきの新しい項目のパネル](docs/taste-manager.ja.png)
 
 - **リストは 2 つ。** `avoid` がブラックリスト、`like` がホワイトリストです。1 件は、タイトル、自分の言葉で書いたメモ、プラットフォームのタグ（`ios`、`android`、`mobile`、`web`、`desktop`、`image`、`any`）、任意のスクリーンショットでできています。
-- **置き場所も 2 つ。** 個人用の辞書は `~/.redesign/taste/` にあり、どのプロジェクトでも使われます。`--project` をつけると、そのリポジトリの `.redesign/taste/` に入ります。中身は小さな JSON ファイルとスクリーンショットなので、ファイルを書けるツールならどれでも追加できます。
-- **つくる前に読む。** `redesign taste` は、そのプロジェクトのプラットフォームに当てはまる項目を出力します。手順書は、エージェントにまずこれを読むよう指示しています。好きな見た目は方向づけであって見本ではないので、ほかのアプリの画面を写さないようにも指示しています。
-- **つくったあとに採点する。** ブラックリストの項目には 1〜5 の重みがあります。`detect` ルールのある項目（特定の色相のグラデーション、アイコン代わりの絵文字、CSS のパターン、テーマの色など）は `redesign check` が自動で調べます。それ以外はエージェントが判定し、すべての案のすべての項目について、当てはまるかどうかと理由を記録します。`redesign shot <id>` でモックアップの画像を出せるので、エージェントは見た目で比べられます。当てはまった項目の重みの合計が、その案の点数です。
+- **置き場所も 2 つ。** 個人用の辞書は `~/.rifina/taste/` にあり、どのプロジェクトでも使われます。`--project` をつけると、そのリポジトリの `.rifina/taste/` に入ります。中身は小さな JSON ファイルとスクリーンショットなので、ファイルを書けるツールならどれでも追加できます。
+- **つくる前に読む。** `rifina taste` は、そのプロジェクトのプラットフォームに当てはまる項目を出力します。手順書は、エージェントにまずこれを読むよう指示しています。好きな見た目は方向づけであって見本ではないので、ほかのアプリの画面を写さないようにも指示しています。
+- **つくったあとに採点する。** ブラックリストの項目には 1〜5 の重みがあります。`detect` ルールのある項目（特定の色相のグラデーション、アイコン代わりの絵文字、CSS のパターン、テーマの色など）は `rifina check` が自動で調べます。それ以外はエージェントが判定し、すべての案のすべての項目について、当てはまるかどうかと理由を記録します。`rifina shot <id>` でモックアップの画像を出せるので、エージェントは見た目で比べられます。当てはまった項目の重みの合計が、その案の点数です。
 - **近すぎれば作り直し。** 点数が上限（既定は 5。`taste.json` の `limit`）に達するとエラーになり、案を直して判定をやり直すまで完成扱いになりません。上限未満なら警告です。ビューアでは、案ごとの点数と、当てはまった項目・理由を、案のパネルと比較表で確認でき、辞書そのものを見るページもあります。
 
 ![ビューアの好みの辞書。ブラックリストの項目が、重み・メモ・スクリーンショット・当てはまる案とともに並ぶ](docs/taste.ja.png)
@@ -261,10 +261,10 @@ redesign taste list
 
 ## 書き出されるもの
 
-すべてリポジトリの `.redesign/` に入ります。ふつうの JSON と HTML なので、読めますし、差分も取れますし、コミットもできます。
+すべてリポジトリの `.rifina/` に入ります。ふつうの JSON と HTML なので、読めますし、差分も取れますし、コミットもできます。
 
 ```
-.redesign/
+.rifina/
   scan.json                      スキャン結果（コミット対象外）
   inventory.json                 機能、現状の画面、遷移、見つかった課題、依頼内容
   current/screens/<id>.html      現状の各画面のワイヤーフレーム
@@ -276,11 +276,11 @@ redesign taste list
   feedback.json                  コメントと、選んだ案
 ```
 
-リポジトリの外に置かれるのは、個人用の好みの辞書（`~/.redesign/taste/`）だけです。
+リポジトリの外に置かれるのは、個人用の好みの辞書（`~/.rifina/taste/`）だけです。
 
-モックアップは、テーマを差し替えられる小さなキット（`redesign kit`）で組んだ HTML の断片です。意味を持つ属性は 2 つで、`data-feature="<id>"` が「ここでこの機能を使う」、`data-goto="<画面>"` が「ここからこの画面へ進む」を表します。画面遷移図、クリックできるプロトタイプ、機能の抜け漏れチェック、タップ数は、すべてこの 2 つから導かれます。
+モックアップは、テーマを差し替えられる小さなキット（`rifina kit`）で組んだ HTML の断片です。意味を持つ属性は 2 つで、`data-feature="<id>"` が「ここでこの機能を使う」、`data-goto="<画面>"` が「ここからこの画面へ進む」を表します。画面遷移図、クリックできるプロトタイプ、機能の抜け漏れチェック、タップ数は、すべてこの 2 つから導かれます。
 
-## `redesign check` が確かめること
+## `rifina check` が確かめること
 
 - スキャンが「画面らしい」と判定した候補が、画面・部品・理由つきの除外のどれかとして扱われている。
 - すべての UI 機能が、現状のどこかの画面に印づけされている。
@@ -297,27 +297,27 @@ redesign taste list
 
 | コマンド | 内容 |
 | --- | --- |
-| `redesign status` | いまの段階と、次にやること |
-| `redesign scan` | コードから読み取った画面の候補・遷移・ヒント |
-| `redesign guide [topic]` | エージェント向けの手順書: `start`、`inventory`、`proposal`、`iterate`、`apply`、`format`、`taste`、`translate` |
-| `redesign kit` | モックアップ用キットのクラスとアイコン名 |
-| `redesign scaffold [id]` | 既存のデザインを写して案の下書きをつくる（`--from current` または案の id） |
-| `redesign check [inventory\|<id>]` | 検証。エラーがあれば終了コード 1 |
-| `redesign open` / `redesign stop` | バックグラウンドのビューアを起動・停止 |
-| `redesign feedback` | ビューアに残したコメント。`redesign feedback done <id> --note "…"` で対応済みにする |
-| `redesign handoff [id]` | 案の実装指示書（`--out FILE`） |
-| `redesign translate [lang]` | 内容をほかの言語にする。訳す文字列を渡し、埋められた訳を保存する（`--status`、`--batch N`、`--prune`、`--remove`）。言語を省くと、どの言語がどこまで訳されているかを出す |
-| `redesign taste` | エージェントが読む形の好みの辞書（`--all`、`--platform web`） |
-| `redesign taste init` | 最初のブラックリストつきで辞書をつくる（`--empty`、`--lang ja`、`--project`） |
-| `redesign taste add` | 見た目を登録する: `--avoid` か `--like`、タイトル、`--note`、`--platform`、`--tag`、`--weight`、`--image`、`--source`、`--id`、`--detect`、`--project` |
-| `redesign taste open` / `taste stop` | 辞書の管理画面をブラウザで開く・止める。Chrome 拡張の保存先にもなる |
-| `redesign taste edit <id>` | 項目を変更する: `--title`、`--note`、`--weight`、`--platform`、`--tag`、`--image`、`--remove-image`、リストを移すなら `--avoid` か `--like` |
-| `redesign taste list` / `show <id>` / `remove <id>` | 辞書を確認・整理する |
-| `redesign taste review <id>` | 案をブラックリストと照らし合わせる判定を始める |
-| `redesign shot <design>` | 各画面を PNG に書き出し、見た目で確認できるようにする（`--screen ID`、`--scale 2`、翻訳した状態なら `--lang en`）。Chrome、Edge、Brave、Chromium のいずれかが必要 |
-| `redesign install <claude\|codex>` | エージェント用スキルを入れる（`--project` でこのリポジトリだけ） |
-| `redesign mcp` | stdio の MCP サーバーとして動かす |
-| `redesign demo` | 同梱サンプルでビューアを開く |
+| `rifina status` | いまの段階と、次にやること |
+| `rifina scan` | コードから読み取った画面の候補・遷移・ヒント |
+| `rifina guide [topic]` | エージェント向けの手順書: `start`、`inventory`、`proposal`、`iterate`、`apply`、`format`、`taste`、`translate` |
+| `rifina kit` | モックアップ用キットのクラスとアイコン名 |
+| `rifina scaffold [id]` | 既存のデザインを写して案の下書きをつくる（`--from current` または案の id） |
+| `rifina check [inventory\|<id>]` | 検証。エラーがあれば終了コード 1 |
+| `rifina open` / `rifina stop` | バックグラウンドのビューアを起動・停止 |
+| `rifina feedback` | ビューアに残したコメント。`rifina feedback done <id> --note "…"` で対応済みにする |
+| `rifina handoff [id]` | 案の実装指示書（`--out FILE`） |
+| `rifina translate [lang]` | 内容をほかの言語にする。訳す文字列を渡し、埋められた訳を保存する（`--status`、`--batch N`、`--prune`、`--remove`）。言語を省くと、どの言語がどこまで訳されているかを出す |
+| `rifina taste` | エージェントが読む形の好みの辞書（`--all`、`--platform web`） |
+| `rifina taste init` | 最初のブラックリストつきで辞書をつくる（`--empty`、`--lang ja`、`--project`） |
+| `rifina taste add` | 見た目を登録する: `--avoid` か `--like`、タイトル、`--note`、`--platform`、`--tag`、`--weight`、`--image`、`--source`、`--id`、`--detect`、`--project` |
+| `rifina taste open` / `taste stop` | 辞書の管理画面をブラウザで開く・止める。Chrome 拡張の保存先にもなる |
+| `rifina taste edit <id>` | 項目を変更する: `--title`、`--note`、`--weight`、`--platform`、`--tag`、`--image`、`--remove-image`、リストを移すなら `--avoid` か `--like` |
+| `rifina taste list` / `show <id>` / `remove <id>` | 辞書を確認・整理する |
+| `rifina taste review <id>` | 案をブラックリストと照らし合わせる判定を始める |
+| `rifina shot <design>` | 各画面を PNG に書き出し、見た目で確認できるようにする（`--screen ID`、`--scale 2`、翻訳した状態なら `--lang en`）。Chrome、Edge、Brave、Chromium のいずれかが必要 |
+| `rifina install <claude\|codex>` | エージェント用スキルを入れる（`--project` でこのリポジトリだけ） |
+| `rifina mcp` | stdio の MCP サーバーとして動かす |
+| `rifina demo` | 同梱サンプルでビューアを開く |
 
 `--root DIR` で対象のプロジェクトを指定できます。`scan`、`status`、`check`、`feedback`、`taste`、`translate` は `--json` で機械可読の出力になります。
 
@@ -342,17 +342,17 @@ redesign taste list
 ## 安全性
 
 - ビューアは `127.0.0.1` で待ち受け、そのオリジン宛てのリクエストにだけ応答し、書き込みは自分のページからのものだけ受けつけます。例外は Chrome 拡張で、接続コードを貼り付けたあとに限り、辞書への追加だけができます。
-- 拡張機能がページを見るのはボタンを押したときだけで、通信先はこのコンピュータの redesign だけです。
+- 拡張機能がページを見るのはボタンを押したときだけで、通信先はこのコンピュータの rifina だけです。
 - モックアップは、スクリプトもネットワークアクセスも許可しない Content Security Policy つきで配信されます。エージェントが書いた HTML が、ブラウザでコードを実行したり外部から何かを読み込んだりすることはありません。
 - どこにも何も送りません。このツールはネットワークリクエストをしません。
 - ソースコードを変えるのは `apply` の段階だけで、頼んだときに限ります。
-- `redesign shot` は、すでに入っているブラウザをヘッドレスで、使い捨てのプロファイルで起動し、ローカルのビューアの画面ページだけを開きます。
+- `rifina shot` は、すでに入っているブラウザをヘッドレスで、使い捨てのプロファイルで起動し、ローカルのビューアの画面ページだけを開きます。
 
 ## 現状と制限
 
 バージョン 0.4 です。
 
-- スキャンは、上の各スタックの小さなフィクスチャでテストしています。大きな実プロジェクトでは試していません。抜けはあるはずなので、`redesign scan` の出力は出発点として扱ってください。
+- スキャンは、上の各スタックの小さなフィクスチャでテストしています。大きな実プロジェクトでは試していません。抜けはあるはずなので、`rifina scan` の出力は出発点として扱ってください。
 - ワークフローは同梱の SwiftUI サンプルで作り込みました。Claude Code のプラグインは `claude plugin validate` を通り、`--plugin-dir` で読み込めることを確認しています。Codex 用のスキルと MCP の設定は Codex のドキュメントに沿っていますが、Codex ではまだ動かしていません。
 - モックアップは、実機と同じ寸法の、忠実度の低い HTML です。構造・内容・流れを見るためのもので、ネイティブの部品をピクセル単位で再現するものではありません。
 - 出来はエージェントとモデルに左右されます。チェックが保証するのは抜け漏れのなさと整合性です。センスについては、辞書に書いたことしか確かめられません。
@@ -361,9 +361,9 @@ redesign taste list
 - 内容の翻訳は 0.4 で入りました。同梱サンプルで最後まで通して確認しており、その英語訳はリポジトリに入っています。ビューアで頼んだ依頼を Claude Code や Codex のセッションが受け取って訳す、という流れは、まだ実際のセッションでは試していません。
 - 翻訳は文字列単位です。途中にリンクなどのタグが入っている文は、分かれた部分ごとに訳されるので、言語によっては不自然になります。右から左へ書く言語のレイアウトには対応していません。
 - 0.4 で加えた 10 言語のラベル（ビューアと拡張機能）は AI モデルが書いたもので、その言語を母語とする人の確認は受けていません。修正は歓迎します。言語ごとに `viewer/js/locales/` と `extension/_locales/` に 1 ファイルずつあります。
-- 最初のブラックリストは英語と日本語だけです。ツールがエージェントに伝える文章（`redesign status`、`redesign check`、手順書）は英語です。
+- 最初のブラックリストは英語と日本語だけです。ツールがエージェントに伝える文章（`rifina status`、`rifina check`、手順書）は英語です。
 - ビューアは Linux の Chrome で、スクリプトから動かして確認しています。Safari と Firefox では試していません。0.4.1 で直した画面遷移図のちらつきは、75 画面の生成プロジェクトを使ってこの環境で再現し、直ったことを確かめました。macOS ではまだ確かめていません。
-- `redesign shot` は Linux の Chrome でテストしています。macOS と Windows では Chrome、Edge、Brave、Chromium を標準の場所から探しますが、実際に動かしてはいません。
+- `rifina shot` は Linux の Chrome でテストしています。macOS と Windows では Chrome、Edge、Brave、Chromium を標準の場所から探しますが、実際に動かしてはいません。
 - Linux の Node.js 20 と 22 でテストしています。macOS でも同じように動くはずですが、Windows は未確認です。
 - `examples/tsundoku-ios` は、スキャンとデモのために切り詰めたサンプルです。ビルドできる Xcode プロジェクトではありません。
 
@@ -371,7 +371,7 @@ redesign taste list
 
 ```sh
 npm install        # 開発用ツールだけ。実行時の依存パッケージはありません
-npm test           # node:test、約 150 件（REDESIGN_TEST_SHOT=1 で、ブラウザが必要な 1 件も実行）
+npm test           # node:test、約 150 件（RIFINA_TEST_SHOT=1 で、ブラウザが必要な 1 件も実行）
 npm run typecheck  # src/ に tsc --checkJs
 npm run build:icons
 ```
@@ -384,8 +384,8 @@ npm run build:icons
 | `src/mcp/` | MCP サーバー |
 | `viewer/` | ビューア（素の ES モジュール。ビルドなし）。ラベルは `viewer/js/locales/` に言語ごとに 1 ファイル |
 | `kit/` | モックアップ用のスタイルシートとアイコン |
-| `playbook/` | `redesign guide` が出す手順書 |
-| `taste/starter/` | `redesign taste init` が入れる最初のブラックリスト |
+| `playbook/` | `rifina guide` が出す手順書 |
+| `taste/starter/` | `rifina taste init` が入れる最初のブラックリスト |
 | `extension/` | ページを辞書に保存する Chrome 拡張 |
 | `skills/`、`agent/skill/` | Claude Code プラグインのスキルと、インストール用のスキル |
 
