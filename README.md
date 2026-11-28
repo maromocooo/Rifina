@@ -26,6 +26,123 @@ cd redesign
 node bin/redesign demo
 ```
 
+## From zero
+
+For a first run: from installing to picking a proposal, step by step. Other ways to install and the options are in "Install" and "Use" below.
+
+### 1. What you need
+
+- Node.js 20 or later (`node --version` tells you) and git
+- Claude Code or Codex, signed in as you normally are (a subscription works). No API key.
+- The repository of the app you want to redesign (iOS, Android or web; the stacks are listed under "What the scan understands")
+
+### 2. Install redesign
+
+With Claude Code alone, the plugin is the simplest way.
+
+```sh
+claude plugin marketplace add maromocooo/redesign
+claude plugin install redesign@maromocooo
+```
+
+For Codex, or to have the `redesign` command in your terminal too, install the CLI and the skills instead. Run `redesign install` for each agent you use.
+
+```sh
+npm install -g github:maromocooo/redesign
+redesign install claude
+redesign install codex
+```
+
+One of the two is enough. With both, the same skill shows up twice.
+
+### 3. Check it works (if you installed the CLI)
+
+```sh
+redesign --version
+redesign demo
+```
+
+When the bundled example opens in your browser, you are ready. `Ctrl+C` stops it.
+
+### 4. Ask the agent in your app's repository
+
+Go to your app's repository and start the agent.
+
+```sh
+cd ~/src/my-app
+claude
+```
+
+Then call the skill with what you want. With the plugin:
+
+```
+/redesign:start Fewer taps to log an entry
+```
+
+With the CLI and skills it is `/redesign Fewer taps to log an entry`. In Codex, start `codex` and type `$redesign Fewer taps to log an entry`.
+
+### 5. Look at the proposals
+
+The agent reads the code, lists the features and screens (asking at most two questions) and makes three proposals. It reads every screen, so this takes a while. At the end it gives you a URL such as `http://127.0.0.1:4747/`; open it in your browser.
+
+### 6. Revise, choose, build
+
+Leave comments on screens in the viewer, then have the agent revise:
+
+```
+/redesign:iterate
+```
+
+When you have chosen, have the agent build that proposal in the real code (here, proposal B):
+
+```
+/redesign:apply b
+```
+
+With the CLI and skills these are `/redesign iterate` and `/redesign apply b`; in Codex, `$redesign iterate` and `$redesign apply b`. Nothing outside `.redesign/` changes until you ask for `apply`.
+
+### 7. Clean up
+
+The viewer stops with this command, run in your app's repository. It also stops on its own after 8 hours with nobody viewing. With only the plugin, there is no `redesign` command in your terminal: ask the agent to stop the viewer.
+
+```sh
+redesign stop
+```
+
+`.redesign/` is plain JSON and HTML. Commit it or delete it, as you like.
+
+### Update and remove
+
+Update the plugin (then restart Claude Code):
+
+```sh
+claude plugin marketplace update maromocooo
+claude plugin update redesign@maromocooo
+```
+
+Remove the plugin:
+
+```sh
+claude plugin uninstall redesign@maromocooo
+claude plugin marketplace remove maromocooo
+```
+
+Update the CLI and skills:
+
+```sh
+npm install -g github:maromocooo/redesign
+redesign install claude
+redesign install codex
+```
+
+Remove the CLI and skills:
+
+```sh
+redesign uninstall claude
+redesign uninstall codex
+npm uninstall -g @maromocooo/redesign
+```
+
 ## Install
 
 Requires Node.js 20 or newer. The package is not on npm yet; install it from GitHub or from a checkout.

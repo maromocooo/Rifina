@@ -26,6 +26,123 @@ cd redesign
 node bin/redesign demo
 ```
 
+## 0 から使う
+
+はじめて使う人向けに、入れるところから案を選ぶところまでを順に書きます。ほかの入れ方や細かい選択肢は、このあとの「インストール」と「使い方」にあります。
+
+### 1. 用意するもの
+
+- Node.js 20 以上（`node --version` で確かめられます）と git
+- Claude Code か Codex。ふだんのログイン（サブスクリプション）のままで使えます。API キーは要りません。
+- リデザインしたいアプリのリポジトリ（iOS・Android・Web。対応しているスタックは「スキャンが読み取れるもの」にあります）
+
+### 2. redesign を入れる
+
+Claude Code だけで使うなら、プラグインとして入れるのがいちばん簡単です。
+
+```sh
+claude plugin marketplace add maromocooo/redesign
+claude plugin install redesign@maromocooo
+```
+
+Codex で使う場合や、ターミナルから `redesign` コマンドも使いたい場合は、代わりに CLI とスキルを入れます。使うエージェントの分だけ `redesign install` を実行してください。
+
+```sh
+npm install -g github:maromocooo/redesign
+redesign install claude
+redesign install codex
+```
+
+どちらか一方で足ります。両方入れると、同じスキルが 2 つ並びます。
+
+### 3. 入ったか確かめる（CLI を入れた場合）
+
+```sh
+redesign --version
+redesign demo
+```
+
+ブラウザに同梱のサンプルが開けば準備完了です。`Ctrl+C` で止まります。
+
+### 4. アプリのリポジトリでエージェントに頼む
+
+アプリのリポジトリに移って、エージェントを起動します。
+
+```sh
+cd ~/src/my-app
+claude
+```
+
+起動したら、やりたいことを添えてスキルを呼びます。プラグインの場合は次のとおりです。
+
+```
+/redesign:start 記録するまでのタップ数を減らしたい
+```
+
+CLI とスキルを入れた場合は `/redesign 記録するまでのタップ数を減らしたい` です。Codex なら `codex` で起動して `$redesign 記録するまでのタップ数を減らしたい` です。
+
+### 5. ビューアで見る
+
+エージェントがコードを読んで機能と画面を洗い出し（質問は多くて 2 つ）、案を 3 つ作ります。全画面を読むので時間がかかります。終わると `http://127.0.0.1:4747/` のような URL が伝えられるので、ブラウザで開きます。
+
+### 6. 直す・選ぶ・実装する
+
+ビューアで画面にコメントを残したら、エージェントに直してもらいます。
+
+```
+/redesign:iterate
+```
+
+案が決まったら、その案を実際のコードに実装してもらいます（例は案 B）。
+
+```
+/redesign:apply b
+```
+
+CLI とスキルの場合は `/redesign iterate` と `/redesign apply b`、Codex では `$redesign iterate` と `$redesign apply b` です。`apply` を頼むまで、`.redesign/` の外は変わりません。
+
+### 7. 片づける
+
+ビューアは、アプリのリポジトリで次のコマンドを実行すると止まります。何もしなくても、見る人がいないまま 8 時間たつと止まります。プラグインだけを入れた場合はターミナルに `redesign` コマンドがないので、エージェントに「ビューアを止めて」と頼んでください。
+
+```sh
+redesign stop
+```
+
+`.redesign/` はふつうの JSON と HTML です。コミットして残しても、消しても構いません。
+
+### 更新と削除
+
+プラグインを更新するとき（終わったら Claude Code を起動し直します）:
+
+```sh
+claude plugin marketplace update maromocooo
+claude plugin update redesign@maromocooo
+```
+
+プラグインを削除するとき:
+
+```sh
+claude plugin uninstall redesign@maromocooo
+claude plugin marketplace remove maromocooo
+```
+
+CLI とスキルを更新するとき:
+
+```sh
+npm install -g github:maromocooo/redesign
+redesign install claude
+redesign install codex
+```
+
+CLI とスキルを削除するとき:
+
+```sh
+redesign uninstall claude
+redesign uninstall codex
+npm uninstall -g @maromocooo/redesign
+```
+
 ## インストール
 
 Node.js 20 以上が必要です。npm にはまだ公開していないので、GitHub かチェックアウトから入れます。
